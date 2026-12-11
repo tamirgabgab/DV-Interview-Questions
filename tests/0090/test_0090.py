@@ -204,3 +204,36 @@ def test_explorer_matches_the_reference():
     for k, b in got["bbreaks"]:
         p = tuple(map(int, k.split(",")))
         assert b <= d4[p] and (b == 0) == (p == (1, 2, 3, 4))
+
+
+def test_explorer_movie_of_the_simple_algorithm():
+    """The box's movie of the simple algorithm: its flips are the page's simple_sort and
+    burnt_simple flips on every stack (plain up to 6, burnt up to 4), each with the reason the
+    page's code has for it, and the plan from any stack the algorithm reaches is the rest of
+    its plan (the box replays it from whatever stack is on the plate)."""
+    from page_tests import explorer_require, node_json
+
+    plain = [list(p) for n in range(1, 7) for p in permutations(range(1, n + 1))]
+    burnt = [s for n in range(1, 5) for s in signed(n)]
+    got = node_json(f"const m = {explorer_require()};"
+                    f"const P = {plain}, B = {burnt};"
+                    "console.log(JSON.stringify({ p: P.map((s) => m.pkSimplePlan(s, false)),"
+                    "b: B.map((s) => m.pkSimplePlan(s, true)) }));")
+    for stacks, plans, sort, flip, burnt_ in ((plain, got["p"], ns["simple_sort"], ns["flip"], False),
+                                              (burnt, got["b"], ns["burnt_simple"], ns["burnt_flip"], True)):
+        by = {tuple(s): [f["k"] for f in plan] for s, plan in zip(stacks, plans)}
+        for s, plan in zip(stacks, plans):
+            assert [f["k"] for f in plan] == sort(list(s))[1], s
+            t = list(s)
+            for i, f in enumerate(plan):
+                where = [abs(x) for x in t].index(f["cake"])
+                if f["why"] == "up":
+                    assert where == f["p"] > 0 and f["k"] == where + 1
+                elif f["why"] == "turn":
+                    assert burnt_ and where == 0 and t[0] > 0 and f["k"] == 1
+                else:
+                    assert f["why"] == "down" and where == 0 and f["k"] == f["cake"]
+                    assert (t[0] < 0) if burnt_ else True
+                t = flip(t, f["k"])
+                assert by[tuple(t)] == [g["k"] for g in plan[i + 1:]]
+            assert t == sorted(t, key=abs) and all(x > 0 for x in t)

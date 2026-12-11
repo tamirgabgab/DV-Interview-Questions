@@ -4,7 +4,7 @@ Living task list for this repository: what was done, what is in progress, and wh
 next. Update it at the end of every work session so anyone (human or AI) can pick up
 where the last session stopped.
 
-_Last updated: 2026-11-21 (session 35)_
+_Last updated: 2026-12-11 (session 36)_
 
 **Live site:** <https://tamirgabgab.github.io/DV-Interview-Questions/>
 
@@ -776,6 +776,35 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
     - **Left open:** the 175 known collisions (fix a figure, then delete its lines from
       `collisions_known.txt`); 0098 has no caption; 0017's legend sits above its stepper.
 
+229. **0015 in the owner's wording (session 36, 2026-12-01).** The statement of the two
+    children question is the owner's text: Yossi, the three assumptions as bullets, part A
+    "at least one is a boy", part B "at least one is a boy born on a Tuesday"; the trap
+    about how the information was given follows the "it is known that" wording. Text only,
+    through the fast lane.
+
+230. **0090: a movie of the flips and a step-by-step explanation (session 36, 2026-12-11).**
+    The owner asked for an explanation of the algorithm and, in both boxes, a "movie" of the
+    optimal flips for any stack with a step-by-step explanation of the algorithm and of the
+    box, with no questions asked (the recommended choices):
+    - **The box** (`pancake.js`): a "הסרטון" select plays the shortest sorting (`pkBest`,
+      the smallest k one closer) or the simple algorithm (`pkSimplePlan`, new, with the
+      reason of each flip: up, turn, down, and the pancakes skipped), from whatever stack is
+      on the plate. The playback row (start, undo, next flip of the movie, to the end, play,
+      speed) and the scrubber replace "ביטול" and "מההתחלה"; a flip by hand is a step on,
+      and the movie goes on from the new stack. A note under the stack says why the last
+      flip (the distance before and after, the smaller k that do not get closer, the round
+      of the simple algorithm) and what comes next; the steps-and-code panel lights the step
+      and its lines in `simple_sort`, `best_flips`, `burnt_simple` and the BFS. The turn is
+      animated (the pancakes slide and turn over), not under reduced motion. Two columns
+      from a 600 px box, the code view 10rem there (one screen at 1920 x 1080).
+    - **core.js:** `box.dvqOwnPlace` lets a view keep its own place on the timeline through
+      an edit (an undo is not sent forward again by the seek).
+    - **The page:** a paragraph on why the walk along the distances is shortest, "the movie
+      of the box" and a "how to use the box" steps list in part B, new tasks in both parts.
+    - **Tests:** `test_explorer_movie_of_the_simple_algorithm` checks `pkSimplePlan` against
+      the page's `simple_sort` and `burnt_simple` on every stack (plain to 6, burnt to 4),
+      the reason of every flip, and that the plan from any stack it reaches is the rest.
+
 ---
 
 ## In progress
@@ -793,10 +822,8 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
   them shorter and gave each a box.
 - **Skills (225) and N11 round 1 (226)** are on `main`: `dv-question`, `webapp-testing`, the
   six web-quality skills; lighter pages and the element budget of the phone check.
-- **State:** `main` (a9bf478, deployed 2026-11-21 23:16 Israel time) has rounds 11, 21 and
-  22 of [`PLAN.md`](PLAN.md) (228); the branch CI (run 671) and the `main` CI (run 672) ran
-  every check, and the live home map, a path page and a question's path strip were looked
-  at in both widths and both schemes.
+- **State:** the 0090 movie (230) is on the branch, waiting for its CI before `main`.
+  Before it, `main` had rounds 11, 21 and 22 of [`PLAN.md`](PLAN.md) (228) and 0015 (229).
 - **Next:** the owner picks the next round from `PLAN.md` (12 to 20 and 23 are open).
 - **Waiting on the owner:** the list under "Open items" (Search Console, the iPhone try,
   the YouTube links, the giscus ids, a look at the live site).

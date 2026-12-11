@@ -878,7 +878,9 @@
         const now = read(), old = was;
         if (!now) return;
         was = now;
-        if (box.dvqSeeking || box.dvqCause !== "edit" || performance.now() - box.dvqCauseAt > EDIT_MS || !old) return;
+        // a view whose counter follows its own state through an edit (0090: an undo is a step
+        // back, a flip of a pancake a step on) sets box.dvqOwnPlace, and keeps its place itself
+        if (box.dvqOwnPlace || box.dvqSeeking || box.dvqCause !== "edit" || performance.now() - box.dvqCauseAt > EDIT_MS || !old) return;
         const restart = now[0] < old[0] || (now[1] !== old[1] && now[0] === old[0]);
         const goal = old[0] >= old[1] ? now[1] : now[1] === old[1] ? old[0] : Math.round((old[0] * now[1]) / old[1]);
         const resume = play && box.dvqPlaying && box.dvqPlaying.includes(play[0]);
