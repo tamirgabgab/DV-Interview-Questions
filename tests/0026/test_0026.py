@@ -381,3 +381,33 @@ def test_new_numbers_on_the_page():
     assert round(float(arrivals(Fr(3, 4))[1]), 3) == 2.286
     p, w = arrivals(Fr(95, 100))
     assert w > p and round(float(w), 3) == 2.629
+
+
+def test_quick_solution_in_the_text():
+    """The owner's quick solution (symmetry, then the motorcycle's time, then a lower bound
+    from the total progress of the three), recomputed exactly."""
+    a = Fr(13)
+    d = Fr(7, 8)
+    assert 13 - 12 * d == 4 * d - 1 == Fr(5, 2)            # 13 - 12d = 4d - 1 at d = 7/8
+    assert (1 - d, d) == (Fr(1, 8), Fr(7, 8))              # picked up after 1/8, dropped at 7/8
+    fwd, back, stop = 2 + 1 / a, -1 + 2 / a, 3 / a
+    assert (fwd, back) == (Fr(27, 13), Fr(-11, 13)) and (fwd + back) / 2 == Fr(8, 13) > stop
+    T = Fr(5, 2)
+    bound = lambda T: fwd * (T + 1) / 2 + back * (T - 1) / 2
+    assert all(bound(T) == (16 * T + 38) / 26 for T in (Fr(0), Fr(1), Fr(5, 2), Fr(7)))
+    assert bound(T) == 3 and bound(T - Fr(1, 1000)) < 3     # T >= 2.5, and 2.5 is reached
+    # the general formula: d = (t0 + t1) / (t0 + 3 t1), T = t1 (3 t0 + t1) / (t0 + 3 t1), and
+    # the same progress bound gives it for every alpha > 1 (stopping loses for alpha >= 3)
+    for t0 in (Fr(13), Fr(4), Fr(3), Fr(7, 2)):
+        t1 = Fr(1)
+        dd = (t0 + t1) / (t0 + 3 * t1)
+        assert dd * t1 + (1 - dd) * t0 == (4 * dd - 1) * t1 == t1 * (3 * t0 + t1) / (t0 + 3 * t1)
+        v0, v1 = 1 / t0, 1 / t1
+        Tg = t1 * (3 * t0 + t1) / (t0 + 3 * t1)
+        assert (2 * v1 + v0) * (Tg + t1) / 2 + (2 * v0 - v1) * (Tg - t1) / 2 == 3
+        assert ((2 * v1 + v0) + (2 * v0 - v1)) / 2 >= 3 * v0   # stopping does not help, t0 >= 3 t1
+    assert (3 * 13 + 1, 13 + 3) == (40, 16) and Fr(40, 16) == Fr(5, 2)
+    PAGE = (ROOT / "docs" / "questions" / "junior" / "0026-three-people-one-motorcycle.md").read_text(encoding="utf-8")
+    for words in ["T = d \\cdot 1 + (1 - d) \\cdot 13 = 13 - 12d", "T = d + (2d - 1) + d = 4d - 1",
+                  "\\tfrac{16T + 38}{26}", "\\frac{40}{16} = 2.5", "\\tfrac{8}{13}"]:
+        assert words in PAGE, words

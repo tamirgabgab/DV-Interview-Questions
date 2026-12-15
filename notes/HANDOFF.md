@@ -4,7 +4,7 @@ Living task list for this repository: what was done, what is in progress, and wh
 next. Update it at the end of every work session so anyone (human or AI) can pick up
 where the last session stopped.
 
-_Last updated: 2026-12-11 (session 36)_
+_Last updated: 2026-12-15 (session 36)_
 
 **Live site:** <https://tamirgabgab.github.io/DV-Interview-Questions/>
 
@@ -804,6 +804,15 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
     - **Tests:** `test_explorer_movie_of_the_simple_algorithm` checks `pkSimplePlan` against
       the page's `simple_sort` and `burnt_simple` on every stack (plain to 6, burnt to 4),
       the reason of every flip, and that the plan from any stack it reaches is the rest.
+
+231. **0026: the owner's quick solution (session 36, 2026-12-15).** The owner sent a short
+    solution: by symmetry each of the two rides d and walks 1 - d (13 - 12d), the motorcycle
+    goes d + (2d - 1) + d, so d = 7/8 and T = 2.5; a lower bound from the total progress of
+    the three (27/13 forward, -11/13 back, stopping 3/13 < 8/13), and the general
+    T = t1 (3t0 + t1) / (t0 + 3t1), valid as a bound for t0 >= 3t1. Every step checked with
+    exact fractions (all hold); it is on the page after the strategies table, before "the
+    steps", in the page's names (the rider and the walker), and
+    `test_quick_solution_in_the_text` recomputes it.
 
 ---
 
