@@ -411,3 +411,46 @@ def test_quick_solution_in_the_text():
     for words in ["T = d \\cdot 1 + (1 - d) \\cdot 13 = 13 - 12d", "T = d + (2d - 1) + d = 4d - 1",
                   "\\tfrac{16T + 38}{26}", "\\frac{40}{16} = 2.5", "\\tfrac{8}{13}"]:
         assert words in PAGE, words
+
+
+def test_bus_part_in_the_text():
+    """Part B (the owner's generalization): a vehicle with M seats and N people. With
+    k = ceil((N-1)/(M-1)) groups the plan is the k-rider motorcycle plan; the progress bound
+    meets it when (M-1) divides (N-1) and alpha >= (M+1)/(M-1)."""
+    t1 = Fr(1)
+    for alpha in (Fr(13), Fr(3), Fr(5, 2), Fr(7)):
+        t0 = alpha * t1
+        v0, v1 = 1 / t0, 1 / t1
+        for k in range(1, 7):
+            d = (t0 + t1) / (t0 + (2 * k - 1) * t1)
+            T = t1 * ((2 * k - 1) * t0 + t1) / (t0 + (2 * k - 1) * t1)
+            assert d == best_ride(alpha, k) and T == formula(alpha, k)
+            assert d * t1 + (1 - d) * t0 == (2 * k * d - 1) * t1 == T    # rider = vehicle
+            arrivals, t_vehicle, _ = shuttle(alpha, k, d)
+            assert set(arrivals) == {T} and t_vehicle == T
+        for M in range(2, 6):
+            for N in range(2, 16):
+                k = -(-(N - 1) // (M - 1))
+                # forward full for f, back with the driver alone for b: f - b = t1, f + b = T
+                full, back = M * v1 + (N - M) * v0, -v1 + (N - 1) * v0
+                T = (N - (full - back) / 2 * t1) / ((full + back) / 2)    # the bound, solved
+                assert (full + back) / 2 * T + (full - back) / 2 * t1 == N
+                if N - 1 == k * (M - 1):
+                    assert T == formula(alpha, k)
+                    assert ((alpha + 2 * k - 1) * T == ((2 * k - 1) * alpha + 1) * t1)
+                else:
+                    assert T < formula(alpha, k)                      # empty seats: not tight
+                # driving a pair beats standing exactly when (M-1) v1 >= (M+1) v0
+                assert ((full + back) / 2 >= N * v0) == ((M - 1) * v1 >= (M + 1) * v0) \
+                    == (alpha >= Fr(M + 1, M - 1))
+    # a fixed driver (no one else walks along): v1 >= v0, i.e. t0 >= t1
+    assert all((Fr(M + 1, M - 1) <= a) == ((M - 1) / Fr(1) >= (M + 1) / a)
+               for M in range(2, 6) for a in (Fr(1), Fr(2), Fr(3), Fr(13)))
+    # the page's numbers: alpha = 13 gives (13k - 6)/(k + 6); M = 4, N = 10: k = 3, 7/9, 11/3
+    assert all(formula(13, k) == Fr(13 * k - 6, k + 6) for k in range(1, 8))
+    assert formula(13, 2) == Fr(5, 2) and formula(13, 3) == Fr(11, 3) and best_ride(13, 3) == Fr(7, 9)
+    assert -(-(10 - 1) // (4 - 1)) == 3 and formula(13, 1) == 1 and Fr(11, 3) * 60 == 220
+    PAGE = (ROOT / "docs" / "questions" / "junior" / "0026-three-people-one-motorcycle.md").read_text(encoding="utf-8")
+    for words in ["{ #part-a }", "{ #part-b }", "\\frac{13k - 6}{k + 6}", "\\tfrac79",
+                  "\\left\\lceil \\frac{N - 1}{M - 1} \\right\\rceil", "T = (2kd - 1)\\, t_1"]:
+        assert words in PAGE, words
