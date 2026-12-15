@@ -841,7 +841,7 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
   them shorter and gave each a box.
 - **Skills (225) and N11 round 1 (226)** are on `main`: `dv-question`, `webapp-testing`, the
   six web-quality skills; lighter pages and the element budget of the phone check.
-- **State:** `main` (6cd453c, 2026-12-15) has 0026's part B (232) and quick
+- **State:** `main` (6cd453c, deployed 2026-12-15 19:14 Israel time) has 0026's part B (232) and quick
   solution (231) and the 0090 movie (230), after rounds 11, 21 and 22 of [`PLAN.md`](PLAN.md) (228) and 0015 (229); the branch
   CI (run 675) and the `main` CI (run 676) ran every check, and both live boxes of 0090
   were stepped at 1440 px (light) and 390 px (dark).
