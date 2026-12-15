@@ -813,6 +813,16 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
     exact fractions (all hold); it is on the page after the strategies table, before "the
     steps", in the page's names (the rider and the walker), and
     `test_quick_solution_in_the_text` recomputes it.
+232. **0026 part B: a bus with M seats (session 36, 2026-12-15).** The owner sent the
+    general case: N people, a vehicle with M seats (driver included), k = ceil((N-1)/(M-1))
+    groups, d = (alpha + 1)/(alpha + 2k - 1), T = ((2k - 1)alpha + 1)/(alpha + 2k - 1) t1,
+    optimal when (M - 1) divides (N - 1) and alpha >= (M + 1)/(M - 1), with the special
+    cases. All of it checked out; the owner's t0/t1 were swapped relative to the page
+    (their t0 is the ride), so the page uses its own names. The question is now part A
+    (`#part-a`, the old question and solution) and part B (`#part-b`, before the follow-ups),
+    and `test_bus_part_in_the_text` recomputes the plan, the bound and the numbers. Display
+    math inside a list item needs 8 spaces of indent and blank lines around it, or it is
+    printed raw.
 
 ---
 
@@ -831,7 +841,7 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
   them shorter and gave each a box.
 - **Skills (225) and N11 round 1 (226)** are on `main`: `dv-question`, `webapp-testing`, the
   six web-quality skills; lighter pages and the element budget of the phone check.
-- **State:** `main` (0b5a083, deployed 2026-12-15 16:28 Israel time) has 0026's quick
+- **State:** `main` (6cd453c, 2026-12-15) has 0026's part B (232) and quick
   solution (231) and the 0090 movie (230), after rounds 11, 21 and 22 of [`PLAN.md`](PLAN.md) (228) and 0015 (229); the branch
   CI (run 675) and the `main` CI (run 676) ran every check, and both live boxes of 0090
   were stepped at 1440 px (light) and 390 px (dark).
