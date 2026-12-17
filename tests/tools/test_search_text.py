@@ -68,7 +68,8 @@ def test_every_page_has_a_statement_without_tex():
         pytest.skip("no built site")
     docs = json.loads(index.read_text(encoding="utf-8"))["docs"]
     statements = {d["location"]: d["text"] for d in docs if "#" not in d["location"]}
-    pages = sorted((ROOT / "site" / "questions").glob("*/*/index.html"))
+    pages = sorted(p for p in (ROOT / "site" / "questions").glob("*/*/index.html")
+                   if 'http-equiv="refresh"' not in p.read_text(encoding="utf-8"))  # redirects
     assert pages
     for page in pages:
         assert statements.get(page.parent.relative_to(ROOT / "site").as_posix() + "/"), page
