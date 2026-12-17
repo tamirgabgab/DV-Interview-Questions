@@ -836,7 +836,9 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
     keyboard and collisions checks skip pages with `http-equiv="refresh"`. The box (kind
     `motorcycle`, name kept) works in minutes, starts at three riders, has a relay strategy
     and a proof panel for any number of riders. `docs/graph.html` was patched by hand
-    (`tools/build/graph.py` needs `graphify`, not installed here).
+    (`tools/build/graph.py` needs `graphify`, not installed here). The first branch run failed
+    in `tests/tools/test_search_text.py`, which counted the redirect page as a question; it
+    now skips redirects too.
 
 ---
 
@@ -855,9 +857,9 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
   them shorter and gave each a box.
 - **Skills (225) and N11 round 1 (226)** are on `main`: `dv-question`, `webapp-testing`, the
   six web-quality skills; lighter pages and the element budget of the phone check.
-- **State:** the branch has 0026 as four friends and one bicycle (233), waiting for its CI
-  before `main`; `main` (6cd453c, deployed 2026-12-15 19:14 Israel time) has 0026's part B (232) and quick
-  solution (231) and the 0090 movie (230), after rounds 11, 21 and 22 of [`PLAN.md`](PLAN.md) (228) and 0015 (229); the branch
+- **State:** `main` (ee0e36e, deployed 2026-12-17 04:27 Israel time) has 0026 as four friends and
+  one bicycle (233; the old address redirects, checked live at 1440 px light and 390 px dark),
+  0026's part B (232) and quick solution (231) and the 0090 movie (230), after rounds 11, 21 and 22 of [`PLAN.md`](PLAN.md) (228) and 0015 (229); the branch
   CI (run 675) and the `main` CI (run 676) ran every check, and both live boxes of 0090
   were stepped at 1440 px (light) and 390 px (dark).
 - **Next:** the owner picks the next round from `PLAN.md` (12 to 20 and 23 are open).
