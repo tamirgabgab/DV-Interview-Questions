@@ -823,6 +823,20 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
     and `test_bus_part_in_the_text` recomputes the plan, the bound and the numbers. Display
     math inside a list item needs 8 spaces of indent and blank lines around it, or it is
     printed raw.
+233. **0026 rewritten as four friends and one bicycle (session 36, 2026-12-17).** The owner
+    sent a write-up with realistic numbers (walk 150 min, ride 30, a rear passenger seat) and
+    asked for a bicycle, not a motorcycle, because of the speeds. All of it checked out.
+    Part A: the shuttle in fifths, d = 3/5, 78 min, a progress-rate bound (12, -2, 4 per
+    30 min). Part B: running 75 min, the relay of two pairs, p = 1/2, 52.5 min, against 54
+    for the shuttle; the factor-3 rule (the shuttle pays only when the bike is 3 times
+    faster) and a bound per 15 min. Part C is the old bus part. Follow-ups: 12.5 km, the
+    90 min threshold where both plans give 60, six friends (relay 60, shuttle about 61.3),
+    the fixed-driver proof. The page moved to `0026-four-friends-one-bicycle`; the old
+    address is a redirect written by the hook (`REDIRECTS`, see CONTRIBUTING), and the phone,
+    keyboard and collisions checks skip pages with `http-equiv="refresh"`. The box (kind
+    `motorcycle`, name kept) works in minutes, starts at three riders, has a relay strategy
+    and a proof panel for any number of riders. `docs/graph.html` was patched by hand
+    (`tools/build/graph.py` needs `graphify`, not installed here).
 
 ---
 
@@ -841,7 +855,8 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
   them shorter and gave each a box.
 - **Skills (225) and N11 round 1 (226)** are on `main`: `dv-question`, `webapp-testing`, the
   six web-quality skills; lighter pages and the element budget of the phone check.
-- **State:** `main` (6cd453c, deployed 2026-12-15 19:14 Israel time) has 0026's part B (232) and quick
+- **State:** the branch has 0026 as four friends and one bicycle (233), waiting for its CI
+  before `main`; `main` (6cd453c, deployed 2026-12-15 19:14 Israel time) has 0026's part B (232) and quick
   solution (231) and the 0090 movie (230), after rounds 11, 21 and 22 of [`PLAN.md`](PLAN.md) (228) and 0015 (229); the branch
   CI (run 675) and the `main` CI (run 676) ran every check, and both live boxes of 0090
   were stepped at 1440 px (light) and 390 px (dark).
