@@ -1,12 +1,16 @@
 // kinds: motorcycle
-//   motorcycle             0026        sliders t0 and t1, a strategy, and play: the travellers on the road and the chart; 1 to 5 riders, a km field, a second plan dashed; the proof panel: the drop point D against both arrival times
+//   motorcycle             0026        the bicycle box: sliders for the walking (or running) and riding times in minutes, 1 to 5 riders, four plans (the riders wait, walk meanwhile, the shuttle, the relay) played on the road and the chart, a km field, a second plan dashed; the proof panel: how far each rider rides against the arrival times
 // Loaded after core.js on the pages that have this kind (hooks/questions.py adds the
 // script tags); under Node tools/explorer_node.js loads every kind file and merges the
-// models for the question tests.
+// models for the question tests. The kind keeps its old name (the question was three
+// people and a motorcycle until 2026-12-17).
 (() => {
   const { EPS, f, fmt, ltr } = dvqExplorers.lib;
+  const NB = "\u00a0";
 
-  // Motorcycle (0026), units AB = 1 and ride time 1: the segments, points and phase ends.
+  // Two riders (k = 2), units AB = 1 and ride time 1: the segments, points and phase ends of
+  // the shuttle (Q: the walker when the passenger drops, C: the pick-up, D: the drop, E: the
+  // passenger at the pick-up).
   const motorcyclePlan = (alpha) => {
     const x = (alpha - 1) / (alpha * (alpha + 3));
     const y = (alpha + 1) / (alpha * (alpha + 3));
@@ -15,50 +19,39 @@
     const t1 = D, t2 = D + z, T = t2 + (1 - C);
     return { x, y, z, r: y, Q, C, D, E, t1, t2, T };
   };
-  const motorcycleTime = (t0, t1) => (3 * t0 + t1) / (t0 + 3 * t1) * t1;
-  // The three strategies as motion: positions on the road (0 is A, 1 is B) at time t, in
-  // units of AB = 1 and t1 = 1 (the walker moves at 1 / alpha). "wait": the walker waits at
-  // A; "meanwhile": he walks and the returning motorcycle meets him; "optimal": the plan.
-  const motorcyclePhases = (strategy, alpha) => {
-    if (strategy === "wait") return { t1: 1, t2: 2, T: 3 };
-    if (strategy === "meanwhile") {
-      const tm = (2 * alpha) / (alpha + 1);
-      return { t1: 1, t2: tm, T: (3 * alpha - 1) / (alpha + 1) };
-    }
-    const pl = motorcyclePlan(alpha);
-    return { t1: pl.t1, t2: pl.t2, T: pl.T };
-  };
-  // [motorcycle, passenger, walker] positions at time t.
-  const motorcyclePositions = (strategy, alpha, t) => {
-    const ph = motorcyclePhases(strategy, alpha);
-    t = Math.min(Math.max(t, 0), ph.T);
-    if (strategy === "wait") {
-      const bike = t <= 1 ? t : t <= 2 ? 2 - t : t - 2;
-      return [bike, Math.min(t, 1), t <= 2 ? 0 : t - 2];
-    }
-    if (strategy === "meanwhile") {
-      const m = 2 / (alpha + 1);
-      const bike = t <= 1 ? t : t <= ph.t2 ? 2 - t : m + (t - ph.t2);
-      return [bike, Math.min(t, 1), t <= ph.t2 ? t / alpha : m + (t - ph.t2)];
-    }
-    const pl = motorcyclePlan(alpha);
-    const bike = t <= pl.t1 ? t : t <= pl.t2 ? pl.D - (t - pl.t1) : pl.C + (t - pl.t2);
-    const pass = t <= pl.t1 ? t : Math.min(pl.D + (t - pl.t1) / alpha, 1);
-    const walk = t <= pl.t2 ? t / alpha : pl.C + (t - pl.t2);
-    return [bike, pass, walk];
-  };
 
-  // The follow-up with k people needing a ride (one driver): the three strategies as
-  // knots [time, position] per traveller, in units of AB = 1 and t1 = 1. "optimal" is the
-  // symmetric shuttle (every rider rides the same stretch, nobody waits, all arrive
-  // together at ((2k - 1) alpha + 1) / (alpha + 2k - 1)); "wait": the riders wait at A and
-  // are driven one by one; "meanwhile": they walk and the returning motorcycle picks
-  // them up one by one and drives each to B. motorcycleAt interpolates the positions.
+  // k friends who need a ride and one rider: the plans as knots [time, position] per
+  // traveller, in units of AB = 1 and t1 = 1 (on foot 1 / alpha). "optimal" is the shuttle
+  // (every rider rides the same stretch, nobody waits, all arrive together at
+  // ((2k - 1) alpha + 1) / (alpha + 2k - 1)); "wait": the riders wait at A and are driven one
+  // by one; "meanwhile": they walk and the returning bicycle picks them up one by one and
+  // drives each to B; "relay": the k + 1 friends in groups of two (at most), group g walks to
+  // g/m, rides one m-th of the road, leaves the bicycle there and walks on. `driver` is the
+  // rider's knots: the bicycle's, except in the relay, where he walks on after it.
   const motorcycleRiders = (strategy, alpha, k) => {
     const a = alpha, bike = [[0, 0]], riders = Array.from({ length: k }, () => [[0, 0]]);
-    const meet = (bikePos, walker, t) => t + (bikePos - walker) / (1 + 1 / a);   // the time the returning motorcycle meets the walking group
-    let t = 0, T;
-    if (strategy === "wait") {
+    const meet = (bikePos, walker, t) => t + (bikePos - walker) / (1 + 1 / a);   // the time the returning bicycle meets the walking group
+    let t = 0, T, driver = null;
+    if (strategy === "relay") {
+      const m = Math.ceil((k + 1) / 2);
+      T = 1 / m + (1 - 1 / m) * a;
+      const all = [];
+      for (let g = 0; g < m; g++) {
+        const s = (g * a) / m, x0 = g / m, x1 = (g + 1) / m;
+        if (g > 0) bike.push([s, x0]);
+        bike.push([s + 1 / m, x1]);
+        for (let p = 0; p < (2 * g + 2 <= k + 1 ? 2 : 1); p++) {
+          const kn = [[0, 0]];
+          if (g > 0) kn.push([s, x0]);
+          kn.push([s + 1 / m, x1]);
+          if (x1 < 1 - 1e-12) kn.push([T, 1]);
+          all.push(kn);
+        }
+      }
+      if (bike[bike.length - 1][0] < T - 1e-12) bike.push([T, 1]);
+      driver = all[0];
+      all.slice(1).forEach((kn, i) => { riders[i] = kn; });
+    } else if (strategy === "wait") {
       for (let i = 0; i < k; i++) {
         riders[i].push([t, 0], [t + 1, 1]);
         bike.push([t + 1, 1]);
@@ -87,8 +80,9 @@
       riders.forEach((r) => { const [q, D] = r[r.length - 1]; if (D < 1 - 1e-12) r.push([q + (1 - D) * a, 1]); });
     }
     riders.forEach((r) => { if (r[r.length - 1][0] < T - 1e-12) r.push([T, r[r.length - 1][1]]); });
-    const times = [...new Set([...bike, ...riders.flat()].map(([u]) => Math.round(u * 1e9) / 1e9))].sort((u, v) => u - v);
-    return { T, bike, riders, times, ride: strategy === "optimal" ? (a + 1) / (a + 2 * k - 1) : null };
+    if (!driver) driver = bike;
+    const times = [...new Set([...bike, ...driver, ...riders.flat()].map(([u]) => Math.round(u * 1e9) / 1e9))].sort((u, v) => u - v);
+    return { T, bike, driver, riders, times, ride: strategy === "optimal" ? (a + 1) / (a + 2 * k - 1) : strategy === "relay" ? 1 / Math.ceil((k + 1) / 2) : null };
   };
   const motorcycleInterp = (knots, t) => {
     if (t <= knots[0][0]) return knots[0][1];
@@ -98,15 +92,16 @@
     }
     return knots[knots.length - 1][1];
   };
-  const motorcycleAt = (plan, t) => [motorcycleInterp(plan.bike, t), ...plan.riders.map((r) => motorcycleInterp(r, t))];
+  // [bicycle, rider 1 .. rider k, the rider] at time t
+  const motorcycleAt = (plan, t) => [motorcycleInterp(plan.bike, t), ...plan.riders.map((r) => motorcycleInterp(r, t)), motorcycleInterp(plan.driver, t)];
   const motorcycleTimeK = (alpha, k) => ((2 * k - 1) * alpha + 1) / (alpha + 2 * k - 1);
-  // When each rider of a plan reaches B and how long he then waits there for the last one
-  // (the driver always arrives last, with the last rider).
+  const motorcycleTimeRelay = (alpha, k) => { const m = Math.ceil((k + 1) / 2); return 1 / m + (1 - 1 / m) * alpha; };
+  // When each rider of a plan reaches B and how long he then waits there for the last one.
   const motorcycleWaits = (plan) => plan.riders.map((r) => {
     const at = r.find(([, v]) => v >= 1 - 1e-12)[0];
     return { at, wait: plan.T - at };
   });
-  // A number for the reader: a fraction with a denominator up to 16 when it is one (7/8 as
+  // A number for the reader: a fraction with a denominator up to 16 when it is one (3/5 as
   // on the page), otherwise three decimals without trailing zeros.
   const motorcycleExact = (v) => {
     for (let q = 1; q <= 16; q++) {
@@ -115,15 +110,20 @@
     }
     return String(Number(v.toFixed(3)));
   };
-  // The drop point of the proof (two need a ride): the passenger rides to d and walks on,
-  // the motorcycle rides back to meet the walker, who left A at time 0, and drives him to
-  // B. Both arrival times are linear in d, the passenger's falling and the walker's rising,
-  // so the latest of the two is smallest where they are equal: the plan's D.
-  const motorcycleDrop = (alpha, d) => {
+  // The proof panel: every rider but the last rides d and walks on; the bicycle rides back to
+  // the walking group each time, and takes the last rider from where it meets him to B. Every
+  // rider who walks at the end reaches B at d + alpha (1 - d) (falling in d: the group walks
+  // all the time it is not riding); the last rider, with the rider, at
+  // 1 + 2 (k - 1) (alpha - 1) d / (alpha + 1) (rising in d: each trip back is longer). So the
+  // latest is smallest where they are equal, d = (alpha + 1) / (alpha + 2k - 1). The drops
+  // stay before B for d up to (alpha + 1) / (alpha + 2k - 3). C and meet: the pick-up of the
+  // second rider and its time.
+  const motorcycleDrop = (alpha, d, k = 2) => {
     const meet = d + (d - d / alpha) / (1 + 1 / alpha), C = meet / alpha;
-    const passenger = d + (1 - d) * alpha, walker = meet + (1 - C);
+    const passenger = d + (1 - d) * alpha, walker = 1 + (2 * (k - 1) * (alpha - 1) * d) / (alpha + 1);
     return { meet, C, passenger, walker, T: Math.max(passenger, walker) };
   };
+  const motorcycleDropMax = (alpha, k) => (k <= 2 ? 1 : (alpha + 1) / (alpha + 2 * k - 3));
 
   // Josephus (0016): person 0 stays, the next L - 1 leave, and so on around.
   const josephusRun = (n, L) => {
@@ -142,34 +142,33 @@
   };
   const motorcycleView = () => ({
     mount(box) {
-      const defaults = { t0: Number(box.dataset.t0 || 13), t1: Number(box.dataset.t1 || 1), k: 2, km: null, cmp: "none" };
-      const st = { ...defaults, strategy: "optimal", t: 0, drop: null };   // drop: the proof's D, null = the plan's
-      const NAMES = { wait: "הנוסעים מחכים ב-A", meanwhile: "הנוסעים הולכים בינתיים", optimal: "הנוסעים יורדים בדרך" };
-      const NAMES2 = { wait: "השני מחכה ב-A", meanwhile: "השני הולך בינתיים", optimal: "הנוסע יורד בדרך" };
+      const defaults = { t0: Number(box.dataset.t0 || 150), t1: Number(box.dataset.t1 || 30), k: Number(box.dataset.k || 3), km: null, cmp: "none" };
+      const st = { ...defaults, strategy: "optimal", t: 0, drop: null };   // drop: the proof's d, null = the plan's
+      const NAMES = { wait: "השאר מחכים ב-A", meanwhile: "השאר הולכים בינתיים", optimal: "הלוך-חזור", relay: "שליחים" };
       const CLS = ["s1", "s2", "s3", "s4", "s5"];
-      const name = (s) => (st.k === 2 ? NAMES2[s] : NAMES[s]);
+      const name = (s) => NAMES[s];
       box.innerHTML =
         `<div class="ex-controls">` +
-        `<label><span>הליכה של כל הדרך t0 (שעות)</span><input type="range" class="ex-t0" min="2" max="30" step="1" value="${st.t0}" dir="ltr"><output class="out-t0"></output></label>` +
-        `<label><span>נסיעה של כל הדרך t1 (שעות)</span><input type="range" class="ex-t1" min="0.5" max="3" step="0.5" value="${st.t1}" dir="ltr"><output class="out-t1"></output></label>` +
-        `<label><span>כמה צריכים הסעה</span><input type="range" class="ex-k" min="1" max="5" step="1" value="2" dir="ltr" aria-label="כמה אנשים צריכים הסעה"><output class="out-k">2</output></label>` +
+        `<label><span>ברגל, כל הדרך t0 (דקות)</span><input type="range" class="ex-t0" min="30" max="600" step="15" value="${st.t0}" dir="ltr"><output class="out-t0"></output></label>` +
+        `<label><span>ברכיבה, כל הדרך t1 (דקות)</span><input type="range" class="ex-t1" min="10" max="120" step="5" value="${st.t1}" dir="ltr"><output class="out-t1"></output></label>` +
+        `<label><span>כמה צריכים הסעה</span><input type="range" class="ex-k" min="1" max="5" step="1" value="${st.k}" dir="ltr" aria-label="כמה חברים צריכים הסעה"><output class="out-k">${st.k}</output></label>` +
         `<label>המרחק AB (ק"מ, ריק = בלי יחידות) <input type="number" class="ex-num ex-km" min="1" max="10000" step="any" dir="ltr" placeholder="–" aria-label="המרחק מ-A ל-B בקילומטרים"></label>` +
-        `<label>התוכנית <select class="ex-strategy">` + Object.keys(NAMES).map((k) => `<option value="${k}"${k === "optimal" ? " selected" : ""}>${NAMES2[k]}</option>`).join("") + `</select></label>` +
-        `<label>להשוואה עם <select class="ex-cmp" aria-label="תוכנית שנייה על הגרף"><option value="none">ללא</option>` + Object.keys(NAMES).map((k) => `<option value="${k}">${NAMES2[k]}</option>`).join("") + `</select></label>` +
+        `<label>התוכנית <select class="ex-strategy">` + Object.keys(NAMES).map((k) => `<option value="${k}"${k === "optimal" ? " selected" : ""}>${NAMES[k]}</option>`).join("") + `</select></label>` +
+        `<label>להשוואה עם <select class="ex-cmp" aria-label="תוכנית שנייה על הגרף"><option value="none">ללא</option>` + Object.keys(NAMES).map((k) => `<option value="${k}">${NAMES[k]}</option>`).join("") + `</select></label>` +
         `<button type="button" class="md-button ex-reset">חזרה לערכים של השאלה</button></div>` +
         `<div class="ex-controls ex-play-row">` +
         `<button type="button" class="md-button md-button--primary ex-play">הפעלה</button>` +
-        `<label>הקצב <select class="ex-speed"><option value="0.25">רבע שעה בשנייה</option><option value="0.5" selected>חצי שעה בשנייה</option><option value="1">שעה בשנייה</option><option value="2">שעתיים בשנייה</option></select></label>` +
+        `<label>הקצב <select class="ex-speed"><option value="5">5 דקות בשנייה</option><option value="10" selected>10 דקות בשנייה</option><option value="20">20 דקות בשנייה</option><option value="40">40 דקות בשנייה</option></select></label>` +
         `<label class="ex-scrub"><span>הזמן</span><input type="range" class="ex-t" min="0" max="1" step="0.001" value="0" dir="ltr"><output class="out-t" dir="ltr"></output></label></div>` +
         `<div class="road-box"></div>` +
         `<div class="road-sum"><p class="ex-summary" aria-live="polite"></p></div>` +
         `<p class="ex-title road-title"></p><div class="road-chart"></div>` +
         `<span class="viz-legend road-legend"></span>` +
-        `<section class="ex-proof road-proof"><p class="ex-proof-title">שלב ההוכחה : למה הנוסע יורד דווקא ב-D</p>` +
-        `<div class="ex-controls"><label><span>נקודת הירידה D</span><input type="range" class="ex-drop" min="0" max="1" step="0.005" value="0.875" dir="ltr" aria-label="נקודת הירידה של הנוסע, חלק מהדרך"><output class="out-drop"></output></label>` +
-        `<button type="button" class="md-button ex-drop-best">ה-D של התוכנית</button></div>` +
+        `<section class="ex-proof road-proof"><p class="ex-proof-title">שלב ההוכחה${NB}: כמה כל נוסע רוכב</p>` +
+        `<div class="ex-controls"><label><span>הנוסע הראשון יורד אחרי d</span><input type="range" class="ex-drop" min="0" max="1" step="0.005" value="0.6" dir="ltr" aria-label="כמה כל נוסע רוכב, חלק מהדרך"><output class="out-drop"></output></label>` +
+        `<button type="button" class="md-button ex-drop-best">ה-d של התוכנית</button></div>` +
         `<p class="ex-title road-drop-title"></p><div class="road-drop"></div>` +
-        `<span class="viz-legend"><span><i class="s1"></i>הנוסע מגיע</span><span><i class="s2"></i>ההולך מגיע</span><span><i class="ink" style="opacity:0.35"></i>כולם מגיעים : המאוחר מהשניים</span></span>` +
+        `<span class="viz-legend road-drop-legend"></span>` +
         `<p class="road-drop-text"></p></section>`;
       const $ = (sel) => box.querySelector(sel);
       const play = $(".ex-play"), speed = $(".ex-speed"), scrub = $(".ex-t"), summary = $(".ex-summary");
@@ -178,34 +177,36 @@
       const alpha = () => st.t0 / st.t1;
       const planOf = (s) => motorcycleRiders(s, alpha(), st.k);
       const plan = () => planOf(st.strategy);
-      const who = (i) => (i === 0 ? "האופנוע" : st.k === 1 ? "הנוסע" : st.k === 2 ? ["הנוסע", "ההולך"][i - 1] : `נוסע ${i}`);
+      const relayOn = () => st.strategy === "relay";
+      const who = (i) => (i === 0 ? "האופניים" : i > st.k ? "הרוכב" : `חבר ${i}`);
+      // the walkers of the proof panel: every rider but the last, and the last one
+      const firsts = () => (st.k === 2 ? "חבר 1" : `חברים 1 עד ${st.k - 1}`);
       // a live position (three fixed decimals, so the text keeps its width while it plays),
-      // a point of the plan (7/8 as on the page), and hours (2.5, 2.714)
+      // a point of the plan (3/5 as on the page), and minutes (78, 52.5)
       const dist = (v) => (st.km === null ? fmt(v, 3) : `${fmt(v * st.km, 1)} ק"מ`);
       const exact = (v) => (st.km === null ? motorcycleExact(v) : `${fmt(v * st.km, 1)} ק"מ`);
-      const hr = (t) => String(Number((t * st.t1).toFixed(3)));
-      const hours = (t) => (hr(t) === "1" ? "שעה" : `${hr(t)} שעות`);
+      const hr = (t) => String(Number((t * st.t1).toFixed(1)));
+      const mins = (t) => (hr(t) === "1" ? "דקה" : `${hr(t)} דקות`);
+      const step = (m) => (m <= 120 ? 15 : m <= 300 ? 30 : 60);
       const roadSvg = (pos, pl) => {
         const w = 640, h = 96, x0 = 36, x1 = 604, yr = 58;
         const X = (v) => x0 + v * (x1 - x0);
-        let s = `<svg class="figure road-live" viewBox="0 0 ${w} ${h}" role="img" aria-label="הדרך מ-A ל-B עם האופנוע והנוסעים במקומם בזמן הנוכחי">` +
+        let s = `<svg class="figure road-live" viewBox="0 0 ${w} ${h}" role="img" aria-label="הדרך מ-A ל-B עם האופניים והחברים במקומם בזמן הנוכחי">` +
           `<line class="axis-c" x1="${x0}" x2="${x1}" y1="${yr}" y2="${yr}" stroke-width="3"/>` +
           `<text class="legend" x="${x0 - 18}" y="${yr + 5}" text-anchor="middle">A</text><text class="legend" x="${x1 + 18}" y="${yr + 5}" text-anchor="middle">B</text>`;   // beside the road, clear of the travellers
         const marks = [];
-        if (st.strategy === "optimal" && st.k === 2) {
-          const p2 = motorcyclePlan(alpha());
-          marks.push(["Q", p2.Q], ["C", p2.C], ["D", p2.D], ["E", p2.E]);
-        } else if (st.strategy === "meanwhile" && st.k === 2) marks.push(["M", 2 / (alpha() + 1)]);
+        if (relayOn()) pl.bike.forEach(([, v], i) => { if (i > 0 && v > 1e-9 && v < 1 - 1e-9 && Math.abs(pl.bike[i - 1][1] - v) > 1e-9) marks.push([`P${marks.length + 1}`, v]); });
         else if (st.strategy !== "wait") pl.riders.forEach((r, i) => { if (r[1][1] > 1e-9) marks.push([`P${i + 1}`, r[1][1]]); if (r[2] && r[2][1] < 1 - 1e-9) marks.push([`D${i + 1}`, r[2][1]]); });
         marks.forEach(([n, v]) => {
           s += `<line class="grid" x1="${f(X(v))}" x2="${f(X(v))}" y1="${yr - 8}" y2="${yr + 8}" stroke-width="1.5"/>` +
                `<text class="tick" x="${f(X(v))}" y="${yr + 24}" text-anchor="middle">${n}</text>`;
         });
-        const bike = pos[0];
-        s += `<circle class="ink-dot" cx="${f(X(bike))}" cy="${yr}" r="9" fill-opacity="0.45"><title>האופנוע : ${dist(bike)}</title></circle>`;
-        pos.slice(1).forEach((v, i) => {
+        const bike = pos[0], drv = pos[pos.length - 1];
+        s += `<circle class="ink-dot" cx="${f(X(bike))}" cy="${yr}" r="9" fill-opacity="0.45"><title>האופניים${NB}: ${dist(bike)}</title></circle>`;
+        if (Math.abs(drv - bike) > 1e-9) s += `<circle class="ink-dot" cx="${f(X(drv))}" cy="${yr - 14}" r="5"><title>הרוכב${NB}: ${dist(drv)} (ברגל)</title></circle>`;
+        pos.slice(1, -1).forEach((v, i) => {
           const onBike = Math.abs(v - bike) < 1e-9, side = i % 2 ? 1 : -1, lift = onBike ? (14 + 8 * Math.floor(i / 2)) * side : 0;
-          s += `<circle class="${CLS[i]}-dot" cx="${f(X(v))}" cy="${f(yr + lift)}" r="6"><title>${who(i + 1)} : ${dist(v)}${onBike ? " (על האופנוע)" : ""}</title></circle>`;
+          s += `<circle class="${CLS[i]}-dot" cx="${f(X(v))}" cy="${f(yr + lift)}" r="6"><title>${who(i + 1)}${NB}: ${dist(v)}${onBike ? " (על האופניים)" : ""}</title></circle>`;
         });
         return s + "</svg>";
       };
@@ -214,16 +215,17 @@
         const Tmax = Math.max(pl.T, other ? other.T : 0);
         const X = (t) => x0 + (t / Tmax) * (w - x0 - right);
         const Y = (v) => base - v * (base - top);
-        let s = `<svg class="perf-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="המקום של האופנוע ושל הנוסעים לאורך הזמן, עד הזמן הנוכחי${other ? ", והתוכנית להשוואה בקו מקווקו" : ""}">`;
+        let s = `<svg class="perf-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="המקום של האופניים ושל החברים לאורך הזמן, עד הזמן הנוכחי${other ? ", והתוכנית להשוואה בקו מקווקו" : ""}">`;
         const yt = [[0, "0"], [1, st.km === null ? "1" : `${st.km}`]];
-        if (st.strategy === "optimal" && st.k === 2) { const p2 = motorcyclePlan(alpha()); yt.push([p2.C, exact(p2.C)], [p2.D, exact(p2.D)]); }
-        if (st.strategy === "meanwhile" && st.k === 2) yt.push([2 / (alpha() + 1), exact(2 / (alpha() + 1))]);
+        if (st.strategy === "optimal" && st.k <= 3) pl.riders.slice(0, -1).forEach((r) => { if (r[2]) yt.push([r[2][1], exact(r[2][1])]); });
+        if (relayOn()) pl.bike.forEach(([, v]) => { if (v > 1e-9 && v < 1 - 1e-9 && !yt.some(([u]) => Math.abs(u - v) < 1e-9)) yt.push([v, exact(v)]); });
         yt.forEach(([v, lab]) => {
           s += `<line class="grid" x1="${x0}" x2="${w - right}" y1="${f(Y(v))}" y2="${f(Y(v))}"/>` +
                `<text class="tick" x="${x0 - 8}" y="${f(Y(v) + 4)}" text-anchor="end">${lab}</text>`;
         });
-        // the knots as ticks when they are few; whole hours otherwise
-        const xt = pl.times.length <= 8 ? pl.times : Array.from({ length: Math.floor(Tmax * st.t1) + 1 }, (_, h) => h / st.t1).filter((t) => Math.abs(t - pl.T) * st.t1 > 0.4).concat([pl.T]);
+        // the knots as ticks when they are few; steps of 15, 30 or 60 minutes otherwise
+        const sm = step(Tmax * st.t1);
+        const xt = pl.times.length <= 8 ? pl.times : Array.from({ length: Math.floor((Tmax * st.t1) / sm) + 1 }, (_, i) => (i * sm) / st.t1).filter((t) => Math.abs(t - pl.T) * st.t1 > sm * 0.4).concat([pl.T]);
         xt.forEach((t) => {
           s += `<line class="grid" x1="${f(X(t))}" x2="${f(X(t))}" y1="${top - 6}" y2="${base}" stroke-dasharray="4 4"/>` +
                `<text class="tick" x="${f(X(t))}" y="${base + 18}" text-anchor="middle">${hr(t)}</text>`;
@@ -240,20 +242,27 @@
                `<text class="legend" x="${f(X(other.T) - 5)}" y="${base - 8}" text-anchor="end">${hr(other.T)}</text>`;
         }
         s += poly(pl.bike, "ink-line", 7, pl.T, ' stroke-opacity="0.1"');
+        if (pl.driver !== pl.bike) s += poly(pl.driver, "ink-line", 2, pl.T, ' stroke-opacity="0.25"');
         pl.riders.forEach((r, i) => { s += poly(r, `${CLS[i]}-line`, 2.5, pl.T, ' stroke-opacity="0.2"'); });
-        if (st.t > 0) { s += poly(pl.bike, "ink-line", 7, st.t, ' stroke-opacity="0.28"'); pl.riders.forEach((r, i) => { s += poly(r, `${CLS[i]}-line`, 2.5, st.t); }); }
+        if (st.t > 0) {
+          s += poly(pl.bike, "ink-line", 7, st.t, ' stroke-opacity="0.28"');
+          if (pl.driver !== pl.bike) s += poly(pl.driver, "ink-line", 2, st.t);
+          pl.riders.forEach((r, i) => { s += poly(r, `${CLS[i]}-line`, 2.5, st.t); });
+        }
         s += `<line class="axis-c" x1="${f(X(st.t))}" x2="${f(X(st.t))}" y1="${top - 6}" y2="${base}" stroke-width="1"/>`;
         s += `<circle class="ink-dot" cx="${f(X(st.t))}" cy="${f(Y(pos[0]))}" r="7"/>`;
-        pos.slice(1).forEach((v, i) => { s += `<circle class="${CLS[i]}-dot" cx="${f(X(st.t))}" cy="${f(Y(v))}" r="5"/>`; });
+        if (pl.driver !== pl.bike) s += `<circle class="ink-dot" cx="${f(X(st.t))}" cy="${f(Y(pos[pos.length - 1]))}" r="4"/>`;
+        pos.slice(1, -1).forEach((v, i) => { s += `<circle class="${CLS[i]}-dot" cx="${f(X(st.t))}" cy="${f(Y(v))}" r="5"/>`; });
         s += `<line class="axis" x1="${x0}" x2="${w - right}" y1="${base}" y2="${base}"/></svg>`;
         return s;
       };
-      // the proof panel: both arrival times against the drop point, their maximum, D marked
-      const dropSvg = (a, d, best) => {
-        const w = 640, h = 240, x0 = 52, right = 24, top = 16, base = 206;
+      // the proof panel: both arrival times against d, their maximum, the plan's d marked
+      const dropSvg = (a, d, best, dmax) => {
+        const k = st.k, w = 640, h = 240, x0 = 52, right = 24, top = 16, base = 206;
+        const D = (u) => motorcycleDrop(a, u, k);
         // the height follows the dragged point, so both of its dots stay on the chart
-        const opt = motorcycleDrop(a, best).T, ymax = Math.ceil(Math.max(opt * 1.6, motorcycleDrop(a, 1).T * 1.15, motorcycleDrop(a, d).T * 1.08) * st.t1) / st.t1;
-        const X = (v) => x0 + v * (w - x0 - right), Y = (t) => base - (t / ymax) * (base - top);
+        const opt = D(best).T, ymax = Math.ceil(Math.max(opt * 1.6, D(dmax).T * 1.15, D(d).T * 1.08) * st.t1) / st.t1;
+        const X = (v) => x0 + (v / dmax) * (w - x0 - right), Y = (t) => base - (t / ymax) * (base - top);
         // a straight line from d = u0 to d = u1, cut where it leaves the chart at the top
         const seg = (g, u0, u1) => {
           const t0 = g(u0), t1 = g(u1);
@@ -262,82 +271,87 @@
           const [ua, ta] = cut(u0, t0, u1, t1), [ub, tb] = cut(u1, t1, u0, t0);
           return `${f(X(ua))},${f(Y(ta))} ${f(X(ub))},${f(Y(tb))}`;
         };
-        const pas = (u) => motorcycleDrop(a, u).passenger, wal = (u) => motorcycleDrop(a, u).walker, both = (u) => motorcycleDrop(a, u).T;
-        let s = `<svg class="perf-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="זמן ההגעה של הנוסע ושל ההולך מול נקודת הירידה D : הנוסע מגיע מוקדם יותר ככל ש-D רחוק, ההולך מאוחר יותר, והמאוחר מהשניים הכי קטן כשהם שווים">`;
-        const step = ymax * st.t1 <= 6 ? 0.5 : ymax * st.t1 <= 15 ? 1 : 5;
-        for (let t = 0; t <= ymax * st.t1 + 1e-9; t += step) {
+        const pas = (u) => D(u).passenger, wal = (u) => D(u).walker, both = (u) => D(u).T;
+        let s = `<svg class="perf-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="זמני ההגעה מול d${NB}: מי שיורד בדרך מגיע מוקדם יותר ככל ש-d גדל, הנוסע האחרון מאוחר יותר, והמאוחר מהם הכי קטן כשהם שווים">`;
+        const sm = step(ymax * st.t1);
+        for (let t = 0; t <= ymax * st.t1 + 1e-9; t += sm) {
           s += `<line class="grid" x1="${x0}" x2="${w - right}" y1="${f(Y(t / st.t1))}" y2="${f(Y(t / st.t1))}"/>` +
-               `<text class="tick" x="${x0 - 8}" y="${f(Y(t / st.t1) + 4)}" text-anchor="end">${fmt(t, step < 1 ? 1 : 0)}</text>`;
+               `<text class="tick" x="${x0 - 8}" y="${f(Y(t / st.t1) + 4)}" text-anchor="end">${fmt(t, 0)}</text>`;
         }
-        [0, 0.25, 0.5, 0.75, 1].forEach((v) => { s += `<text class="tick" x="${f(X(v))}" y="${base + 18}" text-anchor="middle">${v === 0 ? "A" : v === 1 ? "B" : fmt(v, 2)}</text>`; });
-        const maxPts = [seg(both, 0, best), seg(both, best, 1)].filter(Boolean).join(" ");
+        [0, 0.25, 0.5, 0.75, 1].map((v) => v * dmax).forEach((v) => { s += `<text class="tick" x="${f(X(v))}" y="${base + 18}" text-anchor="middle">${v === 0 ? "0" : fmt(v, 2)}</text>`; });
+        const maxPts = [seg(both, 0, best), seg(both, best, dmax)].filter(Boolean).join(" ");
         s += `<polyline class="ink-line" points="${maxPts}" fill="none" stroke-width="8" stroke-opacity="0.18" stroke-linejoin="round"/>`;
-        s += `<polyline class="s1-line" points="${seg(pas, 0, 1)}" fill="none" stroke-width="2.5"/><polyline class="s2-line" points="${seg(wal, 0, 1)}" fill="none" stroke-width="2.5"/>`;
+        s += `<polyline class="s1-line" points="${seg(pas, 0, dmax)}" fill="none" stroke-width="2.5"/><polyline class="s2-line" points="${seg(wal, 0, dmax)}" fill="none" stroke-width="2.5"/>`;
         s += `<line class="ink-line" x1="${f(X(best))}" x2="${f(X(best))}" y1="${f(Y(opt))}" y2="${base}" stroke-width="1" stroke-dasharray="3 3"/>` +
-             `<circle class="ink-dot" cx="${f(X(best))}" cy="${f(Y(opt))}" r="4"><title>המינימום : D = ${exact(best)}, כולם מגיעים אחרי ${hours(opt)}</title></circle>` +
+             `<circle class="ink-dot" cx="${f(X(best))}" cy="${f(Y(opt))}" r="4"><title>המינימום${NB}: d = ${exact(best)}, כולם מגיעים אחרי ${mins(opt)}</title></circle>` +
              `<text class="legend" x="${f(X(best) - 6)}" y="${f(Y(opt) + 18)}" text-anchor="end">${hr(opt)}</text>`;
-        const cur = motorcycleDrop(a, d);
+        const cur = D(d);
         s += `<line class="axis-c" x1="${f(X(d))}" x2="${f(X(d))}" y1="${top}" y2="${base}" stroke-width="1"/>`;
         [["s1", cur.passenger], ["s2", cur.walker]].forEach(([c, t]) => { if (t <= ymax) s += `<circle class="${c}-dot" cx="${f(X(d))}" cy="${f(Y(t))}" r="5.5"/>`; });
         return s + `<line class="axis" x1="${x0}" x2="${w - right}" y1="${base}" y2="${base}"/></svg>`;
       };
       const drawDrop = () => {
-        const a = alpha(), panel = $(".road-proof");
-        panel.hidden = st.k !== 2 || a <= 1 + EPS;
+        const a = alpha(), k = st.k, panel = $(".road-proof");
+        panel.hidden = k < 2 || a <= 1 + EPS;
         if (panel.hidden) return;
-        const best = motorcyclePlan(a).D, d = st.drop === null ? best : st.drop;
-        $(".ex-drop").value = d;
+        const best = (a + 1) / (a + 2 * k - 1), dmax = motorcycleDropMax(a, k);
+        if (st.drop !== null && st.drop > dmax) st.drop = dmax;
+        const d = st.drop === null ? best : st.drop;
+        const slider = $(".ex-drop");
+        slider.max = dmax; slider.value = d;
         $(".out-drop").textContent = fmt(d);
-        $(".road-drop-title").textContent = `זמן ההגעה בשעות מול נקודת הירידה D, מ-A עד B${st.km === null ? "" : ` (${st.km} ק"מ)`}`;
-        $(".road-drop").innerHTML = dropSvg(a, d, best);
-        const cur = motorcycleDrop(a, d), opt = motorcycleDrop(a, best).T;
+        $(".road-drop-title").textContent = `זמן ההגעה בדקות מול d, החלק מהדרך שכל נוסע רוכב${st.km === null ? "" : ` (מתוך ${st.km} ק"מ)`}`;
+        $(".road-drop-legend").innerHTML = `<span><i class="s1"></i>${firsts()} מגיע${k === 2 ? "" : "ים"} (יורד${k === 2 ? "" : "ים"} בדרך)</span><span><i class="s2"></i>חבר ${k} והרוכב מגיעים</span><span><i class="ink" style="opacity:0.35"></i>כולם מגיעים${NB}: המאוחר מהם</span>`;
+        $(".road-drop").innerHTML = dropSvg(a, d, best, dmax);
+        const cur = motorcycleDrop(a, d, k), opt = motorcycleDrop(a, best, k).T;
         const at = Math.abs(d - best) < 1e-9;
-        const late = cur.passenger > cur.walker + 1e-9 ? "הנוסע" : "ההולך";
+        const late = cur.passenger > cur.walker + 1e-9 ? firsts() : `חבר ${k}`;
         $(".road-drop-text").innerHTML = (at
-          ? `ב-D = ${ltr(exact(best))} הנוסע וההולך מגיעים יחד, אחרי ${hr(opt)} שעות : זה המינימום. `
-          : `ב-D = ${ltr(dist(d))} הנוסע מגיע אחרי ${hr(cur.passenger)} שעות וההולך אחרי ${hr(cur.walker)}. ${late} מאחר, ולכן כולם מגיעים אחרי ${hr(cur.T)} שעות, ${hr(cur.T - opt)} יותר מהתוכנית. `) +
-          `הזזת D לכיוון B מקצרת את ההליכה של הנוסע, אבל מאריכה את הדרך שהאופנוע חוזר אל ההולך. קו אחד יורד והשני עולה, ולכן המאוחר מהשניים הכי קטן בדיוק כשהם שווים, ב-D = ${ltr(exact(best))}.`;
+          ? `ב-d = ${ltr(exact(best))} כולם מגיעים יחד, אחרי ${mins(opt)}${NB}: זה המינימום. `
+          : `ב-d = ${ltr(dist(d))} ${firsts()} מגיע${k === 2 ? "" : "ים"} אחרי ${mins(cur.passenger)}, וחבר ${k} והרוכב אחרי ${mins(cur.walker)}. ${late} מאחר${k === 2 || late.startsWith("חבר ") ? "" : "ים"}, ולכן כולם מגיעים אחרי ${mins(cur.T)}, ${mins(cur.T - opt)} יותר מהתוכנית. `) +
+          `כש-d גדל, מי שיורד בדרך הולך פחות, אבל כל חזרה של האופניים ארוכה יותר, וחבר ${k} מגיע מאוחר יותר. קו אחד יורד והשני עולה, ולכן המאוחר מהם הכי קטן בדיוק כשהם שווים, ב-d = ${ltr(exact(best))}.`;
       };
       const draw = () => {
         drawDrop();
         $(".out-t0").textContent = String(st.t0); $(".out-t1").textContent = String(st.t1); $(".out-k").textContent = String(st.k);
-        strategy.querySelectorAll("option").forEach((o) => { o.textContent = name(o.value); });
-        cmpSel.querySelectorAll("option").forEach((o) => { if (o.value !== "none") o.textContent = name(o.value); });
-        $(".road-title").textContent = st.km === null ? "המקום על הדרך (0 הוא A ו-1 הוא B) מול הזמן בשעות" : `המקום על הדרך בק"מ (0 הוא A ו-${st.km} הוא B) מול הזמן בשעות`;
-        $(".road-legend").innerHTML = `<span><i class="ink" style="opacity:0.4"></i>האופנוע</span>` + Array.from({ length: st.k }, (_, i) => `<span><i class="${CLS[i]}"></i>${who(i + 1)}</span>`).join("") +
-          (st.cmp !== "none" ? `<span><i class="ink-dash"></i>להשוואה : ${name(st.cmp)}</span>` : "");
+        $(".road-title").textContent = st.km === null ? "המקום על הדרך (0 הוא A ו-1 הוא B) מול הזמן בדקות" : `המקום על הדרך בק"מ (0 הוא A ו-${st.km} הוא B) מול הזמן בדקות`;
+        $(".road-legend").innerHTML = `<span><i class="ink" style="opacity:0.4"></i>האופניים</span>` + (relayOn() ? `<span><i class="ink"></i>הרוכב</span>` : "") +
+          Array.from({ length: st.k }, (_, i) => `<span><i class="${CLS[i]}"></i>${who(i + 1)}</span>`).join("") +
+          (st.cmp !== "none" ? `<span><i class="ink-dash"></i>להשוואה${NB}: ${name(st.cmp)}</span>` : "");
         const a = alpha();
         if (a <= 1 + EPS) {
           road.innerHTML = ""; chart.innerHTML = "";
-          summary.innerHTML = `יחס המהירויות ${ltr(`α = ${f(a, 2)}`)} : האופנוע לא מהיר מההליכה, ולכן כולם פשוט הולכים, ${fmt(st.t0, 2)} שעות.`;
+          summary.innerHTML = `יחס המהירויות ${ltr(`α = ${f(a, 2)}`)}${NB}: האופניים לא מהירים מההליכה, ולכן כולם פשוט הולכים, ${fmt(st.t0, 2)} דקות.`;
           return;
         }
         const pl = plan(), other = st.cmp === "none" ? null : planOf(st.cmp);
         st.t = Math.min(st.t, pl.T);
         scrub.max = pl.T; scrub.value = st.t;
-        $(".out-t").textContent = `${fmt(st.t * st.t1, 2)} / ${fmt(pl.T * st.t1, 2)} h`;
+        $(".out-t").textContent = `${fmt(st.t * st.t1, 1)} / ${fmt(pl.T * st.t1, 1)}`;
         const pos = motorcycleAt(pl, st.t);
         road.innerHTML = roadSvg(pos, pl);
         chart.innerHTML = chartSvg(pl, pos, other);
         const T = Object.fromEntries(Object.keys(NAMES).map((s) => [s, planOf(s).T]));
-        const people = st.k === 1 ? "שניהם" : st.k === 2 ? "שלושתם" : `כל ${ltr(st.k + 1)}`;
-        let text = `יחס המהירויות ${ltr(`α = ${f(a, 2)}`)}${st.k === 2 ? "" : `, ${ltr(st.k)} צריכים הסעה`}. בתוכנית "${name(st.strategy)}" ${people} מגיעים אחרי ${hours(T[st.strategy])} ` +
-          `(להשוואה : ${Object.keys(NAMES).map((s) => `${name(s)} ${hr(T[s])}`).join(", ")}). `;
-        if (st.strategy === "optimal") {
-          const ride = pl.ride;
-          text += st.k === 2
-            ? `הנוסע יורד אחרי ${ltr(exact(motorcyclePlan(a).D))} מהדרך, וכל אחד מהשניים הולך ${ltr(exact(motorcyclePlan(a).y + motorcyclePlan(a).x))} ממנה. `
-            : `הנוסחה : ${ltr(`((2n − 1)α + 1) / (α + 2n − 1) · t1 = ${hr(motorcycleTimeK(a, st.k))}`)} שעות עם ${ltr(`n = ${st.k}`)}; כל נוסע נוסע ${ltr(exact(ride))} והולך ${ltr(exact(1 - ride))}. `;
-        }
-        if (st.km !== null) text += `מהירויות : הליכה ${ltr(fmt(st.km / st.t0, 1))} קמ"ש, נסיעה ${ltr(fmt(st.km / st.t1, 1))} קמ"ש. `;
+        const people = st.k === 1 ? "שניהם" : st.k === 2 ? "שלושתם" : st.k === 3 ? "ארבעתם" : `כל ${ltr(st.k + 1)}`;
+        const fastest = Object.keys(NAMES).reduce((b, s) => (T[s] < T[b] - 1e-12 ? s : b), "optimal");
+        let text = `יחס המהירויות ${ltr(`α = ${f(a, 2)}`)}, ${ltr(st.k)} צריכים הסעה. בתוכנית "${name(st.strategy)}" ${people} מגיעים אחרי ${mins(T[st.strategy])} ` +
+          `(להשוואה${NB}: ${Object.keys(NAMES).map((s) => `${name(s)}\u200f ${hr(T[s])}`).join(", ")}; כולם ברגל ${hr(a)}). ` +
+          (T[fastest] < T[st.strategy] - 1e-12 ? `"${name(fastest)}" מהירה יותר כאן. ` : "");
+        if (st.strategy === "optimal")
+          text += `הנוסחה${NB}: ${ltr(`((2n − 1)α + 1) / (α + 2n − 1) · t1 = ${hr(motorcycleTimeK(a, st.k))}`)} דקות עם ${ltr(`n = ${st.k}`)}; כל נוסע רוכב ${ltr(exact(pl.ride))} מהדרך והולך ${ltr(exact(1 - pl.ride))}. `;
+        if (relayOn())
+          text += `${ltr(Math.ceil((st.k + 1) / 2))} קבוצות, וכל אחת רוכבת ${ltr(exact(pl.ride))} מהדרך, משאירה את האופניים ומתקדמת ברגל${NB}: ${ltr(`(1/m) t1 + (1 − 1/m) t0 = ${hr(motorcycleTimeRelay(a, st.k))}`)} דקות. `;
+        if (st.km !== null) text += `מהירויות${NB}: ברגל ${ltr(fmt(st.km / (st.t0 / 60), 1))} קמ"ש, ברכיבה ${ltr(fmt(st.km / (st.t1 / 60), 1))} קמ"ש. `;
         if (other) {
           // who reaches B early in the compared plan, and how long he waits there
           const waits = motorcycleWaits(other).map((w, i) => ({ ...w, i })).filter((w) => w.wait > 1e-9);
-          text += `בתוכנית להשוואה (מקווקו) ${people} מגיעים אחרי ${hours(other.T)}, ${other.T > pl.T + 1e-12 ? `${hours(other.T - pl.T)} יותר` : other.T < pl.T - 1e-12 ? `${hours(pl.T - other.T)} פחות` : "אותו זמן"}; ` +
-            (waits.length ? waits.map((w) => `${who(w.i + 1)} מגיע ל-B אחרי ${hours(w.at)} ומחכה שם ${hours(w.wait)}`).join(", ") : "אף אחד לא מחכה ב-B") + ". ";
+          text += `בתוכנית להשוואה (מקווקו) ${people} מגיעים אחרי ${mins(other.T)}, ${other.T > pl.T + 1e-12 ? `${mins(other.T - pl.T)} יותר` : other.T < pl.T - 1e-12 ? `${mins(pl.T - other.T)} פחות` : "אותו זמן"}; ` +
+            (waits.length ? waits.map((w) => `${who(w.i + 1)} מגיע ל-B אחרי ${mins(w.at)} ומחכה שם ${mins(w.wait)}`).join(", ") : "אף אחד לא מחכה ב-B") + ". ";
         }
         const seg = pl.times.filter((u) => u <= st.t + 1e-12).length;
-        text += `עכשיו (שלב ${ltr(Math.max(1, Math.min(seg, pl.times.length - 1)))}) : ${pos.map((v, i) => `${who(i)} ב-${ltr(dist(v))}`).join(", ")}.`;
+        const posText = pos.slice(0, -1).map((v, i) => `${who(i)} ב-${ltr(dist(v))}`);
+        if (pl.driver !== pl.bike) posText.push(`הרוכב ב-${ltr(dist(pos[pos.length - 1]))}`);
+        text += `עכשיו (שלב ${ltr(Math.max(1, Math.min(seg, pl.times.length - 1)))})${NB}: ${posText.join(", ")}.`;
         summary.innerHTML = text;
       };
       const stop = () => { running = false; play.textContent = "הפעלה"; summary.setAttribute("aria-live", "polite"); };
@@ -361,7 +375,7 @@
       });
       scrub.addEventListener("input", () => { stop(); st.t = Number(scrub.value); draw(); });
       ["t0", "t1"].forEach((k) => $(`.ex-${k}`).addEventListener("input", () => { st[k] = Number($(`.ex-${k}`).value); draw(); }));
-      $(".ex-k").addEventListener("input", () => { stop(); st.k = Number($(".ex-k").value); st.t = 0; draw(); });
+      $(".ex-k").addEventListener("input", () => { stop(); st.k = Number($(".ex-k").value); st.t = 0; st.drop = null; draw(); });
       $(".ex-km").addEventListener("change", () => { const v = Number($(".ex-km").value); st.km = $(".ex-km").value.trim() === "" || !Number.isFinite(v) || v <= 0 ? null : v; $(".ex-km").value = st.km === null ? "" : st.km; draw(); });
       $(".ex-km").addEventListener("keydown", (e) => { if (e.key === "Enter") $(".ex-km").blur(); });
       $(".ex-drop").addEventListener("input", () => { st.drop = Number($(".ex-drop").value); drawDrop(); });
@@ -370,7 +384,7 @@
       cmpSel.addEventListener("change", () => { st.cmp = cmpSel.value; draw(); });
       $(".ex-reset").addEventListener("click", () => {
         stop(); Object.assign(st, defaults, { strategy: "optimal", t: 0, drop: null });
-        $(".ex-t0").value = st.t0; $(".ex-t1").value = st.t1; $(".ex-k").value = 2; $(".ex-km").value = ""; strategy.value = "optimal"; cmpSel.value = "none"; draw();
+        $(".ex-t0").value = st.t0; $(".ex-t1").value = st.t1; $(".ex-k").value = st.k; $(".ex-km").value = ""; strategy.value = "optimal"; cmpSel.value = "none"; draw();
       });
       draw();
     },
@@ -379,9 +393,9 @@
   dvqExplorers.register({
     views: { motorcycle: motorcycleView },
     help: {
-      motorcycle: "הציור מראה את הנוסעים על הדרך והגרף את מיקומם בזמן. הסליידרים קובעים את מהירויות ההליכה והרכיבה, בורר האסטרטגיה ומספר הרוכבים את התוכנית, ״הפעלה״ מריץ אותה, ו״להשוואה עם״ מצייר תוכנית שנייה בקו מקווקו. בשלב ההוכחה מזיזים את נקודת הירידה D ורואים את זמני ההגעה של הנוסע ושל ההולך : המאוחר מהשניים הכי קטן כשהם שווים.",
+      motorcycle: `הציור מראה את החברים ואת האופניים על הדרך, והגרף את מקומם בזמן. הסליידרים קובעים את הזמן ברגל וברכיבה ואת מספר החברים שצריכים הסעה, ובורר התוכנית בוחר בין ארבע תוכניות${NB}: השאר מחכים, השאר הולכים בינתיים, הלוך-חזור ושליחים. ״הפעלה״ מריץ את התוכנית, ו״להשוואה עם״ מצייר תוכנית שנייה בקו מקווקו. בשלב ההוכחה מזיזים את d, החלק שכל נוסע רוכב, ורואים את זמני ההגעה${NB}: המאוחר מהם הכי קטן כשהם שווים.`,
     },
-    models: { motorcyclePlan, motorcycleTime, motorcyclePhases, motorcyclePositions, motorcycleRiders, motorcycleAt, motorcycleTimeK, motorcycleWaits, motorcycleExact, motorcycleDrop, josephusRun },
+    models: { motorcyclePlan, motorcycleRiders, motorcycleAt, motorcycleTimeK, motorcycleTimeRelay, motorcycleWaits, motorcycleExact, motorcycleDrop, motorcycleDropMax, josephusRun },
     cols: { motorcycle: { main: ".road-box, .road-sum, .road-title, .road-chart, .road-legend", side: ".road-proof" } },   // the road, the summary (in a wrapper, so it can leave the top) and the position chart beside the proof
   });
 })();

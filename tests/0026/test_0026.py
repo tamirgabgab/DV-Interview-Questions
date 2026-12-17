@@ -1,5 +1,6 @@
-"""Question 0026 has no code on the page; these tests replay the plans as motion on the road
-(exact fractions), check every number the page states, and check that the figures and the
+"""Question 0026 (four friends, one bicycle) has no code on the page; these tests replay the
+plans as motion on the road (exact fractions), check every number the page states, its
+proofs' arithmetic, the box's models against the Python reference, and that the figures and
 tables are the generator's output."""
 
 import sys
@@ -10,33 +11,53 @@ from extract_code import ROOT
 sys.path.insert(0, str(ROOT / "tools" / "figures"))
 import q0026  # noqa: E402
 
-# Units: AB = 1, ride speed 1 (t1 = 1), walking speed 1 / alpha.
+PAGE = ROOT / "docs" / "questions" / "junior" / "0026-four-friends-one-bicycle.md"
+
+# Units: AB = 1, ride time 1 (t1 = 1), on foot 1 / alpha. The page: ride 30 minutes,
+# walk 150 (alpha = 5), run 75 (alpha = 5/2).
+WALK, RUN = Fr(5), Fr(5, 2)
 
 
 def meet(bike, walker, alpha):
-    """Time until a motorcycle riding back from `bike` meets a walker coming from `walker`."""
-    return (bike - walker) / (1 + Fr(1, alpha))
+    """Time until a bicycle riding back from `bike` meets a walker coming from `walker`."""
+    return (bike - walker) / (1 + Fr(1, 1) / alpha)
 
 
 def shuttle(alpha, k, ride):
-    """k people need a ride; each rides `ride` forward from the pick-up point, then walks.
-    The motorcycle never waits: forward with one person, back to the walking group, again.
-    Returns the arrival time of each person and of the motorcycle, and the drop points."""
+    """k friends need a ride; each rides `ride` forward from the pick-up point, then walks.
+    The bicycle never waits: forward with one, back to the walking group, again.
+    Returns the arrival time of each friend and of the bicycle, and the drop points."""
     a = Fr(alpha)
-    t, group = Fr(0), Fr(0)         # time, position of the people still waiting for a ride
+    t, group = Fr(0), Fr(0)
     arrivals, drops = [], []
     for i in range(k):
         start = group
-        t += ride                   # ride forward
+        t += ride
         group += ride / a
         drop = start + ride
         drops.append(drop)
         arrivals.append(t + (1 - drop) * a)
-        if i < k - 1:               # ride back to the group
+        if i < k - 1:
             dt = meet(drop, group, alpha)
             t += dt
             group += dt / a
     return arrivals, t, drops
+
+
+def drop_plan(alpha, k, d):
+    """The proof panel's plans: friends 1 .. k - 1 ride d and walk on, the bicycle goes
+    back to the group each time and takes friend k from where it meets him to B.
+    Returns (the arrival of the friends who walk at the end, the arrival of friend k)."""
+    a = Fr(alpha)
+    t, group, firsts = Fr(0), Fr(0), []
+    for _ in range(k - 1):
+        drop, t = group + d, t + d
+        group += d / a
+        firsts.append(t + (1 - drop) * a)
+        dt = meet(drop, group, a)
+        t, group = t + dt, group + dt / a
+    last = t + (1 - group)
+    return firsts, last
 
 
 def best_ride(alpha, k):
@@ -44,130 +65,179 @@ def best_ride(alpha, k):
     return (a + 1) / (a + 2 * k - 1)
 
 
-def formula(alpha, k=2):
+def formula(alpha, k=3):
     a = Fr(alpha)
     return ((2 * k - 1) * a + 1) / (a + 2 * k - 1)
 
 
-def test_plan_segments():
-    for alpha in [Fr(n, 2) for n in range(3, 60)]:
-        p = q0026.plan(alpha)
-        x, y, z, r = p["x"], p["y"], p["z"], p["r"]
-        assert min(x, y, z, r) > 0
-        assert 2 * x + y + z + r == 1                       # (4)
-        assert alpha * y == y + x + z                       # (1)
-        assert z == alpha * x                               # (2)
-        assert alpha * r == z + x + r                       # (3)
-        assert y == r and y + x == 2 / (alpha + 3)
-        assert p["T"] == q0026.t_optimal(alpha) == formula(alpha)
-        # through the motorcycle: 2x + 2y + 3z; through the walker: walk y + x, ride the rest
-        assert 2 * x + 2 * y + 3 * z == p["T"]
-        assert (y + x) * alpha + (1 - y - x) == p["T"]
-        # in t0 and t1 only: (3 t0 + t1) / (t0 + 3 t1) * t1
-        t1 = Fr(7, 3)
+def text():
+    return PAGE.read_text(encoding="utf-8")
+
+
+def test_part_a_numbers():
+    """Part A: d = 3/5, T = 78 minutes, from both sides of the equation."""
+    d = Fr(3, 5)
+    assert 150 - 120 * d == 180 * d - 30 == 78
+    assert 30 * d + 150 * (1 - d) == 30 * (6 * d - 1) == 78
+    assert (3 * d, 3 * d - 1) == (Fr(9, 5), Fr(4, 5))             # forward 9 fifths, back 4
+    assert best_ride(WALK, 3) == d and formula(WALK) * 30 == 78
+    assert q0026.t_shuttle(WALK) * 30 == 78 and q0026.shuttle_ride(WALK, 3) == d
+    arrivals, bike, drops = shuttle(WALK, 3, d)
+    assert arrivals == [Fr(13, 5)] * 3 and bike == Fr(13, 5)
+    assert [x * 5 for x in drops] == [3, 4, 5]
+    # the check: 13 fifths by bicycle at 6 minutes each; 3 ridden and 2 walked per friend
+    assert (9 + 4) * 6 == 3 * 6 + 2 * 30 == 78
+    # the trips table: 0 -> 3, 3 -> 1, 1 -> 4, 4 -> 2, 2 -> 5, ending 0:18 .. 1:18
+    trips = q0026.trips(WALK)
+    assert [(a * 5, b * 5) for _, a, b, _, _ in trips] == [(0, 3), (3, 1), (1, 4), (4, 2), (2, 5)]
+    assert [t * 30 for *_, t, _ in trips] == [18, 30, 48, 60, 78]
+    # the walkers reach point 1 at minute 30 and point 2 at minute 60
+    assert Fr(1, 5) * WALK * 30 == 30 and Fr(2, 5) * WALK * 30 == 60
+    assert 3 - 1 == 4 - 2 == 2
+
+
+def test_part_a_strategies():
+    assert q0026.t_wait() * 30 == 150 == WALK * 30
+    assert q0026.t_meanwhile(WALK) * 30 == Fr(290, 3) and round(float(Fr(290, 3)), 1) == 96.7
+    for alpha in (2, 4, 5, 13, 50):
+        a = Fr(alpha)
+        assert q0026.t_shuttle(a) < q0026.t_meanwhile(a) < q0026.t_wait()
+
+
+def test_part_a_bound():
+    """Progress in fifths per 30 minutes: forward 12, back -2, parked 4. The forward ride
+    without a return lasts at most 30 minutes; after it, a pair (back, forward) gives 5 per
+    30 minutes, parking 4. So T >= 30 + 8/5 * 30 = 78; in general the same chain gives the
+    shuttle's time for every alpha >= 3."""
+    fwd, back, park = 5 + 5 + 1 + 1, -5 + 1 + 1 + 1, 1 + 1 + 1 + 1
+    assert (fwd, back, park) == (12, -2, 4)
+    assert (fwd + back) / 2 == 5 > park
+    assert 20 - fwd == 8 and Fr(8, 5) * 30 == 48 and 30 + 48 == 78
+    for alpha in (3, 4, 5, Fr(13, 2), 13, 50):
+        a = Fr(alpha)
+        # per ride time: forward 2 + 2/a, back -1 + 3/a, parked 4/a; need 4
+        F, Bk, P = 2 + 2 / a, -1 + 3 / a, 4 / a
+        assert ((F + Bk) / 2 >= P) == (a >= 3)
+        T = 1 + (4 - F) / ((F + Bk) / 2)
+        assert T == formula(a)
+
+
+def test_part_b_numbers():
+    """Part B: the relay (p = 1/2, 52.5 minutes) and the shuttle with running (d = 7/15, 54)."""
+    p = Fr(1, 2)
+    assert 75 - 45 * p == 30 + 45 * p == Fr(105, 2)
+    assert 30 * p + 75 * (1 - p) == 75 * p + 30 * (1 - p)
+    assert q0026.t_relay(RUN) * 30 == Fr(105, 2) and q0026.t_relay(WALK) * 30 == 90
+    pl = q0026.relay(RUN)
+    assert pl["bike"] == [(0, 0), (Fr(1, 2), Fr(1, 2)), (Fr(5, 4), Fr(1, 2)), (Fr(7, 4), 1)]
+    assert [k[-1] for k in pl["friends"]] == [(Fr(7, 4), 1)] * 4
+    assert [t * 30 for t, _ in pl["bike"]] == [0, 15, Fr(75, 2), Fr(105, 2)]
+    d = Fr(7, 15)
+    assert 180 * d - 30 == 75 - 45 * d == 54 and best_ride(RUN, 3) == d and formula(RUN) * 30 == 54
+    # each rides half (15 minutes) and runs half (37.5)
+    assert Fr(1, 2) * 30 + Fr(1, 2) * 75 == Fr(105, 2)
+
+
+def test_part_b_factor_three_and_bound():
+    """(2v + 2w) + (-v + 3w) >= 8w <=> v >= 3w; 150/30 = 5 >= 3 and 75/30 = 2.5 < 3. The
+    bound in fifths per 15 minutes: forward 7, back 0.5, parked 4; 30 minutes of forward
+    give 14, the rest needs 6 at 4 per 15 minutes (parking beats 7.5 per 30), 22.5 more."""
+    for v in (1, 2, 3, 4, 7):
+        for w in (1, 2, 3):
+            assert ((2 * v + 2 * w) + (-v + 3 * w) >= 8 * w) == (v >= 3 * w)
+    assert Fr(150, 30) == 5 and Fr(75, 30) == Fr(5, 2)
+    fwd, back, park = Fr(5, 2) * 2 + 2, Fr(-5, 2) + 3, 4
+    assert (fwd, back, park) == (7, Fr(1, 2), 4)
+    assert 2 * fwd == 14 and 20 - 14 == 6 and back + fwd == Fr(15, 2) < 2 * park == 8
+    assert Fr(6, 4) * 15 == Fr(45, 2) and 30 + Fr(45, 2) == Fr(105, 2)
+    # the relay meets the bound for any even number n of friends and alpha <= 3:
+    # T = 1 + (n - 2)(alpha - 1) / n, with n / 2 groups each riding 2 / n of the road
+    for n in (2, 4, 6, 8):
+        for alpha in (Fr(11, 10), Fr(3, 2), 2, Fr(5, 2), 3):
+            a = Fr(alpha)
+            F, P = 2 + (n - 2) / a, n / a                       # per ride time
+            T = 1 + (n - F) / P
+            assert T == 1 + Fr(n - 2) * (a - 1) / n == q0026.t_relay(a, n)
+            back = -1 + (n - 1) / a
+            assert (F + back) / 2 <= P                          # parking is no worse below 3
+
+
+def test_summary_and_threshold():
+    """The summary table (48% and 30%), and alpha = 3 (90 minutes on foot): both plans 60."""
+    assert round(float((150 - 78) / Fr(150) * 100)) == 48
+    assert round(float((75 - Fr(105, 2)) / Fr(75) * 100)) == 30
+    assert formula(3) * 30 == q0026.t_relay(3) * 30 == 60
+    for alpha in (Fr(11, 10), 2, Fr(5, 2), 3, 4, 5, 13):
+        a = Fr(alpha)
+        assert formula(a) - (a + 1) / 2 == -(a - 1) * (a - 3) / (2 * (a + 5))
+    assert "‏**78**" in text() and "‏**52.5**" in text()
+
+
+def test_follow_ups():
+    # 12.5 km: walk 5, run 10, ride 25 km/h; part A rides 7.5 km and walks 5; part B 6.25 each
+    km = Fr(25, 2)
+    assert (km / Fr(150, 60), km / Fr(75, 60), km / Fr(30, 60)) == (5, 10, 25)
+    assert km * Fr(3, 5) == Fr(15, 2) and km * Fr(2, 5) == 5 and km / 2 == Fr(25, 4)
+    # six friends running: three pairs, each rides a third, 10 + 50 = 60; the bound in fifths
+    # per 15 minutes: forward 2 * 2.5 + 4 = 9 (18 in 30 minutes), parked 6, needed 30
+    assert q0026.t_relay(RUN, 6) * 30 == 60 and Fr(1, 3) * 30 == 10 and Fr(2, 3) * 75 == 50
+    assert 2 * 5 + 4 * 2 == 18 and 30 - 18 == 12 and Fr(12, 6) * 15 == 30
+    assert (-Fr(5, 2) + 5) + 9 < 2 * 6                          # parking beats back and forth
+    assert round(float(formula(RUN, 5) * 30), 1) == 61.3
+    # the fixed rider: min over r of max(6r - 1, r + alpha (1 - r)) is the formula
+    for alpha in (Fr(11, 10), 2, Fr(5, 2), 5, 13):
+        a = Fr(alpha)
+        r = best_ride(a, 3)
+        assert 6 * r - 1 == r + a * (1 - r) == formula(a)
+        grid = [Fr(i, 300) for i in range(301)]
+        assert min(max(6 * u - 1, u + a * (1 - u)) for u in grid) >= formula(a)
+
+
+def test_box_tasks():
+    """The page's box tasks: d = 0.5 gives 90 and 70 minutes, d = 0.7 gives 66 and 86; in
+    "the others walk meanwhile" friend 1 reaches B after 30 minutes."""
+    for d, firsts, last in ((Fr(1, 2), 90, 70), (Fr(7, 10), 66, 86), (Fr(3, 5), 78, 78)):
+        f, l = drop_plan(WALK, 3, d)
+        assert [x * 30 for x in f] == [firsts, firsts] and l * 30 == last
+    assert q0026.t_meanwhile(RUN) > q0026.t_shuttle(RUN) > q0026.t_relay(RUN)
+    assert formula(Fr(90, 30)) * 30 == 60
+
+
+def test_bus_part():
+    """Part C (the owner's generalization): M seats and N people, k = ceil((N - 1)/(M - 1))
+    groups; the progress bound meets the plan when (M - 1) divides (N - 1) and
+    alpha >= (M + 1)/(M - 1)."""
+    t1 = Fr(1)
+    for alpha in (Fr(13), Fr(5), Fr(3), Fr(5, 2), Fr(7)):
         t0 = alpha * t1
-        assert (3 * t0 + t1) / (t0 + 3 * t1) * t1 == p["T"] * t1
-
-
-def test_plan_as_motion():
-    """Replay the three phases and check who is where at each phase end."""
-    for alpha in (Fr(3, 2), 2, 4, 13, 100):
-        p = q0026.plan(alpha)
-        a = Fr(alpha)
-        t1 = p["D"]                                  # motorcycle with the passenger to D
-        walker = t1 / a
-        assert walker == p["Q"]
-        dt = meet(p["D"], walker, alpha)             # back to the walker
-        assert p["D"] - dt == walker + dt / a == p["C"]
-        assert t1 + dt == p["t2"]
-        assert p["D"] + dt / a == p["E"]             # the passenger walked meanwhile
-        assert p["t2"] + (1 - p["C"]) == p["T"]      # walker on the motorcycle to B
-        assert p["t2"] + (1 - p["E"]) * a == p["T"]  # passenger on foot to B
-        arrivals, bike, drops = shuttle(alpha, 2, best_ride(alpha, 2))
-        assert arrivals == [p["T"], p["T"]] and bike == p["T"] and drops[0] == p["D"]
-        assert drops[1] == 1
-
-
-def test_numbers_on_the_page():
-    p = q0026.plan(13)
-    assert p["T"] == Fr(5, 2)
-    assert (p["x"], p["y"], p["z"]) == (Fr(3, 52), Fr(7, 104), Fr(3, 4))
-    assert (p["Q"], p["C"], p["D"], p["E"]) == (Fr(7, 104), Fr(1, 8), Fr(7, 8), Fr(97, 104))
-    assert (p["t1"], p["t2"]) == (Fr(7, 8), Fr(13, 8))
-    assert p["y"] + p["x"] == Fr(1, 8) and Fr(1, 8) * 13 == Fr(13, 8)    # 1 h 37.5 min on foot
-    assert (1 - Fr(1, 8)) * 60 == Fr(105, 2)                             # 52.5 min riding
-    assert Fr(3 * 13 + 1, 13 + 3) == Fr(40, 16)
-    assert q0026.t_optimal(13) == best_ride(13, 2) * 1 + (1 - best_ride(13, 2)) * 13
-    assert best_ride(13, 2) == Fr(7, 8)
-    # second example: AB = 360 km, 60 and 15 km/h, alpha = 4, t1 = 6 h
-    assert q0026.t_optimal(Fr(60, 15)) * Fr(360, 60) == Fr(78, 7)
-    assert q0026.t_optimal(4) == Fr(13, 7)
-    # follow-ups: 52 km, so 52 and 4 km/h; each walks 1/8 of the way
-    assert Fr(52, 8) == Fr(13, 2)
-    assert formula(13, 3) == Fr(11, 3)
-
-
-def test_other_strategies():
-    for alpha in (2, 4, 13, 50):
-        a = Fr(alpha)
-        # ride to B, ride back to the walker who left at time 0, ride to B
-        dt = meet(1, 1 / a, alpha)
-        assert 1 + 2 * dt == q0026.t_walk_meanwhile(alpha)
-        assert q0026.t_optimal(alpha) < q0026.t_walk_meanwhile(alpha) < q0026.t_wait(alpha)
-    assert q0026.t_walk_meanwhile(13) == Fr(19, 7)
-
-
-def test_drop_point_is_best():
-    """Among plans "drop the passenger at d, go back for the walker, ride to B", the latest
-    arrival is smallest at the page's drop point."""
-    alpha = 13
-
-    def latest(d):
-        dt = meet(d, d / alpha, alpha)
-        bike = d + dt + (1 - (d - dt))
-        passenger = d + (1 - d) * alpha
-        return max(bike, passenger)
-
-    grid = [Fr(i, 1000) for i in range(1, 1001)]
-    best = min(grid, key=latest)
-    assert best == Fr(7, 8) and latest(best) == Fr(5, 2)
-
-
-def test_explorer_drop_point():
-    """The proof panel of the box: both arrival times against the drop point d, against the
-    exact replay above, and the latest of them smallest at the plan's D for every alpha."""
-    from page_tests import explorer_require, node_json
-
-    cases = [(a, i / 40) for a in (2, 4, 13, 30) for i in range(41)]
-    got = node_json(f"const m = {explorer_require()};"
-                    f"console.log(JSON.stringify({[list(c) for c in cases]}.map(([a, d]) => m.motorcycleDrop(a, d))));")
-    for (alpha, d), out in zip(cases, got):
-        d = Fr(d).limit_denominator(40)
-        dt = meet(d, d / alpha, alpha)
-        assert abs(out["passenger"] - float(d + (1 - d) * alpha)) < 1e-12
-        assert abs(out["walker"] - float(1 + 2 * dt)) < 1e-12
-        assert abs(out["C"] - float(d - dt)) < 1e-12
-    for alpha in (2, 4, 13, 30):
-        D = q0026.plan(Fr(alpha))["D"]
-        best = node_json(f"const m = {explorer_require()}; const r = m.motorcycleDrop({alpha}, {float(D)});"
-                         "console.log(JSON.stringify(r));")
-        assert abs(best["passenger"] - best["walker"]) < 1e-12
-        assert abs(best["T"] - float(formula(alpha))) < 1e-12
-
-
-def test_more_people_follow_up():
-    for alpha in (2, 4, 13):
+        v0, v1 = 1 / t0, 1 / t1
         for k in range(1, 7):
-            arrivals, bike, drops = shuttle(alpha, k, best_ride(alpha, k))
-            T = formula(alpha, k)
-            assert arrivals == [T] * k and bike == T and drops[-1] == 1
-
-
-def test_limits():
-    assert abs(float(q0026.t_optimal(Fr(1) + Fr(1, 10 ** 9))) - 1) < 1e-8
-    assert abs(float(q0026.t_optimal(10 ** 9)) - 3) < 1e-8
-    for alpha in (Fr(11, 10), 2, 13, 1000):
-        assert q0026.t_optimal(alpha) < alpha
+            d = (t0 + t1) / (t0 + (2 * k - 1) * t1)
+            T = t1 * ((2 * k - 1) * t0 + t1) / (t0 + (2 * k - 1) * t1)
+            assert d == best_ride(alpha, k) and T == formula(alpha, k)
+            assert d * t1 + (1 - d) * t0 == (2 * k * d - 1) * t1 == T
+            arrivals, t_vehicle, _ = shuttle(alpha, k, d)
+            assert set(arrivals) == {T} and t_vehicle == T
+        for M in range(2, 6):
+            for N in range(2, 16):
+                k = -(-(N - 1) // (M - 1))
+                full, back = M * v1 + (N - M) * v0, -v1 + (N - 1) * v0
+                T = (N - (full - back) / 2 * t1) / ((full + back) / 2)
+                if N - 1 == k * (M - 1):
+                    assert T == formula(alpha, k)
+                    assert (alpha + 2 * k - 1) * T == ((2 * k - 1) * alpha + 1) * t1
+                else:
+                    assert T < formula(alpha, k)
+                assert ((full + back) / 2 >= N * v0) == ((M - 1) * v1 >= (M + 1) * v0) \
+                    == (alpha >= Fr(M + 1, M - 1))
+    # the page's numbers: 150 and 30 give (5k - 2)/(k + 2) * 30; 60 at k = 2, 78 at k = 3
+    assert all(formula(5, k) == Fr(5 * k - 2, k + 2) for k in range(1, 8))
+    assert formula(5, 2) * 30 == 60 and formula(5, 3) * 30 == 78
+    assert -(-(10 - 1) // (4 - 1)) == 3 and best_ride(5, 3) == Fr(3, 5)
+    for words in ["{ #part-a }", "{ #part-b }", "{ #part-c }", "\\frac{5k - 2}{k + 2} \\cdot 30",
+                  "\\left\\lceil \\frac{N - 1}{M - 1} \\right\\rceil", "T = (2kd - 1)\\, t_1",
+                  "\\[ T = 30d + 150\\,(1 - d) = 150 - 120d \\]", "\\[ T \\ge 30 + 22.5 = 52.5 \\]"]:
+        assert words in text(), words
 
 
 def test_figures_up_to_date():
@@ -176,281 +246,100 @@ def test_figures_up_to_date():
     assert_figures_match(26)
 
 
-def test_explorer_matches_python():
+def test_explorer_plans_match_python():
+    """The box's four plans against the Python reference: the shuttle and the relay knot by
+    knot, the waiting and the walking plans by their times; everyone ends at B at T."""
     from page_tests import explorer_require, node_json
 
-    alphas = [1.5, 2, 4, 13, 30]
-    got = node_json(f"const m = {explorer_require()};"
-                    f"console.log(JSON.stringify({alphas}.map((a) => m.motorcyclePlan(a))));")
-    for alpha, plan in zip(alphas, got):
-        ref = q0026.plan(Fr(alpha).limit_denominator(100))
-        for key in ("x", "y", "z", "Q", "C", "D", "E", "t1", "t2", "T"):
-            assert abs(plan[key] - float(ref[key])) < 1e-12, (alpha, key)
-    times = node_json(f"const m = {explorer_require()};"
-                      "console.log(JSON.stringify([m.motorcycleTime(13, 1), m.motorcycleTime(24, 6)]));")
-    assert abs(times[0] - 2.5) < 1e-12 and abs(times[1] - 78 / 7) < 1e-12
-
-
-def test_explorer_motion_matches_python():
-    """The animated strategies of the explorer: the phase times and the positions of the
-    motorcycle, the passenger and the walker, against the plan and the strategy formulas."""
-    from page_tests import explorer_require, node_json
-
-    alphas = [1.5, 2, 4, 13, 30]
+    alphas = [1.5, 2, 2.5, 3, 5, 13]
     got = node_json(f"const m = {explorer_require()}; const out = [];"
-                    f"for (const a of {alphas}) for (const s of ['wait', 'meanwhile', 'optimal']) {{"
-                    "  const ph = m.motorcyclePhases(s, a); const ts = [];"
-                    "  for (let i = 0; i <= 200; i++) ts.push(ph.T * i / 200);"
-                    "  out.push({ a, s, ph, pos: ts.map((t) => [t, ...m.motorcyclePositions(s, a, t)]), at2: m.motorcyclePositions(s, a, ph.t2) }); }"
-                    "console.log(JSON.stringify(out));")
-    for r in got:
-        a = Fr(r["a"]).limit_denominator(100)
-        T = {"wait": q0026.t_wait(a), "meanwhile": q0026.t_walk_meanwhile(a), "optimal": q0026.t_optimal(a)}[r["s"]]
-        assert abs(r["ph"]["T"] - float(T)) < 1e-12, r["s"]
-        if r["s"] == "optimal":
-            pl = q0026.plan(a)
-            assert abs(r["ph"]["t1"] - float(pl["t1"])) < 1e-12 and abs(r["ph"]["t2"] - float(pl["t2"])) < 1e-12
-        pos = r["pos"]
-        assert pos[0][1:] == [0, 0, 0] and all(abs(v - 1) < 1e-9 for v in pos[-1][1:])   # all at A, then all at B
-        for (t, b0, p0, w0), (u, b1, p1, w1) in zip(pos, pos[1:]):
-            dt = u - t
-            for v0, v1, who in ((b0, b1, "bike"), (p0, p1, "pass"), (w0, w1, "walk")):
-                assert -1e-9 <= v0 <= 1 + 1e-9
-                speed = (v1 - v0) / dt
-                # a speed is 0 (waiting), 1 / alpha (walking) or +-1 (riding), or a knot between two
-                legal = any(abs(speed - s) < 1e-6 for s in (0, 1 / float(a), 1, -1))
-                knot = any(t < k < u + 1e-12 for k in (r["ph"]["t1"], r["ph"]["t2"]))
-                assert legal or knot, (r["s"], r["a"], who, t, speed)
-            # a rider is on the motorcycle whenever he moves at the motorcycle's speed
-            if abs((p1 - p0) / dt - 1) < 1e-6: assert abs(p0 - b0) < 1e-9 or any(t < k < u + 1e-12 for k in (r["ph"]["t1"], r["ph"]["t2"]))
-        # the walker is picked up exactly where the motorcycle meets him
-        b, _, w = r["at2"]
-        assert abs(b - w) < 1e-9
-
-
-def test_explorer_riders_follow_up():
-    """The k-rider follow-up in the box: the symmetric shuttle of the explorer is the
-    test's `shuttle` (everyone arrives at the formula's time, the last drop is B), two
-    riders reproduce the page's motion for every strategy, the waiting plan takes
-    2k - 1 rides, and the walking plan is a Python port of the same meeting rule."""
-    from page_tests import explorer_require, node_json
-
-    def meanwhile_T(alpha, k):
-        a = Fr(alpha)
-        t = Fr(0)
-        for i in range(k):
-            P = t / a
-            tb = t + 1 - P
-            t = tb + (1 - tb / a) / (1 + 1 / a) if i < k - 1 else tb
-        return t
-
-    alphas = [1.5, 2, 4, 13, 30]
-    got = node_json(f"const m = {explorer_require()}; const out = [];"
-                    f"for (const a of {alphas}) for (const k of [1, 2, 3, 4, 5]) for (const s of ['wait', 'meanwhile', 'optimal']) {{"
+                    f"for (const a of {alphas}) for (const k of [1, 2, 3, 4, 5]) for (const s of ['wait', 'meanwhile', 'optimal', 'relay']) {{"
                     "  const p = m.motorcycleRiders(s, a, k); const ts = []; for (let i = 0; i <= 120; i++) ts.push(p.T * i / 120);"
-                    "  out.push({ a, k, s, T: p.T, ride: p.ride, ends: p.riders.map((r) => r[r.length - 1]), bikeEnd: p.bike[p.bike.length - 1], Tk: m.motorcycleTimeK(a, k),"
-                    "    pos: ts.map((t) => [t, ...m.motorcycleAt(p, t)]), two: k === 2 ? ts.map((t) => m.motorcyclePositions(s, a, t)) : null }); }"
+                    "  out.push({ a, k, s, T: p.T, ride: p.ride, bike: p.bike, driver: p.driver, riders: p.riders, Tk: m.motorcycleTimeK(a, k), Tr: m.motorcycleTimeRelay(a, k),"
+                    "    pos: ts.map((t) => [t, ...m.motorcycleAt(p, t)]) }); }"
                     "console.log(JSON.stringify(out));")
+    close = lambda u, v: all(abs(float(x) - float(y)) < 1e-9 for x, y in zip(u, v))
+    dd = lambda knots: [p for i, p in enumerate(knots) if i == 0 or not close(p, knots[i - 1])]
     for r in got:
         a, k, s = Fr(r["a"]).limit_denominator(100), r["k"], r["s"]
         if s == "optimal":
-            arrivals, bike, drops = shuttle(a, k, best_ride(a, k))
-            assert abs(r["T"] - float(formula(a, k))) < 1e-12 and abs(r["Tk"] - float(formula(a, k))) < 1e-12, (a, k)
-            assert abs(r["ride"] - float(best_ride(a, k))) < 1e-12 and drops[-1] == 1
+            ref = q0026.shuttle(a, k)
+            assert abs(r["T"] - float(ref["T"])) < 1e-12 and abs(r["Tk"] - float(formula(a, k))) < 1e-12
+            assert abs(r["ride"] - float(best_ride(a, k))) < 1e-12
+            assert all(close(p, q) for p, q in zip(dd(r["bike"]), ref["bike"])) and len(dd(r["bike"])) == len(ref["bike"])
+            for mine, theirs in zip(r["riders"], ref["riders"]):
+                mine = dd(mine)
+                assert len(mine) == len(theirs) and all(close(p, q) for p, q in zip(mine, theirs)), (a, k)
+        elif s == "relay":
+            ref = q0026.relay(a, k + 1)
+            assert abs(r["T"] - float(ref["T"])) < 1e-12 and abs(r["Tr"] - float(ref["T"])) < 1e-12
+            assert all(close(p, q) for p, q in zip(dd(r["bike"]), ref["bike"])) and len(dd(r["bike"])) == len(ref["bike"])
+            people = [dd(x) for x in [r["driver"]] + r["riders"]]
+            for mine, theirs in zip(people, ref["friends"]):
+                assert len(mine) == len(theirs) and all(close(p, q) for p, q in zip(mine, theirs)), (a, k)
         elif s == "wait":
-            assert abs(r["T"] - (2 * k - 1)) < 1e-12
+            assert abs(r["T"] - float(q0026.t_wait(k))) < 1e-12
         else:
-            assert abs(r["T"] - float(meanwhile_T(a, k))) < 1e-9, (a, k)
-        for t_end, x_end in r["ends"]:
-            assert abs(t_end - r["T"]) < 1e-9 and abs(x_end - 1) < 1e-9, (a, k, s)
-        assert abs(r["bikeEnd"][0] - r["T"]) < 1e-9 and abs(r["bikeEnd"][1] - 1) < 1e-9
+            assert abs(r["T"] - float(q0026.t_meanwhile(a, k))) < 1e-9, (a, k)
         pos = r["pos"]
         assert all(abs(v) < 1e-9 for v in pos[0][1:]) and all(abs(v - 1) < 1e-9 for v in pos[-1][1:])
-        for row in pos:
-            assert all(-1e-9 <= v <= 1 + 1e-9 for v in row[1:])
-        if r["two"] is not None:
-            for row, ref in zip(pos, r["two"]):
-                assert all(abs(u - v) < 1e-9 for u, v in zip(row[1:], ref)), (a, s)
+        for (t, *x0), (u, *x1) in zip(pos, pos[1:]):
+            for v0, v1 in zip(x0, x1):
+                assert -1e-9 <= v0 <= 1 + 1e-9
+                speed = (v1 - v0) / (u - t)
+                # a speed is 0, 1 / alpha (on foot) or +-1 (riding), or a knot falls between
+                legal = any(abs(speed - c) < 1e-6 for c in (0, 1 / float(a), 1, -1))
+                knot = any(t < kk < u + 1e-12 for kk in (q for q, _ in (r["bike"] + r["driver"] + sum(r["riders"], []))))
+                assert legal or knot, (s, a, k, t, speed)
 
 
-def test_drop_point_in_the_text():
-    """The proof's drop-point paragraph: with the drop at d the passenger arrives at
-    d + alpha (1 - d) (falling in d), the walker at 1 + 2 (alpha - 1) d / (alpha + 1)
-    (rising in d), and they meet at d = (alpha + 1) / (alpha + 3), 7/8 and 2.5 h for 13."""
-    for alpha in (Fr(3, 2), 2, 4, 13, 30):
-        a = Fr(alpha)
-        for i in range(0, 41):
-            d = Fr(i, 40)
-            dt = meet(d, d / a, a)
-            walker = d + dt + (1 - (d - dt))
-            assert walker == 1 + 2 * (a - 1) / (a + 1) * d
-        d = (a + 1) / (a + 3)
-        assert d + a * (1 - d) == 1 + 2 * (a - 1) / (a + 1) * d == formula(a)
-    assert (Fr(14, 16), formula(13)) == (Fr(7, 8), Fr(5, 2))
-
-
-def test_lower_bound_in_the_text():
-    """The general bound of the proof (AB = 1, t1 = 1): per person T >= f + b + alpha (1 - f + b),
-    sum f <= 2 Mf, sum b >= Mb >= Mf - 1, Mf + Mb <= T, so (alpha + 3) T >= 3 alpha + 1 for
-    alpha >= 3. The chain is exact algebra, and the page's plan meets every step with equality."""
-    for alpha in (3, Fr(7, 2), 4, 13, 30, 1000):
-        a = Fr(alpha)
-        p = q0026.plan(a)
-        T = p["T"]
-        # the chain at T: 3T >= 2 alpha - 1 + (3 - alpha) (T + 1) / 2  <=>  (alpha + 3) T >= 3 alpha + 1
-        assert (3 * T - (2 * a - 1 + (3 - a) * (T + 1) / 2)) * 2 == (a + 3) * T - (3 * a + 1)
-        assert (a + 3) * T == 3 * a + 1
-        # who rides what in the plan: driver A -> D -> C -> B, passenger A -> D, walker C -> B
-        f = {"driver": p["D"] + (1 - p["C"]), "passenger": p["D"], "walker": 1 - p["C"]}
-        b = {"driver": p["D"] - p["C"], "passenger": 0, "walker": 0}
-        Mf, Mb = p["D"] + (1 - p["C"]), p["D"] - p["C"]
-        for who in f:
-            assert T == f[who] + b[who] + a * (1 - f[who] + b[who]), who
-        assert sum(f.values()) == 2 * Mf and sum(b.values()) == Mb == Mf - 1 and Mf + Mb == T
-        assert 3 * T == 3 * a + (1 - a) * sum(f.values()) + (1 + a) * sum(b.values())
-        assert 3 * T == 2 * a - 1 + (3 - a) * Mf and Mf == (T + 1) / 2
-
-
-def test_explorer_waits_and_numbers():
-    """The box's comparison text: who reaches B early in a plan and how long he waits there,
-    and the plan's points written as 7/8 (a fraction up to sixteenths) or three decimals."""
+def test_explorer_proof_panel():
+    """The proof panel: the two arrival times against d, against the exact replay
+    drop_plan, their meeting point the plan's ride, and the largest d with every drop
+    before B."""
     from page_tests import explorer_require, node_json
 
-    alphas = [2, 4, 13, 30]
-    got = node_json(f"const m = {explorer_require()}; const out = [];"
-                    f"for (const a of {alphas}) for (const k of [1, 2, 3]) for (const s of ['wait', 'meanwhile', 'optimal'])"
-                    "  out.push({ a, k, s, w: m.motorcycleWaits(m.motorcycleRiders(s, a, k)) });"
-                    "console.log(JSON.stringify(out));")
-    for r in got:
-        a, k, s, w = Fr(r["a"]), r["k"], r["s"], r["w"]
-        assert len(w) == k and abs(w[-1]["wait"]) < 1e-9          # the last rider never waits
-        if s == "optimal":
-            assert all(abs(x["wait"]) < 1e-9 for x in w)
-        if s == "wait":                                           # rider i at 2i + 1, the last at 2k - 1
-            assert [round(x["at"], 9) for x in w] == [2 * i + 1 for i in range(k)]
-        if s == "meanwhile" and k == 2:
-            assert abs(w[0]["at"] - 1) < 1e-12 and abs(w[0]["wait"] - float(2 * (a - 1) / (a + 1))) < 1e-12
-    # 13: the passenger of "the second walks meanwhile" waits 12/7 h at B
-    assert 2 * (Fr(13) - 1) / (13 + 1) == Fr(12, 7)
+    cases = [(a, k, i / 40) for a in (2, 2.5, 5, 13) for k in (2, 3, 4) for i in range(41)]
+    got = node_json(f"const m = {explorer_require()};"
+                    f"console.log(JSON.stringify({[list(c) for c in cases]}.map(([a, k, d]) => [m.motorcycleDrop(a, d, k), m.motorcycleDropMax(a, k)])));")
+    for (alpha, k, d), (out, dmax) in zip(cases, got):
+        a, d = Fr(alpha).limit_denominator(10), Fr(d).limit_denominator(40)
+        assert abs(dmax - float(1 if k <= 2 else (a + 1) / (a + 2 * k - 3))) < 1e-12
+        if d > Fr(dmax).limit_denominator(1000):
+            continue
+        firsts, last = drop_plan(a, k, d)
+        assert all(x == d + (1 - d) * a for x in firsts)
+        assert abs(out["passenger"] - float(d + (1 - d) * a)) < 1e-12
+        assert abs(out["walker"] - float(last)) < 1e-12, (alpha, k, d)
+        if k == 2:
+            assert abs(out["C"] - float(d - meet(d, d / a, a))) < 1e-12
+    for alpha in (2, 5, 13):
+        for k in (2, 3, 4):
+            best = node_json(f"const m = {explorer_require()}; const r = m.motorcycleDrop({alpha}, {float(best_ride(alpha, k))}, {k});"
+                             "console.log(JSON.stringify(r));")
+            assert abs(best["passenger"] - best["walker"]) < 1e-12 and abs(best["T"] - float(formula(alpha, k))) < 1e-12
+
+
+def test_explorer_two_riders_and_numbers():
+    """The two-rider segments (motorcyclePlan) against the shuttle, the waits, and the
+    numbers written as 3/5 (a fraction up to sixteenths) or three decimals."""
+    from page_tests import explorer_require, node_json
+
+    alphas = [1.5, 2, 4, 5, 13]
+    got = node_json(f"const m = {explorer_require()};"
+                    f"console.log(JSON.stringify({alphas}.map((a) => m.motorcyclePlan(a))));")
+    for alpha, p in zip(alphas, got):
+        a = Fr(alpha).limit_denominator(10)
+        assert abs(p["T"] - float(formula(a, 2))) < 1e-12 and abs(p["D"] - float(best_ride(a, 2))) < 1e-12
+    w = node_json(f"const m = {explorer_require()}; const out = [];"
+                  "for (const a of [2, 5, 13]) for (const k of [1, 2, 3]) for (const s of ['wait', 'meanwhile', 'optimal', 'relay'])"
+                  "  out.push({ a, k, s, w: m.motorcycleWaits(m.motorcycleRiders(s, a, k)) });"
+                  "console.log(JSON.stringify(out));")
+    for r in w:
+        if r["s"] in ("optimal", "relay"):
+            assert all(abs(x["wait"]) < 1e-9 for x in r["w"])
+        if r["s"] == "wait":
+            assert [round(x["at"], 9) for x in r["w"]] == [2 * i + 1 for i in range(r["k"])]
     nums = node_json(f"const m = {explorer_require()};"
-                     "console.log(JSON.stringify([7 / 8, 1 / 8, 2 / 14, 31 / 41, 2.5, 1, 0, 19 / 7, 0.9876].map((v) => m.motorcycleExact(v))));")
-    assert nums == ["7/8", "1/8", "1/7", "0.756", "5/2", "1", "0", "19/7", "0.988"]
-
-
-def test_lower_bound_limits():
-    """Where the proof's chain stops: for 1 < alpha < 3 its inequalities admit a shorter time
-    than the formula (alpha = 2: T = 4/3 with f = 2/3, b = 0, Mf = 1, Mb = 0, against 7/5); the
-    fixed-driver bound min over r of max(2k r - 1, r + alpha (1 - r)) is the formula for every
-    alpha > 1; and with k + 1 people the chain ends in (alpha + 2k - 1) T >= (2k - 1) alpha + 1
-    for alpha >= 3, met with equality by the symmetric shuttle."""
-    a = Fr(2)
-    T, f, b, Mf, Mb = Fr(4, 3), Fr(2, 3), Fr(0), Fr(1), Fr(0)
-    assert T >= f + b + a * (1 - f + b) and 3 * f <= 2 * Mf and 3 * b >= Mb >= Mf - 1 and Mf + Mb <= T
-    assert T < formula(a) == Fr(7, 5)
-    for k in range(1, 7):
-        for alpha in (Fr(11, 10), Fr(3, 2), 2, Fr(5, 2), 3, 13, 50):
-            a = Fr(alpha)
-            r = (a + 1) / (a + 2 * k - 1)
-            assert 2 * k * r - 1 == r + a * (1 - r) == formula(a, k)
-            grid = [Fr(i, 200) for i in range(201)]
-            assert min(max(2 * k * u - 1, u + a * (1 - u)) for u in grid) >= formula(a, k)
-        for alpha in (3, Fr(7, 2), 4, 13, 50):
-            a = Fr(alpha)
-            T = formula(a, k)
-            # (k + 1) T >= k alpha - 1 + (3 - alpha) Mf with Mf <= (T + 1) / 2, rearranged
-            assert (k + 1) * T == k * a - 1 + (3 - a) * (T + 1) / 2
-            assert (a + 2 * k - 1) * T == (2 * k - 1) * a + 1
-    assert (Fr(13) + 5) * formula(13, 3) == 5 * 13 + 1
-
-
-def test_new_numbers_on_the_page():
-    """The derivation of the middle row, the alpha = 2 follow-up and the box tasks."""
-    for alpha in (Fr(3, 2), Fr(2), Fr(4), Fr(13)):
-        a = alpha
-        back = (1 - 1 / a) / (1 + 1 / a)          # the motorcycle at B, the walker at 1 / alpha
-        assert back == (a - 1) / (a + 1) and 1 + 2 * back == q0026.t_walk_meanwhile(a)
-    assert 2 * (Fr(12, 14)) == Fr(12, 7) and q0026.t_walk_meanwhile(13) == Fr(19, 7)
-    assert q0026.plan(Fr(2))["D"] == Fr(3, 5) and formula(2) == Fr(7, 5)
-    assert best_ride(13, 3) == Fr(7, 9) and formula(13, 3) == Fr(11, 3)
-
-    def arrivals(d, a=13):
-        d = Fr(d)
-        dt = meet(d, d / a, a)
-        return d + (1 - d) * a, d + dt + (1 - (d - dt))
-    assert arrivals(Fr(3, 4)) == (4, 1 + Fr(24, 14) * Fr(3, 4))
-    assert round(float(arrivals(Fr(3, 4))[1]), 3) == 2.286
-    p, w = arrivals(Fr(95, 100))
-    assert w > p and round(float(w), 3) == 2.629
-
-
-def test_quick_solution_in_the_text():
-    """The owner's quick solution (symmetry, then the motorcycle's time, then a lower bound
-    from the total progress of the three), recomputed exactly."""
-    a = Fr(13)
-    d = Fr(7, 8)
-    assert 13 - 12 * d == 4 * d - 1 == Fr(5, 2)            # 13 - 12d = 4d - 1 at d = 7/8
-    assert (1 - d, d) == (Fr(1, 8), Fr(7, 8))              # picked up after 1/8, dropped at 7/8
-    fwd, back, stop = 2 + 1 / a, -1 + 2 / a, 3 / a
-    assert (fwd, back) == (Fr(27, 13), Fr(-11, 13)) and (fwd + back) / 2 == Fr(8, 13) > stop
-    T = Fr(5, 2)
-    bound = lambda T: fwd * (T + 1) / 2 + back * (T - 1) / 2
-    assert all(bound(T) == (16 * T + 38) / 26 for T in (Fr(0), Fr(1), Fr(5, 2), Fr(7)))
-    assert bound(T) == 3 and bound(T - Fr(1, 1000)) < 3     # T >= 2.5, and 2.5 is reached
-    # the general formula: d = (t0 + t1) / (t0 + 3 t1), T = t1 (3 t0 + t1) / (t0 + 3 t1), and
-    # the same progress bound gives it for every alpha > 1 (stopping loses for alpha >= 3)
-    for t0 in (Fr(13), Fr(4), Fr(3), Fr(7, 2)):
-        t1 = Fr(1)
-        dd = (t0 + t1) / (t0 + 3 * t1)
-        assert dd * t1 + (1 - dd) * t0 == (4 * dd - 1) * t1 == t1 * (3 * t0 + t1) / (t0 + 3 * t1)
-        v0, v1 = 1 / t0, 1 / t1
-        Tg = t1 * (3 * t0 + t1) / (t0 + 3 * t1)
-        assert (2 * v1 + v0) * (Tg + t1) / 2 + (2 * v0 - v1) * (Tg - t1) / 2 == 3
-        assert ((2 * v1 + v0) + (2 * v0 - v1)) / 2 >= 3 * v0   # stopping does not help, t0 >= 3 t1
-    assert (3 * 13 + 1, 13 + 3) == (40, 16) and Fr(40, 16) == Fr(5, 2)
-    PAGE = (ROOT / "docs" / "questions" / "junior" / "0026-three-people-one-motorcycle.md").read_text(encoding="utf-8")
-    for words in ["T = d \\cdot 1 + (1 - d) \\cdot 13 = 13 - 12d", "T = d + (2d - 1) + d = 4d - 1",
-                  "\\tfrac{16T + 38}{26}", "\\frac{40}{16} = 2.5", "\\tfrac{8}{13}"]:
-        assert words in PAGE, words
-
-
-def test_bus_part_in_the_text():
-    """Part B (the owner's generalization): a vehicle with M seats and N people. With
-    k = ceil((N-1)/(M-1)) groups the plan is the k-rider motorcycle plan; the progress bound
-    meets it when (M-1) divides (N-1) and alpha >= (M+1)/(M-1)."""
-    t1 = Fr(1)
-    for alpha in (Fr(13), Fr(3), Fr(5, 2), Fr(7)):
-        t0 = alpha * t1
-        v0, v1 = 1 / t0, 1 / t1
-        for k in range(1, 7):
-            d = (t0 + t1) / (t0 + (2 * k - 1) * t1)
-            T = t1 * ((2 * k - 1) * t0 + t1) / (t0 + (2 * k - 1) * t1)
-            assert d == best_ride(alpha, k) and T == formula(alpha, k)
-            assert d * t1 + (1 - d) * t0 == (2 * k * d - 1) * t1 == T    # rider = vehicle
-            arrivals, t_vehicle, _ = shuttle(alpha, k, d)
-            assert set(arrivals) == {T} and t_vehicle == T
-        for M in range(2, 6):
-            for N in range(2, 16):
-                k = -(-(N - 1) // (M - 1))
-                # forward full for f, back with the driver alone for b: f - b = t1, f + b = T
-                full, back = M * v1 + (N - M) * v0, -v1 + (N - 1) * v0
-                T = (N - (full - back) / 2 * t1) / ((full + back) / 2)    # the bound, solved
-                assert (full + back) / 2 * T + (full - back) / 2 * t1 == N
-                if N - 1 == k * (M - 1):
-                    assert T == formula(alpha, k)
-                    assert ((alpha + 2 * k - 1) * T == ((2 * k - 1) * alpha + 1) * t1)
-                else:
-                    assert T < formula(alpha, k)                      # empty seats: not tight
-                # driving a pair beats standing exactly when (M-1) v1 >= (M+1) v0
-                assert ((full + back) / 2 >= N * v0) == ((M - 1) * v1 >= (M + 1) * v0) \
-                    == (alpha >= Fr(M + 1, M - 1))
-    # a fixed driver (no one else walks along): v1 >= v0, i.e. t0 >= t1
-    assert all((Fr(M + 1, M - 1) <= a) == ((M - 1) / Fr(1) >= (M + 1) / a)
-               for M in range(2, 6) for a in (Fr(1), Fr(2), Fr(3), Fr(13)))
-    # the page's numbers: alpha = 13 gives (13k - 6)/(k + 6); M = 4, N = 10: k = 3, 7/9, 11/3
-    assert all(formula(13, k) == Fr(13 * k - 6, k + 6) for k in range(1, 8))
-    assert formula(13, 2) == Fr(5, 2) and formula(13, 3) == Fr(11, 3) and best_ride(13, 3) == Fr(7, 9)
-    assert -(-(10 - 1) // (4 - 1)) == 3 and formula(13, 1) == 1 and Fr(11, 3) * 60 == 220
-    PAGE = (ROOT / "docs" / "questions" / "junior" / "0026-three-people-one-motorcycle.md").read_text(encoding="utf-8")
-    for words in ["{ #part-a }", "{ #part-b }", "\\frac{13k - 6}{k + 6}", "\\tfrac79",
-                  "\\left\\lceil \\frac{N - 1}{M - 1} \\right\\rceil", "T = (2kd - 1)\\, t_1"]:
-        assert words in PAGE, words
+                     "console.log(JSON.stringify([3 / 5, 7 / 15, 1 / 2, 31 / 41, 2.6, 1, 0, 0.9876].map((v) => m.motorcycleExact(v))));")
+    assert nums == ["3/5", "7/15", "1/2", "0.756", "13/5", "1", "0", "0.988"]

@@ -2914,8 +2914,26 @@ def sitemap_extra(site: Path, site_url: str, lastmod: str) -> None:
     (site / "sitemap.xml.gz").write_bytes(gzip.compress(xml.encode("utf-8"), mtime=0))
 
 
+# Pages that moved: the old address gets a small page that sends the reader on (0026 was
+# three people and a motorcycle until 2026-12-17).
+REDIRECTS = {"questions/junior/0026-three-people-one-motorcycle/": "questions/junior/0026-four-friends-one-bicycle/"}
+
+
+def write_redirects(site: Path) -> None:
+    for old, new in REDIRECTS.items():
+        target = posixpath.relpath(new, old) + "/"
+        page = site / old / "index.html"
+        page.parent.mkdir(parents=True, exist_ok=True)
+        page.write_text('<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8">'
+                        f'<title>הדף עבר</title><meta name="robots" content="noindex">'
+                        f'<link rel="canonical" href="{target}"><meta http-equiv="refresh" content="0; url={target}">'
+                        f'</head><body><p>הדף עבר לכתובת חדשה : <a href="{target}">{target}</a></p></body></html>\n'
+                        .replace(" :", "\u00a0:"), encoding="utf-8")
+
+
 def on_post_build(config, **kwargs):
     site, docs = Path(config["site_dir"]), Path(config["docs_dir"])
+    write_redirects(site)
     not_found = site / "404.html"
     if not_found.exists():
         output = page_scripts(not_found.read_text(encoding="utf-8"))

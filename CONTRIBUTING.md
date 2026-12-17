@@ -172,6 +172,12 @@ DV-Interview-Questions/
 Files are named `<id>-<short-slug>.md`, where `<id>` is a zero-padded running number that
 is unique across the whole repository (e.g. `0042-async-fifo-depth.md`).
 
+A renamed question keeps its old address working: add the old and new paths to `REDIRECTS`
+in `hooks/questions.py`, whose `on_post_build` writes a small `index.html` at the old path
+(a meta refresh, a canonical link and `noindex`). The browser checks skip those pages (they
+hold `http-equiv="refresh"`). The first one is 0026 (`0026-three-people-one-motorcycle` to
+`0026-four-friends-one-bicycle`, 2026-12-17).
+
 ---
 
 ## Question format
@@ -739,7 +745,7 @@ All the motion stops under reduced motion and in an automated browser.
 | Math                             | LaTeX: `\( ... \)` inline, `\[ ... \]` display (MathJax, at build) |
 | Code                             | Fenced blocks inside SystemVerilog / Python content tabs           |
 | Arrays, decks, bit grids         | HTML cell tables from `tools/figures/cells.py` (`table(rows, aria, head)`, class `pm-cells` in 11-questions.css): a row of cells per state, the tints `c1` to `c5` for a cycle or a group, `is-hl` for the cells a step works on; the table sits in a focusable scroll region, since it is wider than a phone (0072 to 0075, and their boxes)  |
-| Charts                           | Inline SVG with class `perf-chart` + an HTML `viz-legend` (0005, 0006, 0007; 0016 survivor chains; 0026 strategy bars and a position-time chart; 0039 drops per threshold; 0041 the coverage curve; 0042 the water in motion along the road and the distance against the water; 0043 none, the grids are `figure` SVGs) |
+| Charts                           | Inline SVG with class `perf-chart` + an HTML `viz-legend` (0005, 0006, 0007; 0016 survivor chains; 0026 strategy bars, the road in fifths and position-time charts; 0039 drops per threshold; 0041 the coverage curve; 0042 the water in motion along the road and the distance against the water; 0043 none, the grids are `figure` SVGs) |
 | Geometric figures                | Inline SVG with class `figure` (0004 boxes, 0007 circles, 0016 box rows: relabelling, one round, bits; 0020, 0021 and 0023 address axes; 0024 modulo-256 circles; 0039 the building with the plan; 0040 the state diagram) |
 | Probability grids                | Inline SVG `figure` with `pg-*` cell classes (outcome ruled out / condition / target) + `viz-legend` (0015) |
 | Step-through figures             | `div.stepper` from `tools/figures/stepper.py`: SVG frames with captions, shown one at a time with previous / next buttons, the arrow keys, a swipe on phones, and a link button that copies a deep link to the step (`#stepper-2-step-5` opens that step; steppers are numbered in page order); only the first frame is in the page, the others wait in `<template>` elements until shown, so a long stepper adds nothing to the page's elements (0009 walks, 0010 stack, 0016 circles, 0017 tortoise and hare, 0018 and 0019 hourglass events, 0023 completion queues cycle by cycle, 0024 credit counters step by step, 0025 Retry Buffer and receiver state per packet) |

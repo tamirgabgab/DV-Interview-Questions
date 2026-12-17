@@ -30,7 +30,7 @@ All 115 questions, with links to their pages on the [live site](https://tamirgab
 | 0023 | [מודל ייחוס ל-PCIe Endpoint – כתיבה, קריאה ושידור Completions](https://tamirgabgab.github.io/DV-Interview-Questions/questions/senior/0023-pcie-endpoint-reference-model/) | senior (סניור) |
 | 0024 | [מודל ייחוס לקרדיטים של נתיב USB4 – Credit Grant, שידור ו-Path Credit Sync](https://tamirgabgab.github.io/DV-Interview-Questions/questions/senior/0024-usb4-path-credits-reference-model/) | senior (סניור) |
 | 0025 | [מודל ייחוס ל-Ack/Nak של PCIe – Sequence Number, ‏Retry Buffer ו-Replay](https://tamirgabgab.github.io/DV-Interview-Questions/questions/senior/0025-pcie-ack-nak-reference-model/) | senior (סניור) |
-| 0026 | [שלושה אנשים ואופנוע אחד – הדרך המהירה להגיע יחד](https://tamirgabgab.github.io/DV-Interview-Questions/questions/junior/0026-three-people-one-motorcycle/) | junior (ג'וניור) |
+| 0026 | [ארבעה חברים וזוג אופניים – הלוך-חזור או שליחים](https://tamirgabgab.github.io/DV-Interview-Questions/questions/junior/0026-four-friends-one-bicycle/) | junior (ג'וניור) |
 | 0027 | [חלוקת עוגה בסדרה חשבונית – מי מקבל הכי הרבה?](https://tamirgabgab.github.io/DV-Interview-Questions/questions/junior/0027-cake-arithmetic-fractions/) | junior (ג'וניור) |
 | 0028 | [חלוקת עוגה בסדרה הנדסית – מי מקבל הכי הרבה?](https://tamirgabgab.github.io/DV-Interview-Questions/questions/junior/0028-cake-geometric-fractions/) | junior (ג'וניור) |
 | 0029 | [שלושה מחוגים – כמה פעמים הם נפגשים ביממה?](https://tamirgabgab.github.io/DV-Interview-Questions/questions/junior/0029-clock-hands-meetings/) | junior (ג'וניור) |

@@ -293,7 +293,8 @@ def main(argv: list[str]) -> int:
     if not site.is_dir():
         print(f"site directory not found: {site}")
         return 1
-    pages = sorted(p.relative_to(site).as_posix() for p in site.rglob("index.html"))
+    pages = sorted(p.relative_to(site).as_posix() for p in site.rglob("index.html")
+                   if 'http-equiv="refresh"' not in p.read_text(encoding="utf-8"))   # not the moved pages' redirects
     if args.only:
         pages = [p for p in pages if re.search(args.only, p)]
     shots = Path(args.shots)

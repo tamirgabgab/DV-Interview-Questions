@@ -116,7 +116,8 @@ def main(argv: list[str]) -> int:
     from playwright.sync_api import sync_playwright
 
     site = Path(args.site).resolve()
-    pages = sorted(p.relative_to(site).as_posix() for p in (site / "questions").rglob("index.html"))
+    pages = sorted(p.relative_to(site).as_posix() for p in (site / "questions").rglob("index.html")
+                   if 'http-equiv="refresh"' not in p.read_text(encoding="utf-8"))   # not the moved pages' redirects
     if args.only:
         pages = [p for p in pages if re.search(args.only, p)]
     server, base = serve(site)
