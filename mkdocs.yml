@@ -72,6 +72,7 @@ extra:
 plugins:
   - search:
       lang: en          # Hebrew prefix letters: see on_post_build in hooks/questions.py
+      separator: '[\s\-\u200e\u200f]+'   # the marks of ltr_quantities and the RTL lines are not part of a word
   - tags
   # Social preview cards (one PNG per page, linked from og:image); the layout is RTL and
   # lives in tools/build/social/dvq.yml. Needs pillow + cairosvg (requirements/site.txt); fonts are

@@ -93,7 +93,7 @@ def test_part_b():
 def test_follow_ups():
     assert q.LIMIT_US == 100 and q.HOLDER == "uvm_test_top.env.mon_out"
     on_page("‏timeout של 100 µs", "objection אחד שנשאר, של `uvm_test_top.env.mon_out`",
-            "כי הוא 9200 s של זמן סימולציה", "אחרי שתי הרמות והורדה אחת המונה 1")
+            "כי הוא 9,200 שניות של זמן סימולציה", "אחרי שתי הרמות והורדה אחת המונה 1")
 
 
 # --- the SystemVerilog against the Python ---------------------------------------------------

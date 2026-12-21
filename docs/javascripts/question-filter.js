@@ -4,7 +4,8 @@
 //   favourite marks among them, and the topics with a search field; a button opens a small
 //   popover of its choices (one open at a time; Escape or a click outside closes it, the
 //   arrows move through the choices), and shows its choice once one is made;
-// - a text search over the title, the topics (in both names) and the id;
+// - a text search over the title, the topics (in both names), the id, the search words of
+//   the quick jump and the study paths; with no row left it offers the site search;
 // - the active filters as removable chips under the bar with the count, and when no row
 //   is left a note with the filter whose removal brings rows back;
 // - the filters, the search and the sort kept in the address (replaced, not pushed, so
@@ -89,6 +90,11 @@ document.addEventListener("DOMContentLoaded", () => {
       return { f, text: search ? search.value.trim().toLowerCase() : "" };
     };
     // "46" finds 0046; any other text is looked up in the title, the topics and the id
+    // several words: each of them somewhere in the row ("sliding window" is the topic sliding-window)
+    const hasWords = (row, text) => {
+      const words = text.split(/[\s-]+/).filter(Boolean);
+      return words.every((w) => row.dataset.search.includes(w));
+    };
     const matches = (row, f, text) => {
       const id = row.dataset.id;
       return (!f.level || row.dataset.level === f.level) &&
@@ -96,7 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
         (!f.kind || row.dataset.kind === f.kind) &&
         (!f.tag || row.dataset.tags.split(" ").includes(f.tag)) &&
         (!f.mark || (f.mark === "star" ? marks.has(id, "star") : f.mark === "solved" ? marks.has(id, "solved") : !marks.has(id, "solved"))) &&
-        (!text || (/^\d+$/.test(text) && Number(text) === Number(id)) || row.dataset.search.includes(text));
+        (!text || (/^\d+$/.test(text) && Number(text) === Number(id)) || hasWords(row, text));
     };
     const countWith = (f, text) => rows.filter((r) => matches(r, f, text)).length;
 
@@ -157,6 +163,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (best) actions.append(button("qn-btn qn-best", `בלי ${best.it.short} יש ${best.n} ${best.n === 1 ? "שאלה" : "שאלות"}`, () => { best.it.drop(); apply(); }));
       const last = list[list.length - 1];
       if (last && (!best || best.it !== last)) actions.append(button("qn-btn", `הסרת המסנן האחרון, ${last.short}`, () => { last.drop(); apply(); }));
+      // the list knows titles and topics; the site search reads the statements too
+      if (text && window.dvqSiteSearch) actions.append(button("qn-btn", `חיפוש "${search.value.trim()}" בתוך השאלות`, () => window.dvqSiteSearch(search.value.trim())));
       if (list.length) actions.append(button("qn-btn", "נקה הכל", clearAll));
       none.append(actions);
     };

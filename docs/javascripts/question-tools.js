@@ -342,8 +342,11 @@
       const over = rec.secs > rec.target * 60;
       const confText = rec.conf.length ? rec.conf.map((c) => CONF[c] || "בלי תשובה").join(", ") : "–";
       let advice;
-      if (over) advice = "עברתם את היעד. בראיון, תנו קודם תשובה חלקית שעובדת, ואחר כך שפרו אותה.";
+      const low = rec.conf.some((c) => c === 0 || c === 3);
+      if (!rec.conf.length) advice = "עצרתם בלי לפתוח פתרון. השוו עכשיו את התשובה שלכם לתשובה הקצרה ולפתרון של כל סעיף.";
+      else if (over) advice = "עברתם את היעד. בראיון, תנו קודם תשובה חלקית שעובדת, ואחר כך שפרו אותה.";
       else if (rec.hints) advice = "בזמן, עם רמזים. בראיון, אמרו בקול מה ניסיתם לפני שאתם מבקשים רמז.";
+      else if (low) advice = "בזמן ובלי רמזים, אבל בחלק מהסעיפים לא הייתם בטוחים. חזרו אל הפתרון שלהם, ונסו להסביר אותו בקול.";
       else advice = "בזמן ובלי רמזים. נסו עכשיו את שאלות ההמשך בסוף הדף.";
       let html = '<p class="iv-sum-title" id="iv-sum-title" role="heading" aria-level="2">סיכום הראיון</p>' +
         '<dl class="iv-sum-grid">' +

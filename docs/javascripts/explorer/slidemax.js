@@ -4,7 +4,7 @@
 // script tags); under Node tools/explorer_node.js loads every kind file and merges the
 // models for the question tests.
 (() => {
-  const { answer, autoplay, explain, ltr, seedControls, speedSel } = dvqExplorers.lib;
+  const { answer, autoplay, explain, ltr, seedControls, speedSel, counted } = dvqExplorers.lib;
   const NB = " ";
   const NMAX = 24, VMAX = 99, KMAX_HW = 8;
   const num = (v) => String(v).replace("-", "−");
@@ -245,7 +245,7 @@
           $(".sm-wrap").innerHTML = svgA(nums, k, e, byV);
           const pops = F.slice(0, st.s).filter((x) => x.kind !== "push").length, pushes = st.s - pops;
           const right = (j) => Math.max(...nums.slice(j, j + k));            // the true maximum of the window from j
-          if (!e) note = `${ltr(n)} ערכים, ${ltr(`k = ${k}`)}, ${ltr(n - k + 1)} חלונות. כל צעד הוא פעולה אחת על ה-deque` +
+          if (!e) note = `${counted(n, "ערך אחד", "ערכים")}, ${ltr(`k = ${k}`)}, ${counted(n - k + 1, "חלון אחד", "חלונות")}. כל צעד הוא פעולה אחת על ה-deque` +
             (byV ? `, וה-deque שומר ערכים${NB}: הראש יוצא כשהוא שווה לערך שיוצא מהחלון.` : ".");
           else {
             const x = nums[e.i], v = nums[e.idx];
@@ -282,7 +282,7 @@
         } else if (m === "b") {
           $(".sm-wrap").innerHTML = svgB(nums, e);
           const lim = st.limit;
-          if (!e) note = `${ltr(n)} ערכים, ${ltr(`limit = ${lim}`)}. כל צעד הוא פעולה אחת על deque או על הקצה השמאלי.`;
+          if (!e) note = `${counted(n, "ערך אחד", "ערכים")}, ${ltr(`limit = ${lim}`)}. כל צעד הוא פעולה אחת על deque או על הקצה השמאלי.`;
           else {
             const x = nums[e.right], v = e.idx === null ? 0 : nums[e.idx], mx = nums[e.hi[0]], mn = nums[e.lo[0]], d = mx - mn, len = e.right - e.left + 1;
             const fresh = e.measured && e.best === len && (!prev || prev.best < e.best) ? ` <b>אורך חדש${NB}: ${ltr(len)} ✓</b>` : "";

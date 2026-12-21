@@ -4,7 +4,7 @@ Living task list for this repository: what was done, what is in progress, and wh
 next. Update it at the end of every work session so anyone (human or AI) can pick up
 where the last session stopped.
 
-_Last updated: 2026-12-15 (session 36)_
+_Last updated: 2026-12-22 (session 36)_
 
 **Live site:** <https://tamirgabgab.github.io/DV-Interview-Questions/>
 
@@ -844,6 +844,24 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
     D = 3X/5, the common factor X/w cancels, T = 13/10 hours = 78 min. It checked out
     (`test_part_a_with_distance_and_speeds`). Its letters are the page's: the owner's V_D, V_W,
     d and alpha are v, w, D and d here, because alpha is t0/t1 in part C.
+235. **A review of the site and its boxes; the bug round (session 36, 2026-12-22).** The owner
+    asked for a wide review, then: the bugs first, the content mistakes after them.
+    Boxes: 0039's zoom slider (two elements shared the class `eg-win`; it drew NaN); 0032's
+    solution went on after "reset" and started over on a new speed (`box.dvqStop`, called by
+    `setup`, also for 0014 and 0080); the play button's name over the chosen speed in the
+    two-row playback bar of a phone; 0031's `t =` over the bank and the names over the bridge;
+    0109's stacked car numbers; one of a thing in the singular (`counted` in `core.js`); the
+    variables of the code panel parted by ";" (a middle dot read as "times").
+    Site: "100 MHz" showed as "MHz 100" (`ltr_quantities` in the hook, an LRM before the number;
+    88 places, now 0); the question list finds what the quick jump finds, and paths, and offers the
+    site search when nothing is left; the question map has a viewport; the interview summary no
+    longer praises an interview that opened no solution.
+    Content: 0113 (`OBJTN_ZERO` is fatal, `set_starting_phase`, the 12 run-time phases), 0114 (a
+    lock left by a finished sequence is removed), 0111 (a missing `bind`), 0035 (state 3 wraps),
+    0021 (272 bytes at the end), 0024, 0053 (`mid` hides the shifts by 1 to 7), 0054's title,
+    0040, 0036, 0038, 0016, and Verilator 5.054 where the tests run it.
+    `check_explorers.py` fails on NaN or undefined in a box and on a box that moves after a reset.
+    The rest of the review is under "Open items".
 
 ---
 
@@ -874,6 +892,20 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
   later are in `HANDOFF-archive-2.md` ("In progress notes").
 
 ## Open items
+
+**From the review of 2026-12-21 (235), for the owner to choose from.**
+
+- The "what the interviewer checks" block gives the answer away on about half of the pages
+  read (24 of 46: 0031, 0099, 0054, 0032), though the home page says it does not.
+- Pages to rewrite for clarity: 0048 (y has two meanings), 0044 (about 11 symbols), 0021 (delta
+  and m before they are defined, no DP code), 0036, 0040 part B, 0016, 0070, 0099, 0115 (no figure).
+- About 30 pages whose "the question" section has no question before part A.
+- A phone: the statement starts at about 65% of the first screen; 304 of 585 code blocks scroll
+  sideways; 215 inline code spans break over two lines.
+- Smaller: mixed terms (monitor, flip-flop, edge), the home title's font jump on a slow
+  network, "0 stars 0 forks" in the header, the "#" button, the GitHub page's link and topics.
+- Boxes: up to 1.6 s of work after a slider is let go (0018, 0019, 0021); very long runs at
+  d = 0 or q = 1 in 0027 and 0028; 0032 never explains F, W, G, C.
 
 **The old backlog is cancelled (the owner, 2026-11-21).** Everything that was open here
 moved, as it stood, to [`HANDOFF-archive-4.md`](HANDOFF-archive-4.md): the rest of N11

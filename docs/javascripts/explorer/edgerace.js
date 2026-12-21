@@ -207,8 +207,8 @@
       const cycleOf = () => (st.s === 0 ? 1 : model.steps[st.s - 1].k);
       const summary = () => {
         const c = cfg(), bad = model.run.mismatches.filter(([k]) => k <= ER.CYCLES).map(([k]) => k);
-        const ran = c.lang === "py" ? "כך גם בריצה של cocotb 2.1 על Verilator 5.053."
-          : ER_VERILATOR.includes(c.order) ? "כך גם בריצה על Verilator 5.053 (הטסטים של השאלה)."
+        const ran = c.lang === "py" ? "כך גם בריצה של cocotb 2.1 על Verilator 5.054."
+          : ER_VERILATOR.includes(c.order) ? "כך גם בריצה על Verilator 5.054 (הטסטים של השאלה)."
           : `סדר שהתקן מתיר ו-Verilator לא מריץ${NB}: לפי המודל.`;
         const n = bad.length;
         const head = n ? `<span class="wv-bad">${n === 1 ? "שגיאה אחת" : `${ltr(n)} שגיאות`}</span>, ${n === 1 ? "במחזור" : "במחזורים"} ${bad.length > 1 ? `${bad.slice(0, -1).join(", ")} ו-${bad[n - 1]}` : bad[0]}`

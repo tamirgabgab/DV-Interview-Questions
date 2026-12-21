@@ -204,7 +204,7 @@ endmodule
     always @(eot) if (stalls == 0) error("c_stall: no cycle with out_valid && !out_ready");          // (2)!
     ```
 
-    1. ‏Verilator 5.053 מריץ את בלוק הפעולה של `cover property` רק כשהסביבה נבנית עם
+    1. ‏Verilator 5.054 מריץ את בלוק הפעולה של `cover property` רק כשהסביבה נבנית עם
        `--coverage-user`. בלי הדגל המונה נשאר 0 והטסט נכשל ב-`c_stall` : כישלון רועש, לא
        מעבר שקט. הטסטים של השאלה בונים עם הדגל.
     2. ‏`eot` הוא האירוע של סוף הטסט, אחרי ששת מחזורי הניקוז. הבדיקה רצה לפני שורת הסיכום.
@@ -272,7 +272,7 @@ endmodule
     always @(eot) if (holds == 0) error("c_hold: a_hold never checked anything");
     ```
 
-    1. ‏Verilator 5.053 מריץ את ה-property כמו שהוא כתוב : `disable iff`, ‏`|=>` ו-`$stable`
+    1. ‏Verilator 5.054 מריץ את ה-property כמו שהוא כתוב : `disable iff`, ‏`|=>` ו-`$stable`
        נתמכים, והשגיאה מגיעה מבלוק ה-`else`.
     2. אותו ביטוי כמו `c_stall` של סעיף א, אבל תפקיד אחר : `c_stall` שואל אם הגירוי יצר את
        המקרה, ו-`c_hold` שייך ל-assertion ושואל אם הוא בדק משהו. כשה-antecedent הוא sequence
@@ -649,7 +649,9 @@ first error: cycle 12: a_hold: out_data changed while out_ready was low
         ??? fu-answer "תשובה"
             שעון לא נכון, antecedent שלא מתקיים, `$assertoff` שנשאר מה-bring-up, מודול
             checker שלא מחובר (`bind` חסר), או סימולטור שלא מריץ את ה-action. ‏cover של
-            ה-antecedent עם יעד תופס את כולם.
+            ה-antecedent עם יעד תופס את כולם, חוץ מ-`bind` חסר : ה-cover יושב באותו מודול שלא
+            חובר, ולכן הוא פשוט לא מופיע בדוח. את זה תופסים כשמשווים את מספר ה-assertions
+            וה-covers שבדוח למספר הצפוי.
 
     - **למה ששת המחזורים האחרונים לא שולחים פריטים?**
 

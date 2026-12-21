@@ -5,7 +5,7 @@
 // models for the question tests. The kind keeps its old name (the question was three
 // people and a motorcycle until 2026-12-17).
 (() => {
-  const { EPS, f, fmt, ltr } = dvqExplorers.lib;
+  const { EPS, f, fmt, ltr, counted } = dvqExplorers.lib;
   const NB = "\u00a0";
 
   // Two riders (k = 2), units AB = 1 and ride time 1: the segments, points and phase ends of
@@ -334,7 +334,7 @@
         const T = Object.fromEntries(Object.keys(NAMES).map((s) => [s, planOf(s).T]));
         const people = st.k === 1 ? "שניהם" : st.k === 2 ? "שלושתם" : st.k === 3 ? "ארבעתם" : `כל ${ltr(st.k + 1)}`;
         const fastest = Object.keys(NAMES).reduce((b, s) => (T[s] < T[b] - 1e-12 ? s : b), "optimal");
-        let text = `יחס המהירויות ${ltr(`α = ${f(a, 2)}`)}, ${ltr(st.k)} צריכים הסעה. בתוכנית "${name(st.strategy)}" ${people} מגיעים אחרי ${mins(T[st.strategy])} ` +
+        let text = `יחס המהירויות ${ltr(`α = ${f(a, 2)}`)}, ${counted(st.k, "אדם אחד צריך", "צריכים")} הסעה. בתוכנית "${name(st.strategy)}" ${people} מגיעים אחרי ${mins(T[st.strategy])} ` +
           `(להשוואה${NB}: ${Object.keys(NAMES).map((s) => `${name(s)}\u200f ${hr(T[s])}`).join(", ")}; כולם ברגל ${hr(a)}). ` +
           (T[fastest] < T[st.strategy] - 1e-12 ? `"${name(fastest)}" מהירה יותר כאן. ` : "");
         if (st.strategy === "optimal")

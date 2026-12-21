@@ -4,7 +4,7 @@
 // script tags); under Node tools/explorer_node.js loads every kind file and merges the
 // models for the question tests.
 (() => {
-  const { f, ltr } = dvqExplorers.lib;
+  const { f, ltr, counted } = dvqExplorers.lib;
 
   // Hourglasses (0018, 0019): A and B minutes, flipped only when one runs out. A plan is a
   // list of events [t, action] (action "", "A", "B" or "AB"). hourglassSolve is the BFS of
@@ -578,7 +578,7 @@
             ? `התור ממוין לפי t, ולכן המצב הראשון שנשלף עם ${ltr(`m = ${st.D}`)} הוא המדידה שמסתיימת הכי מוקדם : ברגע ${ltr(tr.nodes[pop.id].t)}. `
             : `BFS שולף את המצבים לפי מספר האירועים, ולכן המטרה נשלפת לראשונה בדרך עם הכי מעט אירועים : ${ltr(tr.nodes[pop.id].depth)}. `) +
             `החיפוש שלף ${ltr(st.q)} מצבים מתוך ${ltr(tr.nodes.length)} שנכנסו לתור. הדרך בעץ : ${plan.map((n) => `ברגע ${ltr(tr.nodes[n.parent].t)} ${actText(n.act)}`).join(", ")}.`;
-        } else if (st.q >= P) text = `התור התרוקן בלי להגיע למטרה : אי אפשר למדוד ${ltr(st.D)} דקות.`;
+        } else if (st.q >= P) text = `התור התרוקן בלי להגיע למטרה : אי אפשר למדוד ${counted(st.D, "דקה אחת", "דקות")}.`;
         $(".hg-q-text").innerHTML = text;
       };
       const draw = () => {
@@ -590,7 +590,7 @@
         if (!res) {
           const g = (u, v) => (v ? g(v, u % v) : u), gAll = sz.reduce(g);
           st.s = 0;
-          summary.innerHTML = `עם שעונים של ${sizesText} דקות אי אפשר למדוד ${ltr(st.D)} דקות${interval ? "" : " מרגע 0"}` +
+          summary.innerHTML = `עם שעונים של ${sizesText} דקות אי אפשר למדוד ${counted(st.D, "דקה אחת", "דקות")}${interval ? "" : " מרגע 0"}` +
             (st.D % gAll ? ` : ‏${ltr(st.D)} איננו כפולה של ${ltr(`gcd(${sz.join(", ")}) = ${gAll}`)}.` : ".") +
             (interval ? "" : ` מרגע 0 אפשר למדוד : ${reachText()}.`);
           halt(); events = []; scene = null; axisX = null; axisHead = []; shownAxis = null;
@@ -601,11 +601,11 @@
         events = replay(res);
         st.s = Math.min(Math.max(st.s, 0), events.length - 1);
         const flips = res.plan.map(([t, act]) => `${ltr(t)} : ${HEB(act)}`).join("; ");
-        summary.innerHTML = (interval ? `${st.objective === "page" ? "המדידה שמסתיימת הכי מוקדם" : "המדידה עם הכי מעט היפוכים"} : מרגע ${ltr(res.start)} עד רגע ${ltr(res.end)}, ‏${ltr(`${res.end} − ${res.start} = ${st.D}`)}. ` : `מודדים ${ltr(st.D)} דקות מרגע 0 ב-${ltr(events.length - 1)} אירועים${st.objective === "page" ? "" : ` ו-${ltr(res.flips)} היפוכים`}. `) +
+        summary.innerHTML = (interval ? `${st.objective === "page" ? "המדידה שמסתיימת הכי מוקדם" : "המדידה עם הכי מעט היפוכים"} : מרגע ${ltr(res.start)} עד רגע ${ltr(res.end)}, ‏${ltr(`${res.end} − ${res.start} = ${st.D}`)}. ` : `מודדים ${counted(st.D, "דקה אחת", "דקות")} מרגע 0 ב-${counted(events.length - 1, "אירוע אחד", "אירועים")}${st.objective === "page" ? "" : ` ו-${ltr(res.flips)} היפוכים`}. `) +
           `התוכנית : ${flips}.` + (interval ? "" : ` מרגע 0 אפשר למדוד : ${reachText()}.`);
         // the other objective, for comparison
         const other = solveFor(st.objective === "page" ? "flips" : "page");
-        const describe = (r) => (interval ? `מסתיימת ברגע ${ltr(r.end)}, ${ltr(r.events)} אירועים ו-${ltr(r.flips)} היפוכים` : `${ltr(r.events)} אירועים ו-${ltr(r.flips)} היפוכים`);
+        const describe = (r) => (interval ? `מסתיימת ברגע ${ltr(r.end)}, ${counted(r.events, "אירוע אחד", "אירועים")} ו-${counted(r.flips, "היפוך אחד", "היפוכים")}` : `${counted(r.events, "אירוע אחד", "אירועים")} ו-${counted(r.flips, "היפוך אחד", "היפוכים")}`);
         $(".hg-compare").innerHTML = `התוכנית הזו : ${describe(res)}. ` +
           (other ? `במטרה האחרת (${st.objective === "page" ? "הכי מעט היפוכים" : interval ? "הסיום המוקדם ביותר" : "הכי מעט אירועים"}) : ${describe(other)}${other.flips === res.flips && other.events === res.events && other.end === res.end ? ", אותו דבר" : ""}.` : "") +
           (res.explored !== null ? ` החיפוש בדק ${ltr(res.explored)} מצבים${sz.length === 3 ? " (עם שעון שלישי\u00a0: 8 אפשרויות בכל אירוע)" : ""}.` : "");

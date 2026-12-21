@@ -4,7 +4,7 @@
 // script tags); under Node tools/explorer_node.js loads every kind file and merges the
 // models for the question tests.
 (() => {
-  const { answer, ltr } = dvqExplorers.lib;
+  const { answer, ltr, counted } = dvqExplorers.lib;
   const NB = " ";
   const NMAX = 30, KMAX = 6, FLIGHT = 10;
 
@@ -96,7 +96,7 @@
             const full = group(w[i]), extra = shown && shown !== full ? ` (${shown})` : "";
             html += `<div class="sw-cell" style="--j:${i % FLIGHT}">` +
               `<button type="button" class="${cls}" data-i="${i}" aria-pressed="${i === p}" ` +
-              `aria-label="${what}${NB}: ${isB ? "שבורה" : `${full} דרכים${extra}`}"${isB ? "" : ` title="${full}"`}>${shown}</button>` +
+              `aria-label="${what}${NB}: ${isB ? "שבורה" : `${full === "1" ? "דרך אחת" : `${full} דרכים`}${extra}`}"${isB ? "" : ` title="${full}"`}>${shown}</button>` +
               `<span class="sw-i" aria-hidden="true">${i}</span></div>`;
           }
           html += `</div>`;
@@ -120,7 +120,7 @@
         if (broken.length) sum += ` בלי המדרגות השבורות${NB}: ${ltr(group(swTable(n, steps)[n]))}.`;
         else sum += ` כשהסדר לא חשוב${NB}: ${ltr(group(swMultisets(n, steps)))}.`;
         $(".sw-sum").innerHTML = sum;
-        answer(box, w[n] > 0n ? `${ltr(group(w[n]))} דרכים להגיע למדרגה ${n}.` : `אין אף דרך להגיע למדרגה ${n}${NB}: ${ltr(0)}.`, ".sw-flights .sw-top");
+        answer(box, w[n] > 0n ? `${counted(group(w[n]), "דרך אחת", "דרכים")} להגיע למדרגה ${n}.` : `אין אף דרך להגיע למדרגה ${n}${NB}: ${ltr(0)}.`, ".sw-flights .sw-top");
       };
 
       box.querySelectorAll(".sw-tog").forEach((b) => b.addEventListener("click", () => {

@@ -151,7 +151,7 @@
   const RW = 640;
   const roadSvg = (v) => {
     const { n, xs, lo, hi, target, col, t } = v;
-    const H = 44 + 20 * n, Y = H - 26, X0 = 26, X1 = RW - 30;
+    const ROW = 26, H = 44 + ROW * n, Y = H - 26, X0 = 26, X1 = RW - 30;
     const X = (x) => X0 + ((x - lo) / (hi - lo)) * (X1 - X0);
     let o = `<svg class="figure cf-road cf-live" viewBox="0 0 ${RW} ${H}" direction="ltr" role="img" ` +
       `aria-label="הכביש בזמן ${fr(t)}${NB}: ${xs.map((x, r) => `מכונית ${r} במקום ${fr(x)}`).join(", ")}">` +
@@ -161,8 +161,8 @@
       o += `<line class="cf-tickl" x1="${f1(X(x))}" x2="${f1(X(x))}" y1="${Y - 4}" y2="${Y + 4}"/>` +
         `<text class="tick" x="${f1(X(x))}" y="${Y + 20}" text-anchor="middle">${+x.toFixed(2)}</text>`;
     }
-    if (target !== null) o += `<line class="cf-goal" x1="${f1(X(target))}" x2="${f1(X(target))}" y1="${Y - 20 * n - 10}" y2="${Y + 8}"/>` +
-      `<path class="cf-flag" d="M${f1(X(target))},${Y - 20 * n - 10} l14,5 l-14,5 Z"/>`;
+    if (target !== null) o += `<line class="cf-goal" x1="${f1(X(target))}" x2="${f1(X(target))}" y1="${Y - ROW * n - 10}" y2="${Y + 8}"/>` +
+      `<path class="cf-flag" d="M${f1(X(target))},${Y - ROW * n - 10} l14,5 l-14,5 Z"/>`;
     // columns: the cars at one place, from the back
     const cols = [];
     xs.forEach((x, r) => {
@@ -171,12 +171,12 @@
     });
     let prevX = -1e9, prevTop = 0;
     cols.forEach((c) => {
-      const px = X(val(c.x)), base = px - prevX < 22 ? prevTop : 0;
+      const px = X(val(c.x)), base = px - prevX < 28 ? prevTop : 0;
       [...c.cars].reverse().forEach((r, k) => {
-        const cy = Y - 14 - 20 * (base + k);
+        const cy = Y - 18 - ROW * (base + k);
         const done = target !== null && cmp(c.x, [target, 1]) === 0;
         o += `<g class="cf-car cf-c${col[r] % 6}${done ? " is-done" : ""}"><title>car ${r} at ${fr(c.x)}</title>` +
-          `<circle cx="${f1(px)}" cy="${cy}" r="9"/><text x="${f1(px)}" y="${cy + 4}" text-anchor="middle">${r}</text></g>`;
+          `<circle cx="${f1(px)}" cy="${cy}" r="12"/><text x="${f1(px)}" y="${cy + 5}" text-anchor="middle">${r}</text></g>`;
       });
       prevX = px; prevTop = base + c.cars.length;
     });

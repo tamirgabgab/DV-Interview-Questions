@@ -542,6 +542,14 @@ topics), and the id as
 written and without its zeros in a field `qid` boosted above every other field, so
 typing "21" or "0021" puts that question first.
 
+The list of all questions looks a word up in the same words (`data-search` of a row: the
+title, the topics, `search_words()` and the study paths), and offers the site search when no
+row is left.
+
+A number with a Latin unit ("100 MHz") needs nothing in the Markdown: `ltr_quantities()` in the
+hook puts an LRM (U+200E) before the number, so that a Hebrew line does not show "MHz 100". A new
+unit goes into its `UNITS`. In a box, write it through `ltr()`.
+
 ### Home page and "what's new"
 
 The home page opens with a **hero** (`<!-- hero -->` … `<!-- /hero -->` around the page's

@@ -4,7 +4,7 @@
 // script tags); under Node tools/explorer_node.js loads every kind file and merges the
 // models for the question tests.
 (() => {
-  const { answer, autoplay, code, ltr, speedSel } = dvqExplorers.lib;
+  const { answer, autoplay, code, ltr, speedSel, counted } = dvqExplorers.lib;
 
   // The next number with as many ones (0060), for widths up to 16 bits (plain JS numbers).
   // gsNext / gsPrev return 0 when there is none; gsNext0 / gsPrev0 do the same for the zeros
@@ -132,8 +132,8 @@
         $(".ex-prev").disabled = $(".ex-start").disabled = st.k === 0;
         $(".ex-next").disabled = $(".ex-end").disabled = st.k === N;
         const L = lenOf(x);
-        $(".gs-sum").innerHTML = `${ltr(`x = ${x} = ${bin(x)}`)} : ` + (bit ? `${ltr(ones(x))} אחדות, ברוחב ${ltr(w)} ביטים.` :
-          `${ltr(L - ones(x))} אפסים מתחת לאחד העליון, באורך ${ltr(L)}. האורך יכול להשתנות.`);
+        $(".gs-sum").innerHTML = `${ltr(`x = ${x} = ${bin(x)}`)} : ` + (bit ? `${counted(ones(x), "אחד יחיד", "אחדות")}, ברוחב ${ltr(w)} ביטים.` :
+          `${counted(L - ones(x), "אפס אחד", "אפסים")} מתחת לאחד העליון, באורך ${ltr(L)}. האורך יכול להשתנות.`);
         let rows = "";
         for (let r = 0; r < ROWS; r++) {
           const row = S.rows[r] || { label: "·", v: 0, marks: [] }, off = r > st.k || !S.rows[r];
@@ -148,7 +148,7 @@
         $(".gs-bits tbody").innerHTML = rows;
         $(".gs-note").innerHTML = S.rows[st.k].note;
         if (st.k === N) {
-          const what = bit ? `${ltr(ones(x))} אחדות` : `${ltr(L - ones(x))} אפסים`;
+          const what = bit ? `${counted(ones(x), "אחד יחיד", "אחדות")}` : `${counted(L - ones(x), "אפס אחד", "אפסים")}`;
           const name = st.dir === "next" ? "הבא אחרי " : "הקודם ל-";
           answer(box, S.result ? `${name}${ltr(x)} עם ${what} הוא ${ltr(`${S.result} = ${bin(S.result)}`)}.` :
             `אין מספר ${st.dir === "next" ? "הבא" : "קודם"} עם ${what}${bit ? ` ב-${ltr(w)} ביטים` : ""}.`, box.querySelectorAll(`.gs-bits tr:nth-child(${N + 1}) td.gs-val`));

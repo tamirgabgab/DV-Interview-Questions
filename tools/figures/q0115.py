@@ -9,7 +9,7 @@ the driver writes row k - 1 of the stimulus, the DUT takes either that new row o
 one (row k - 2), and the monitor reads the input (old or new) and the output (before or after
 the edge's update). view_of() says which, for every choice of the box
 (explorer/edgerace.js): the language, the driver's write, the monitor's sampling and the order
-of the processes. tests/0115 runs every choice that Verilator 5.053 can run, in tb.sv and in
+of the processes. tests/0115 runs every choice that Verilator 5.054 can run, in tb.sv and in
 cocotb 2.1, and checks the mismatches against this model; the box's model is checked against
 it under Node.
 """
@@ -25,7 +25,7 @@ CYCLES = 10                             # the cycles the page and the box show
 # the falling edge; in cocotb an Immediate write or a plain one (a deposit). The monitor:
 # at the rising edge (in cocotb: right after RisingEdge), a clocking block's input #1step or
 # #0, ReadOnly() (cocotb), the falling edge. The order of the monitor (m), the driver (d) and
-# the DUT's always_ff (x) in the Active region of the edge: Verilator 5.053 runs the DUT
+# the DUT's always_ff (x) in the Active region of the edge: Verilator 5.054 runs the DUT
 # after the processes of the testbench, in the order they started waiting; the orders with
 # the DUT first are what another simulator may do (the standard leaves the order open).
 DRIVERS = {"sv": ["blk", "nba", "cb", "neg"], "py": ["imm", "dep"]}

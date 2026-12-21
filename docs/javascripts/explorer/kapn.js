@@ -5,7 +5,7 @@
 // script tags); under Node tools/explorer_node.js loads every kind file and merges the
 // models for the question tests.
 (() => {
-  const { KB_DIGITS, answer, f, ltr, seedControls } = dvqExplorers.lib;
+  const { KB_DIGITS, answer, f, ltr, seedControls, counted } = dvqExplorers.lib;
   // a formula longer than ltr()'s limit that must still not break across lines, where its
   // parts would read in the wrong order (the step's line of the kapgraph box)
   const ltrNw = (x) => `<bdi dir="ltr" class="ex-nw">${x}</bdi>`;
@@ -135,7 +135,7 @@
         // the fixed point or the cycle can come before the line part of the formula ends (d0 = B/2
         // is there after one step): say where the number is, not which row of the formula gave it
         const h = Math.floor(B / 2), there = even ? g === B / 2 : g === h || g === h + 1;
-        $(".kn-sum").innerHTML = `אחרי ${ltr(st.n)} פעולות${NB}: ${ltr(`(${KB_DIGITS[r.a]}, ${KB_DIGITS[r.b]}, ${KB_DIGITS[r.c]})<sub>${B}</sub> = ${val}`)}, כלומר ${ltr(`(B² − 1) · D = ${B * B - 1} · ${g}`)}. ` +
+        $(".kn-sum").innerHTML = `אחרי ${counted(st.n, "פעולה אחת", "פעולות")}${NB}: ${ltr(`(${KB_DIGITS[r.a]}, ${KB_DIGITS[r.b]}, ${KB_DIGITS[r.c]})<sub>${B}</sub> = ${val}`)}, כלומר ${ltr(`(B² − 1) · D = ${B * B - 1} · ${g}`)}. ` +
           (!there ? `עוד לא הגענו לסוף החלק הליניארי.` : even ? `זה המספר הקבוע של הבסיס${r.row === "fixed" ? "" : ", כבר לפני סוף החלק הליניארי של הנוסחה"}.`
             : `זה אחד משני המספרים של המחזור, והצעד הבא נותן את השני${r.row === "even" || r.row === "odd" ? "" : ", כבר לפני סוף החלק הליניארי של הנוסחה"}.`);
       };

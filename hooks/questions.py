@@ -186,7 +186,9 @@ WORD = re.compile(r"[\u05d0-\u05ea]+|[A-Za-z0-9_]+")
 # reader may type it: English, Hebrew, a transliteration.
 SYNONYMS = [
     ("fifo", "פיפו"), ("gray", "גריי", "גרי"), ("lfsr", "לפסר"),
-    ("metastability", "metastable", "מטאסטביליות", "מטסטביליות", "synchronizer", "סינכרונייזר", "cdc"),
+    ("metastability", "metastable", "מטאסטביליות", "מטסטביליות", "synchronizer", "סינכרונייזר", "cdc",
+     "clock-domain-crossing", "חציית-שעונים"),   # joined: a river crossing (0032) is not one
+    ("race", "races", "racing", "מרוץ", "מרוצים"), ("deadlock", "קיפאון"),
     ("debug", "bug", "bugs", "דיבאג", "באג", "באגים"), ("coverage", "covergroup", "כיסוי", "קאברג"),
     ("fsm", "state", "מצבים", "מכונת"), ("probability", "הסתברות"),
     ("constraint", "constraints", "randomize", "אילוץ", "אילוצים"), ("handshake", "valid", "ready", "לחיצת"),
@@ -1539,7 +1541,9 @@ def _table(level: str | None, page_url: str) -> str:
         main, sub = split_title(q["title"])
         sub_html = f'<span class="q-sub">{html.escape(sub)}</span>' if sub else ""
         level_td = f'<td class="q-level">{level_chip(q["level"])}</td>' if level is None else ""
-        search = " ".join([q["id"], str(int(q["id"])), str(q["title"]), *q["tags"], *(topic_name(t) for t in q["tags"])])
+        # the words the quick jump finds a question by (search_words) and its study paths
+        search = " ".join([q["id"], str(int(q["id"])), str(q["title"]), *q["tags"], *(topic_name(t) for t in q["tags"]),
+                           search_words(q), *(p["title"] for p in _paths if any(s["q"]["id"] == q["id"] for s in p["steps"]))])
         out.append(
             f'<tr data-id="{q["id"]}" data-level="{q["level"]}" data-difficulty="{q["difficulty"]}" data-kind="{q["kind"]}" '
             f'data-level-rank="{LEVEL_RANK[q["level"]]}" data-diff-rank="{DIFF_RANK[q["difficulty"]]}" '
@@ -2531,6 +2535,26 @@ def ltr_keep(output: str) -> str:
             return m.group(0)
         return f'<span dir="ltr" class="ltr-nw">{m.group(1)}</span>'
     return LTR_SPAN.sub(keep, output)
+
+
+# A quantity with a Latin unit in a Hebrew line ("100 MHz"): the browser takes the number to
+# the right-to-left run and the unit to a left-to-right one, so the line showed "MHz 100". An
+# LRM (U+200E) before the number makes them one left-to-right run, in the page and in the
+# search results, and the space between them does not break. A count of things ("16 tags")
+# stays as it is: read from the right, the number comes first there as it should.
+UNITS = "GT/s|Gb/s|GB/s|MB/s|Mb/s|KB/s|Gbps|Mbps|GHz|MHz|KHz|kHz|Hz|fs|ps|ns|us|\u00b5s|\u03bcs|ms|KiB|MiB|GiB|KB|kB|MB|GB|TB|mV|mW|mA|pF"
+QUANTITY = re.compile(rf"(?<![\w.,/\u200e])(\d[\d.,]*)[ \u00a0]({UNITS})(?![\w/])")
+QUANTITY_SKIP = re.compile(r"(<(code|pre|script|style|svg|textarea|title)\b.*?</\2>|<[^>]+>)", re.S)
+
+
+def ltr_quantities(output: str) -> str:
+    parts = QUANTITY_SKIP.split(output)          # text, tag or skipped block, its name, text, ...
+    parts[::3] = [QUANTITY.sub("\u200e\\1\u00a0\\2", t) for t in parts[::3]]
+    return "".join(p for i, p in enumerate(parts) if i % 3 != 2)
+
+
+def on_page_content(output, page, config, files, **kwargs):
+    return ltr_quantities(output)
 
 
 def toc_colons(output: str) -> str:

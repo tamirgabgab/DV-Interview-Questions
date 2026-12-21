@@ -4,7 +4,7 @@
 // script tags); under Node tools/explorer_node.js loads every kind file and merges the
 // models for the question tests.
 (() => {
-  const { answer, autoplay, explain, ltr, seedControls, speedSel } = dvqExplorers.lib;
+  const { answer, autoplay, explain, ltr, seedControls, speedSel, counted } = dvqExplorers.lib;
   const NB = "\u00a0";
   const MINS = 3, MAXS = 14, KMAX = 5, LIST_MAX = 14;
   const DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [-1, 1], [1, -1], [1, 1]];
@@ -262,7 +262,7 @@
             const corner = mode === "c" && !isWall ? ch : mode === "b" && v >= 0 ? v : "";
             const what = (isWall ? (broken ? "קיר שהמסלול שובר" : entered ? "קיר שנכנסו אליו" : "קיר") : mode === "c" ? `עלות כניסה ${ch}` : "פתוח") +
               (tg === "S" ? ", ההתחלה" : tg === "T" ? ", היעד" : "") +
-              (v >= 0 ? (mode === "c" ? `, העלות עד כאן ${v}` : mode === "b" ? `, ${shown} צעדים, נשארו ${v} שבירות` : `, מרחק ${v}`) : "");
+              (v >= 0 ? (mode === "c" ? `, העלות עד כאן ${v}` : mode === "b" ? `, ${shown} צעדים, ${v === 1 ? "נשארה שבירה אחת" : `נשארו ${v} שבירות`}` : `, מרחק ${v}`) : "");
             const f = st.focus[0] === r && st.focus[1] === c;
             g += `<div role="gridcell" class="gp-cell${cls}" data-r="${r}" data-c="${c}"${tg ? ` data-tag="${tg}"` : ""} tabindex="${f ? 0 : -1}"><span class="gp-sr">שורה ${r}, עמודה ${c}${NB}: ${what}</span>` +
               (tg ? `<span class="gp-tag" aria-hidden="true">${tg}</span>` : "") + (corner !== "" ? `<span class="gp-corner" aria-hidden="true">${corner}</span>` : "") +
@@ -284,12 +284,12 @@
         add(LINES[mode][kind]);
         if (!e) {
           sum = `לוח ${ltr(`${m} × ${n}`)}, ${dirs}${mode === "b" ? `, ${ltr(`k = ${st.k}`)}` : ""}. כל צעד מוציא ${mode === "c" ? "רשומה אחת מהערימה" : "מצב אחד מהתור"}.`;
-          note = `${Q} מחזיק${mode === "c" ? "ה" : ""} את ההתחלה ${P(...st.s)}${mode === "b" ? ` עם ${ltr(st.k)} שבירות` : ""}, ${mode === "c" ? "בעלות 0 : העלות של S לא משולמת" : "במרחק 0"}. "הצעד הבא" מוציא אותה ובודק את השכנים.`.replace(" :", `${NB}:`);
+          note = `${Q} מחזיק${mode === "c" ? "ה" : ""} את ההתחלה ${P(...st.s)}${mode === "b" ? ` עם ${counted(st.k, "שבירה אחת", "שבירות")}` : ""}, ${mode === "c" ? "בעלות 0 : העלות של S לא משולמת" : "במרחק 0"}. "הצעד הבא" מוציא אותה ובודק את השכנים.`.replace(" :", `${NB}:`);
           if (mode === "b" && st.naive) note += ` המלכודת${NB}: כל תא נכנס לתור פעם אחת, עם השבירות של הכניסה הראשונה.`;
           vars = mode === "a" ? [ltr(`dist[S] = 0`), ltr(`q = [(${st.s})]`)] : mode === "b" ? [ltr(st.naive ? "seen = {S}" : `best[S] = ${st.k}`), ltr(`q = [(${st.s},${st.k},0)]`)] : [ltr("cost[S] = 0"), ltr(`heap = [(0,${st.s})]`)];
         } else if (kind === "none") {
           sum = `${Q} התרוקן${mode === "c" ? "ה" : ""} לפני ש-T יצא${NB}: אין מסלול.`;
-          note = `אף תא שעוד לא יצא אינו מגיע ל-T${mode === "b" ? ` גם עם ${ltr(st.k)} שבירות` : ""}${mode === "c" ? " בלי לעבור בקיר" : ""}. התשובה ${ltr("−1")}.`;
+          note = `אף תא שעוד לא יצא אינו מגיע ל-T${mode === "b" ? ` גם עם ${counted(st.k, "שבירה אחת", "שבירות")}` : ""}${mode === "c" ? " בלי לעבור בקיר" : ""}. התשובה ${ltr("−1")}.`;
           vars = [ltr(mode === "c" ? "heap = []" : "q = []")];
           ans = `אין מסלול${NB}: ${ltr("−1")}.` + trapTail(-1);
         } else {
@@ -297,10 +297,10 @@
           const stateTxt = mode === "b" ? ltr(`(${r},${c},${e.left},${e.d})`) : mode === "c" ? ltr(`(${e.d}, ${r}, ${c})`) : P(r, c);
           if (kind === "goal") {
             const steps = e.path.length - 1, broken = mode === "b" ? e.path.filter(([a, b]) => st.grid[a][b] === "1").length : 0;
-            sum = `T יצא מ${Q} ${word} ${ltr(e.d)}${NB}: ${mode === "c" ? `העלות הקטנה ביותר, במסלול של ${ltr(steps)} צעדים` : `המסלול הקצר הוא ${ltr(e.d)} צעדים`}.`;
+            sum = `T יצא מ${Q} ${word} ${ltr(e.d)}${NB}: ${mode === "c" ? `העלות הקטנה ביותר, במסלול של ${counted(steps, "צעד אחד", "צעדים")}` : `המסלול הקצר הוא ${counted(e.d, "צעד אחד", "צעדים")}`}.`;
             note = `${stateTxt} הוא היעד, ולכן ${mode === "c" ? "העלות" : "המרחק"} שלו סופי${mode === "c" ? "ת" : ""}. המסלול נבנה מההורים${NB}: מ-T אחורה עד S, ${ltr(e.path.length)} תאים.` +
-              (mode === "b" ? ` ${broken ? `הוא שובר ${walls(broken)}${NB}: ${e.path.filter(([a, b]) => st.grid[a][b] === "1").map(([a, b]) => P(a, b)).join(", ")}` : "הוא לא שובר אף קיר"}, ונשארו ${ltr(e.left)} שבירות.` : "");
-            ans = mode === "c" ? `עלות ${ltr(e.d)}, במסלול של ${ltr(steps)} צעדים.` :
+              (mode === "b" ? ` ${broken ? `הוא שובר ${walls(broken)}${NB}: ${e.path.filter(([a, b]) => st.grid[a][b] === "1").map(([a, b]) => P(a, b)).join(", ")}` : "הוא לא שובר אף קיר"}, ו${e.left === 1 ? "נשארה שבירה אחת" : `נשארו ${ltr(e.left)} שבירות`}.` : "");
+            ans = mode === "c" ? `עלות ${ltr(e.d)}, במסלול של ${counted(steps, "צעד אחד", "צעדים")}.` :
               mode === "b" ? `${ltr(e.d)} צעדים, ${broken ? `שוברים ${walls(broken)}` : "בלי לשבור קיר"}.` + trapTail(e.d) : `${ltr(e.d)} צעדים מ-S ל-T.`;
             vars = [stateTxt, ltr(`${mode === "c" ? "cost" : mode === "b" ? "d" : "dist"}[T] = ${e.d}`), ltr(`path: ${e.path.length} cells`)];
           } else if (kind === "skip") {

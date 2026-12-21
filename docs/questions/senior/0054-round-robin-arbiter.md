@@ -1,6 +1,6 @@
 ---
 id: 54
-title: Arbiter סבבי – הרעבה, טריק שני ה-encoders, SVA ומשקלים
+title: Arbiter סבבי – הרעבה, טריק החיסור, SVA ומשקלים
 level: senior
 difficulty: medium
 kind: design

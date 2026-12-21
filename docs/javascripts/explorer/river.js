@@ -4,7 +4,7 @@
 // script tags); under Node tools/explorer_node.js loads every kind file and merges the
 // models for the question tests.
 (() => {
-  const { W, answer, f, frame, ltr, speedSel } = dvqExplorers.lib;
+  const { W, answer, f, frame, ltr, speedSel, counted } = dvqExplorers.lib;
 
   // Wolf, goat and cabbage (0032): a state is four bits (farmer 1, wolf 2, goat 4,
   // cabbage 8; 0 near, 1 far). riverSafe is the page's test, riverMoves the crossings
@@ -195,9 +195,9 @@
           const [a, b] = eaten(st.unsafe.state);
           text = `אסור : ${HEB[a]} ו${HEB[b]} נשארים לבד, ו${a === "wolf" ? "הזאב אוכל את העז" : "העז אוכלת את הכרוב"}. החצייה בוטלה.`;
         } else if (s === 15) {
-          text = `כולם בצד הרחוק אחרי ${ltr(n)} חציות${n === 7 ? ", המינימום." : n > 7 ? `, ‏${ltr(n - 7)} יותר מהמינימום.` : "."}`;
+          text = `כולם בצד הרחוק אחרי ${counted(n, "חצייה אחת", "חציות")}${n === 7 ? ", המינימום." : n > 7 ? `, ‏${ltr(n - 7)} יותר מהמינימום.` : "."}`;
         } else {
-          text = `${n === 0 ? "ההתחלה" : `אחרי ${ltr(n)} חציות`} : על הגדה הקרובה ${ltr(bankText(s, 0))}, על הרחוקה ${ltr(bankText(s, 1))}. האיכר ב${s & 1 ? "צד הרחוק" : "צד הקרוב"}.`;
+          text = `${n === 0 ? "ההתחלה" : `אחרי ${counted(n, "חצייה אחת", "חציות")}`} : על הגדה הקרובה ${ltr(bankText(s, 0))}, על הרחוקה ${ltr(bankText(s, 1))}. האיכר ב${s & 1 ? "צד הרחוק" : "צד הקרוב"}.`;
         }
         $(".ex-summary").innerHTML = text;
         box.querySelectorAll(".ex-go").forEach((b) => {
@@ -206,7 +206,7 @@
         });
         $(".ex-undo").disabled = n === 0 || !!timer;
         $(".river-graph").innerHTML = graphSvg();
-        answer(box, s === 15 ? `כולם עברו בשלום אחרי ${ltr(n)} חציות${n === 7 ? ", המספר הקטן ביותר" : ""}.` : null, '.river-graph rect[data-s="15"]');
+        answer(box, s === 15 ? `כולם עברו בשלום אחרי ${counted(n, "חצייה אחת", "חציות")}${n === 7 ? ", המספר הקטן ביותר" : ""}.` : null, '.river-graph rect[data-s="15"]');
       };
       const cross = (item) => {
         const nxt = st.s ^ 1 ^ (item ? RIVER[item] : 0);
@@ -224,20 +224,25 @@
       $(".ex-solve").addEventListener("click", () => {
         if (timer) { stop(); draw(); return; }
         st.s = 0; st.history = []; st.unsafe = null;
-        const plan = riverPlan();
-        let k = 0;
+        plan = riverPlan(); k = 0;
+        run();
+        draw();
+      });
+      // the crossings from the k-th on, at the speed chosen now: a new speed goes on from here
+      let plan = [], k = 0;
+      const run = () => {
         const ms = Number($(".ex-speed").value);
         $(".ex-solve").textContent = "עצירה";
-        timer = setInterval(() => {
+        const mine = timer = setInterval(() => {
           if (k >= plan.length) { stop(); draw(); return; }
           const item = plan[k];
           draw({ from: st.s, item });                               // on the boat
-          setTimeout(() => { if (timer) cross(item); }, ms * 0.45);
           k += 1;
+          setTimeout(() => { if (timer === mine) cross(item); }, ms * 0.45);
         }, ms);
-        draw();
-      });
-      $(".ex-speed").addEventListener("change", () => { if (timer) { stop(); $(".ex-solve").click(); } });
+      };
+      box.dvqStop = stop;
+      $(".ex-speed").addEventListener("change", () => { if (timer) { stop(); k = st.history.length; run(); draw(); } });
       $(".ex-bfs-next").addEventListener("click", () => { st.layer += 1; drawBfs(); });
       $(".ex-bfs-all").addEventListener("click", () => { st.layer = BFS.layers.length; drawBfs(); });
       $(".ex-bfs-start").addEventListener("click", () => { st.layer = 0; drawBfs(); });

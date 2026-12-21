@@ -4,7 +4,7 @@
 // script tags); under Node tools/explorer_node.js loads every kind file and merges the
 // models for the question tests.
 (() => {
-  const { answer, autoplay, explain, ltr, seedControls, speedSel } = dvqExplorers.lib;
+  const { answer, autoplay, explain, ltr, seedControls, speedSel, counted } = dvqExplorers.lib;
   const NB = " ";
   const MAXR = 8, MAXC = 10;
   const DIRS4 = [[-1, 0], [1, 0], [0, -1], [0, 1]];
@@ -177,7 +177,7 @@
         } else if (e.kind === "start") {
           const [r, c] = e.cell;
           sum = `צעד ${ltr(st.s)}${NB}: אי חדש ${ltr(e.isle)} מתחיל ב-${P(r, c)}. איים עד עכשיו${NB}: <b>${ltr(e.count)}</b>.`;
-          note = `הסריקה ${e.skipped ? `עברה ${ltr(e.skipped)} תאים (מים, או יבשה שכבר סומנה) ו` : ""}פגשה ב-${P(r, c)} יבשה שלא סומנה${NB}: אף הצפה לא הגיעה לשם, ולכן זה אי חדש. ` +
+          note = `הסריקה ${e.skipped ? `עברה ${counted(e.skipped, "תא אחד", "תאים")} (מים, או יבשה שכבר סומנה) ו` : ""}פגשה ב-${P(r, c)} יבשה שלא סומנה${NB}: אף הצפה לא הגיעה לשם, ולכן זה אי חדש. ` +
             (sizesMode ? `מתחילים הצפה ממנו, והגודל שהיא תחזיר ייכנס לרשימה.` : `${ltr(`count ← ${e.count}`)}, התא מסומן ב-${ltr("seen")} ונכנס לתור.`);
           lit = [1, 2]; lines = SCAN[mo].start;
           vars = [ltr(`r = ${r}`), ltr(`c = ${c}`), ltr(`count = ${e.count}`), ltr(`q = [(${r},${c})]`)].join(" · ");
@@ -186,7 +186,7 @@
           sum = `צעד ${ltr(st.s)}${NB}: ${P(i, j)} יוצא מהתור, אי ${ltr(e.isle)}, הגודל עד עכשיו ${ltr(size)}. איים עד עכשיו${NB}: <b>${ltr(e.count)}</b>.`;
           const parts = e.nb.map(([a, b, why, k]) => `${DIR_HEB[k]}${why === "out" ? " מחוץ ללוח" : ` ${P(a, b)} ${{ water: "מים", seen: "כבר סומן", push: "<b>יבשה שלא סומנה : מסומן ונכנס לתור</b>" }[why]}`}`);
           note = `${P(i, j)} יוצא מראש התור, ${ltr(`size ← ${size}`)}. ${e.nb.length} השכנים${NB}: ${parts.join("; ")}.` +
-            (empty ? ` התור ריק${NB}: האי ${ltr(e.isle)} שלם, ${ltr(size)} תאים${sizesMode ? `, והגודל נכנס לרשימה` : ""}. הסריקה ממשיכה מהמקום שבו עצרה.` : "");
+            (empty ? ` התור ריק${NB}: האי ${ltr(e.isle)} שלם, ${counted(size, "תא אחד", "תאים")}${sizesMode ? `, והגודל נכנס לרשימה` : ""}. הסריקה ממשיכה מהמקום שבו עצרה.` : "");
           lit = [3, ...(empty ? [4] : [])]; lines = FLOOD(e.pushed.length > 0, empty); code = "count_islands";
           vars = [ltr(`(i, j) = (${i}, ${j})`), ltr(`size = ${size}`), `${ltr("q")} = ${list(e.q)}`, ltr(`count = ${e.count}`)].join(" · ");
         } else {
@@ -210,7 +210,7 @@
         show({ code, steps: STEPS[mo], lit, lines, vars });
         if (done && e) {
           const sorted = e.sizes.slice().sort((x, y) => y - x);
-          ans = sizesMode ? `הגדלים מהגדול לקטן${NB}: ${ltr(`[${sorted.join(", ")}]`)}${NB}: ${ltr(e.count)} איים, ${ltr(land)} תאי יבשה.` : `מספר האיים עם ${dirsWord}${NB}: ${ltr(e.count)}.`;
+          ans = sizesMode ? `הגדלים מהגדול לקטן${NB}: ${ltr(`[${sorted.join(", ")}]`)}${NB}: ${counted(e.count, "אי אחד", "איים")}, ${counted(land, "תא יבשה אחד", "תאי יבשה")}.` : `מספר האיים עם ${dirsWord}${NB}: ${ltr(e.count)}.`;
         }
         answer(box, ans, ".il-grid .il-cell.is-isle");
       };

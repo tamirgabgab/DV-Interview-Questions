@@ -103,8 +103,9 @@ INFO     [uvm_test_top.env.sb] TEST PASSED
     #### הרעיון { .sol-idea }
 
     ‏UVM מריץ את ה-phases בסדר קבוע : ‏`build_phase` מלמעלה למטה, ‏`connect_phase` מלמטה למעלה,
-    אחריהם `run_phase`, היחיד שצורך זמן סימולציה, ובסוף `check_phase` ו-`report_phase`,
-    פונקציות בלי זמן. ב-`run_phase` ה-task של כל רכיב רץ במקביל לאחרים, ושל ה-driver ושל
+    אחריהם `run_phase`, שהוא task וצורך זמן סימולציה, ובסוף `check_phase` ו-`report_phase`,
+    פונקציות בלי זמן. (במקביל ל-`run_phase` ‏UVM מריץ עוד 12 phases שצורכים זמן, כמו
+    `reset_phase` ו-`main_phase`; השאלה לא משתמשת בהם.) ב-`run_phase` ה-task של כל רכיב רץ במקביל לאחרים, ושל ה-driver ושל
     המוניטורים הוא לולאה אינסופית. לכן UVM לא מחכה שה-tasks ייגמרו, אלא סופר objections : רכיב
     שמרים objection אומר "אני עוד באמצע", וה-run phase נגמר כשהמונה חוזר ל-0. בלי אף objection
     המונה 0 מההתחלה, וה-run phase נגמר מיד.
@@ -331,21 +332,24 @@ ERROR    [uvm_test_top.env.sb] TEST FAILED
     - **‏timeout :** למה לא לסמוך על ה-timeout של ברירת המחדל של UVM?
 
         ??? fu-answer "תשובה"
-            כי הוא 9200 s של זמן סימולציה : ריצה תקועה תופסת מכונה שעות לפני שהיא נכשלת. ‏timeout
+            כי הוא 9,200 שניות של זמן סימולציה : ריצה תקועה תופסת מכונה שעות לפני שהיא נכשלת. ‏timeout
             קצר (‏`uvm_top.set_timeout`) נכשל מהר, ו-`+UVM_OBJECTION_TRACE` מראה מי הרים ולא הוריד.
 
     - **ספירה :** מה קורה כש-test מרים objection פעמיים ומוריד פעם אחת? וכשהוא מוריד בלי שהרים?
 
         ??? fu-answer "תשובה"
             ‏objection הוא מונה, לא דגל : אחרי שתי הרמות והורדה אחת המונה 1, והריצה לא נגמרת.
-            הורדה בלי הרמה היא שגיאה : ב-UVM ‏`UVM_ERROR` עם `OBJTN_ZERO`, וב-pyuvm אזהרה, והמונה
-            לא יורד מתחת ל-0.
+            הורדה בלי הרמה היא שגיאה : ב-UVM זה `UVM_FATAL` עם `OBJTN_ZERO`, והסימולציה נעצרת;
+            ב-pyuvm זו אזהרה, והמונה לא יורד מתחת ל-0.
 
     - **‏sequence שמרימה :** אפשר להרים את ה-objection בתוך ה-sequence הראשית?
 
         ??? fu-answer "תשובה"
-            כן, ב-UVM 1.2 : ‏`set_automatic_phase_objection(1)`, או `starting_phase` של sequence
-            שהופעלה כ-default sequence. ב-pyuvm אין לזה מקבילה, ושם הוא נשאר ב-test.
+            כן, מ-UVM 1.2, ובשתי קריאות לפני `start()` : ‏`set_starting_phase(phase)` אומרת
+            ל-sequence באיזה phase להרים, ו-`set_automatic_phase_objection(1)` מרימה לפני ה-`body`
+            ומורידה אחריו. בלי הראשונה אין phase להרים בו, וה-run phase נגמר מיד. רק ב-sequence
+            שהופעלה כ-default sequence ה-starting phase כבר מוגדר. ב-pyuvm אין לזה מקבילה, ושם
+            ה-objection נשאר ב-test.
 
     - **‏phase_ready_to_end :** מה הוא נותן שה-drain time לא נותן?
 

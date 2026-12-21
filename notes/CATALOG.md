@@ -58,7 +58,7 @@ All 115 questions, with links to their pages on the [live site](https://tamirgab
 | 0051 | [בקבוק מורעל ועכברים – סבב אחד, שני סבבים, ו-b סבבים](https://tamirgabgab.github.io/DV-Interview-Questions/questions/junior/0051-poisoned-bottles-mice/) | junior (ג'וניור) |
 | 0052 | [HH מול HT – כמה הטלות מטבע עד שהרצף מופיע](https://tamirgabgab.github.io/DV-Interview-Questions/questions/senior/0052-coin-pattern-waiting-time/) | senior (סניור) |
 | 0053 | [Covergroup ל-ALU – bins, cross ומתי הכיסוי נסגר](https://tamirgabgab.github.io/DV-Interview-Questions/questions/junior/0053-alu-covergroup/) | junior (ג'וניור) |
-| 0054 | [Arbiter סבבי – הרעבה, טריק שני ה-encoders, SVA ומשקלים](https://tamirgabgab.github.io/DV-Interview-Questions/questions/senior/0054-round-robin-arbiter/) | senior (סניור) |
+| 0054 | [Arbiter סבבי – הרעבה, טריק החיסור, SVA ומשקלים](https://tamirgabgab.github.io/DV-Interview-Questions/questions/senior/0054-round-robin-arbiter/) | senior (סניור) |
 | 0055 | [מכונת מצבים לחלוקה ב-3 – ביטים מה-MSB, מה-LSB ובכל בסיס](https://tamirgabgab.github.io/DV-Interview-Questions/questions/junior/0055-divisible-by-m-fsm/) | junior (ג'וניור) |
 | 0056 | [חלוקה ב-3 בחלון של L ביטים – שרשור ל-LSB, שרשור ל-MSB ובכל בסיס](https://tamirgabgab.github.io/DV-Interview-Questions/questions/junior/0056-divisible-window-fsm/) | junior (ג'וניור) |
 | 0057 | [נמלים על מוט – מתי הנמלה האחרונה נופלת](https://tamirgabgab.github.io/DV-Interview-Questions/questions/junior/0057-ants-on-a-pole/) | junior (ג'וניור) |

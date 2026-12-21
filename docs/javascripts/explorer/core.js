@@ -152,6 +152,8 @@
     const plain = String(x).replace(/<[^>]*>/g, "").replace(/&[a-z#0-9]+;/gi, "x");
     return `<bdi dir="ltr"${plain.length <= LTR_KEEP ? ' class="ex-nw"' : ""}>${x}</bdi>`;
   };
+  // a count in a Hebrew sentence: "ביצה אחת" for one, the number and the plural otherwise
+  const counted = (n, one, many) => (Number(n) === 1 ? one : `${ltr(n)} ${many}`);
   // Arrow keys on a focused point: +1 for right / up, -1 for left / down, ten times with Shift.
   const arrowStep = (e) => {
     const d = e.key === "ArrowRight" || e.key === "ArrowUp" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowDown" ? -1 : 0;
@@ -392,7 +394,7 @@
     const render = () => {
       if (!st) return;
       panel.querySelector(".ex-stepchips").innerHTML = st.steps.map((s, i) => `<li${st.lit.includes(i + 1) ? ' class="is-lit"' : ""}>${s}</li>`).join("");
-      panel.querySelector(".ex-vars").innerHTML = st.vars || "";
+      panel.querySelector(".ex-vars").innerHTML = String(st.vars || "").replaceAll(" · ", "; ");   // a dot between two values reads as "times"
       const set = codeSetOf(st.code), code = panel.querySelector("code");
       if (!set) { code.innerHTML = ""; return; }
       const inputs = [...set.querySelectorAll(":scope > input")], labels = [...set.querySelectorAll(".tabbed-labels label")];
@@ -1311,6 +1313,8 @@
     box.dvqSeedAt = box.dvqCtlAt = 0;                    // a rebuilt box has drawn nothing yet
     box.dvqFresh = null;
     box.dvqSeed = null;
+    if (box.dvqStop) box.dvqStop();                      // a loop with no .ex-play button (river, shapes, billiard)
+    box.dvqStop = null;
     make(box).mount(box);
     folds(box);
     columns(box);
@@ -1394,7 +1398,7 @@
 
   const lib = {
     BASE, EPS, H, KB_DIGITS, RAND_HASH, RIGHT, SEED_MAX, STATE_CODECS, TOP, TRI_M, W, X0,
-    answer, arrowStep, attr, autoplay, bigComb, bitsOf, code, eventStrip, explain, f, floydParse, floydTrace, fmt, frame, hline,
+    answer, arrowStep, attr, autoplay, bigComb, bitsOf, code, counted, eventStrip, explain, f, floydParse, floydTrace, fmt, frame, hline,
     gridText, ltr, mulberry32, newSeed, parseGrid, randNote, randomRow, seedControls, speedSel, stickyNames, triNorm, viewSel,
     waveDromText, waveStrip,
   };

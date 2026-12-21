@@ -27,6 +27,8 @@
     }
   };
 
+  window.dvqSiteSearch = siteSearch;                     // the question list offers it when no row is left
+
   const build = () => {
     box = document.createElement("div");
     box.className = "qj";

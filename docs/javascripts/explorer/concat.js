@@ -4,7 +4,7 @@
 // script tags); under Node tools/explorer_node.js loads every kind file and merges the
 // models for the question tests.
 (() => {
-  const { answer, ltr } = dvqExplorers.lib;
+  const { answer, ltr, counted } = dvqExplorers.lib;
   const NB = " ";
   const CAT = "‖";
   const NMAX = 8, VMAX = 999999;
@@ -214,7 +214,7 @@
         if (max) { cands.hidden = true; cands.innerHTML = ""; } else {
           cands.hidden = false;
           cands.innerHTML = sm.cands.length
-            ? `<p class="cc-head">המועמדים${NB}: ראשון שאינו 0, ${ltr(String(s.filter((x) => x === "0").length))} אפסים והשאר</p>` +
+            ? `<p class="cc-head">המועמדים${NB}: ראשון שאינו 0, ${counted(s.filter((x) => x === "0").length, "אפס אחד", "אפסים")} והשאר</p>` +
               `<div class="cc-cscroll" tabindex="0" role="region" aria-label="המועמדים של סעיף ג"><table class="cc-ctab"><tbody>${sm.cands.map(([x, ord, v]) =>
                 `<tr class="${v === sm.best ? "is-right" : ""}"><th scope="row">${x}</th><td>${joined(s, ord, sm.best)}</td><td class="cc-res">${v === sm.best ? "הקטן" : ""}</td></tr>`).join("")}</tbody></table></div>`
             : `<p class="cc-head">כל המספרים 0, ולכן התשובה 0.</p>`;

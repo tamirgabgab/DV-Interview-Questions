@@ -496,6 +496,9 @@ def test_table_rows_are_one_line():
         # the search still finds a row by its whole title and by its topics, in both names
         data = hook.html.unescape(re.search(r'data-search="([^"]*)"', row).group(1))
         assert str(q["title"]).lower() in data and all(t in data for t in q["tags"])
+        # and by the words of the quick jump and its study paths (a search for פיפו or race found nothing)
+        assert hook.search_words(q) in data
+        assert all(p["title"].lower() in data for p in hook._paths if any(s["q"]["id"] == q["id"] for s in p["steps"]))
         assert 'class="q-marks"' in row and "chip-level" in row and "chip-diff" in row
     assert with_sub and with_sub < len(rows)
     # no question chip, no kind chip and no topics in a row (the owner's choice)
@@ -724,3 +727,15 @@ def test_render_math_with_mathjax():
     for bad, message in (("\\frac{a}{", "Missing close brace"), ("\\nosuchmacro + 1", "Undefined control sequence \\nosuchmacro")):
         with pytest.raises(hook.PluginError, match=re.escape(message)):
             hook.render_math([("x", False), (bad, False)])
+
+
+def test_ltr_quantities():
+    """A number and its Latin unit are one left-to-right run (an LRM before the number, an
+    unbreakable space between them); counts, code, tags and attributes stay as they are."""
+    q = hook.ltr_quantities
+    assert q("<p>שעון של 100 MHz ו-2.5 ns.</p>") == "<p>שעון של \u200e100\u00a0MHz ו-\u200e2.5\u00a0ns.</p>"
+    assert q("<li>\u200f80 MHz</li>") == "<li>\u200f\u200e80\u00a0MHz</li>"
+    for same in ("<p>מתוך 16 tags</p>", "<code>10 ns</code>", '<a title="4 KB">x</a>', "<pre>#10 ns <b>5 ns</b></pre>",
+                 "<svg><text>10 ns</text></svg>", "<p>3 msb</p>", "<p>5 nsec</p>"):
+        assert q(same) == same
+    assert q(q("<p>4 KB</p>")) == q("<p>4 KB</p>")

@@ -310,6 +310,7 @@
 
       const draw = () => { drawLive(); drawUnf(); drawTexts(); };
       const stopAnim = () => { if (st.raf) cancelAnimationFrame(st.raf); st.raf = 0; };
+      box.dvqStop = stopAnim;
       const reset = () => { stopAnim(); st.phase = "idle"; st.d = 0; };
       const changed = () => { clampPos(); syncFields(); reset(); compute(); draw(); };
       const shoot = () => {

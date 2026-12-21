@@ -4,7 +4,7 @@
 // script tags); under Node tools/explorer_node.js loads every kind file and merges the
 // models for the question tests.
 (() => {
-  const { f, frame, ltr, speedSel } = dvqExplorers.lib;
+  const { f, frame, ltr, speedSel, counted } = dvqExplorers.lib;
 
   // Bridge and torch (0031): Dijkstra over (who is across, torch side); a crossing of one
   // or two people from the torch's bank costs the time of the slower. Returns the least
@@ -139,24 +139,24 @@
         // five or more people: a bank may hold two rows, so the rows sit closer (their names
         // stay clear of the bank's label) and the torch stands at the bridge's end of the bank
         const two = n > 4, y0 = two ? 54 : 60, dy = 50;
-        let s = `<svg class="figure bridge-fig" viewBox="0 0 640 190" style="max-width:40rem" role="img" aria-label="הגשר, שתי הגדות, הלפיד והאנשים בזמן ${fm(t)}">` +
+        let s = `<svg class="figure bridge-fig" viewBox="0 0 640 176" style="max-width:40rem" role="img" aria-label="הגשר, שתי הגדות, הלפיד והאנשים בזמן ${fm(t)}">` +
           `<rect class="bank" x="0" y="20" width="190" height="150" rx="8"/><rect class="bank" x="450" y="20" width="190" height="150" rx="8"/>` +
           `<rect class="river" x="190" y="20" width="260" height="150"/><rect class="bridge" x="190" y="78" width="260" height="34" rx="4"/>` +
           `<text class="legend" x="95" y="160" text-anchor="middle" direction="rtl">הגדה הקרובה</text><text class="legend" x="545" y="160" text-anchor="middle" direction="rtl">הגדה הרחוקה</text>`;
-        const person = (i, x, y, cls) => `<g><circle class="${cls}" cx="${f(x)}" cy="${y}" r="17"/><text class="st-text${fm(times[i]).length > 3 ? " st-sm" : ""}" x="${f(x)}" y="${y + 5}" text-anchor="middle"${fm(times[i]).length > 4 ? ' textLength="30" lengthAdjust="spacingAndGlyphs"' : ""}>${fm(times[i])}</text>` +
-          `<text class="st-small" x="${f(x)}" y="${y + 30}" text-anchor="middle">${NAMES[i]}</text></g>`;
+        const person = (i, x, y, cls, name = 30) => `<g><circle class="${cls}" cx="${f(x)}" cy="${y}" r="17"/><text class="st-text${fm(times[i]).length > 3 ? " st-sm" : ""}" x="${f(x)}" y="${y + 5}" text-anchor="middle"${fm(times[i]).length > 4 ? ' textLength="30" lengthAdjust="spacingAndGlyphs"' : ""}>${fm(times[i])}</text>` +
+          `<text class="st-small" x="${f(x)}" y="${y + name}" text-anchor="middle">${NAMES[i]}</text></g>`;
         const near = [], far = [];
         for (let i = 0; i < n; i++) { if (moving.includes(i)) continue; ((across >> i) & 1 ? far : near).push(i); }
         near.forEach((i, k) => { s += person(i, (two ? 26 : 40) + per * (k % 4), y0 + dy * Math.floor(k / 4), "st-cell"); });
         far.forEach((i, k) => { s += person(i, (two ? 500 : 490) + per * (k % 4), y0 + dy * Math.floor(k / 4), "st-ok"); });
-        moving.forEach((i, k) => { s += person(i, 320 - 30 * (moving.length - 1) + 60 * k, 95, "st-stack"); });
+        moving.forEach((i, k) => { s += person(i, 320 - 30 * (moving.length - 1) + 60 * k, 95, "st-stack", 38); });
         if (moving.length) {
           const [x0, x1] = forward ? [236, 404] : [404, 236], d = forward ? 9 : -9;
-          s += `<line class="ink-line" x1="${x0}" y1="128" x2="${x1}" y2="128" stroke-width="2"/><polygon class="ink-fill" points="${x1},128 ${x1 - d},123 ${x1 - d},133"/>`;
+          s += `<line class="ink-line" x1="${x0}" y1="140" x2="${x1}" y2="140" stroke-width="2"/><polygon class="ink-fill" points="${x1},140 ${x1 - d},135 ${x1 - d},145"/>`;
         }
-        const tx = moving.length ? 320 : side === 0 ? (two ? 174 : 150) : (two ? 466 : 490), ty = moving.length ? 150 : 118;
+        const tx = moving.length ? 320 : side === 0 ? (two ? 174 : 150) : (two ? 466 : 490), ty = moving.length ? 157 : 118;
         s += `<polygon class="torch" points="${tx},${ty - 14} ${tx + 6},${ty - 2} ${tx},${ty + 2} ${tx - 6},${ty - 2}"/><rect class="ink-fill" x="${tx - 1.5}" y="${ty + 2}" width="3" height="10"/>` +
-             `<text class="legend" x="630" y="182" text-anchor="end" font-weight="700">t = ${fm(t)}</text>`;
+             `<text class="legend" x="320" y="48" text-anchor="middle" font-weight="700">t = ${fm(t)}</text>`;
         return s + "</svg>";
       };
       // the plans on the current times: the search (for the chosen capacity) and, on a
@@ -192,7 +192,7 @@
         $(".bridge-tables").hidden = hide;
         $(".bridge-tables").classList.toggle("is-plain", st.cap !== 2 || times.length < 2);     // notes only: no two columns
         if (hide) $(".ex-summary").innerHTML = `${people} על גשר של ${cap}${NB}: בנו תוכנית משלכם. הזמן הקצר ביותר יופיע כשכולם יעברו.`;
-        else $(".ex-summary").innerHTML = `${people} על גשר של ${cap}${NB}: הזמן הקצר ביותר הוא ${mins(best.time)} ב-${ltr(best.moves.length)} חציות.` +
+        else $(".ex-summary").innerHTML = `${people} על גשר של ${cap}${NB}: הזמן הקצר ביותר הוא ${mins(best.time)} ב-${counted(best.moves.length, "חצייה אחת", "חציות")}.` +
           (st.plan === "best" || st.plan === "mine" ? "" : ` מוצגת התוכנית "${PLANS[st.plan]}"${NB}: ${mins(r.time)}${r.time > best.time ? `, ${ltr(fm(r.time - best.time))} יותר מהקצרה ביותר` : ", בדיוק כמו הקצרה ביותר"}.`);
         $(".bridge-plans").innerHTML = st.cap === 2 && times.length >= 2
           ? `<table class="bridge-table"><thead><tr><th>התוכנית</th><th>חציות</th><th>הזמן</th></tr></thead><tbody>` +
@@ -248,7 +248,7 @@
         $(".br-undo").disabled = !st.mine.length;
         const t = plans.mine.time, best = plans.best.time, cap = st.cap === 2 ? "שניים" : "שלושה";
         const say = (cls, html) => { const m = $(".br-msg"); m.className = `br-msg ${cls}`; m.innerHTML = html; };
-        if (!done) say("", st.mine.length ? `עד עכשיו ${mins(t)} ב-${ltr(st.mine.length)} חציות. ${side === 0 ? `בחרו עד ${cap} שחוצים קדימה.` : "בחרו מי מחזיר את הלפיד."}`
+        if (!done) say("", st.mine.length ? `עד עכשיו ${mins(t)} ב-${counted(st.mine.length, "חצייה אחת", "חציות")}. ${side === 0 ? `בחרו עד ${cap} שחוצים קדימה.` : "בחרו מי מחזיר את הלפיד."}`
           : `בחרו עד ${cap} מהגדה הקרובה ולחצו "חצייה קדימה". הזמן של חצייה הוא הזמן של האיטי שבה.`);
         else if (t === best) say("wv-ok", `✓ כולם בצד השני אחרי ${mins(t)}${NB}: הזמן הקצר ביותר.`);
         else {

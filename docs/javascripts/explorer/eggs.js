@@ -4,7 +4,7 @@
 // script tags); under Node tools/explorer_node.js loads every kind file and merges the
 // models for the question tests.
 (() => {
-  const { BASE, H, TOP, W, X0, answer, autoplay, f, ltr, seedControls, speedSel } = dvqExplorers.lib;
+  const { BASE, H, TOP, W, X0, answer, autoplay, f, ltr, seedControls, speedSel, counted } = dvqExplorers.lib;
 
   // Egg drop (0039): F[e][t] is how many floors e eggs settle in t drops, capped at n
   // (the cap keeps the numbers small and changes no decision); the worst case is the
@@ -165,7 +165,7 @@
         const s = after(st.step), done = st.step === st.drops.length;
         st.win = clampWin(st.win === null ? st.T - Math.floor(ZW / 2) : st.win);
         $(".out-k").textContent = String(st.k); $(".eg-n").value = st.n; $(".eg-t").value = st.T; $(".eg-t").max = st.n;
-        const win = $(".eg-win"), len = Math.min(ZW, s.high - s.low - 1);
+        const win = $("input.eg-win"), len = Math.min(ZW, s.high - s.low - 1);
         win.min = s.low + 1; win.max = Math.max(s.low + 1, s.high - len); win.value = st.win; win.disabled = s.high - s.low - 1 <= ZW;
         $(".eg-building").innerHTML = building(s);
         $(".eg-zoom").innerHTML = zoom(s);
@@ -174,32 +174,32 @@
         $(".ex-pos").textContent = `הטלה ${st.step} מתוך ${st.drops.length}`;
         $(".ex-prev").disabled = st.step === 0; $(".ex-next").disabled = done; $(".ex-end").disabled = done;
         const worstCount = st.used.filter((v) => v === st.worst).length;
-        $(".eg-sum").innerHTML = `${ltr(st.k)} ${st.k === 1 ? "ביצה" : "ביצים"} ו-${ltr(st.n)} קומות : המקרה הגרוע הוא ${ltr(st.worst)} הטלות, ` +
+        $(".eg-sum").innerHTML = `${ltr(st.k)} ${st.k === 1 ? "ביצה" : "ביצים"} ו-${counted(st.n, "קומה אחת", "קומות")} : המקרה הגרוע הוא ${counted(st.worst, "הטלה אחת", "הטלות")}, ` +
           `והסף ${ltr(st.T)} דורש ${ltr(st.drops.length)}. ${worstCount === st.n + 1 ? "כל" : ltr(worstCount)} ${worstCount === 1 ? "סף אחד מגיע" : "ספים מגיעים"} למקרה הגרוע, ואף סף לא עובר אותו ✓`;
         let step;
         const rec = $(".eg-rec").checked;                  // the formula's paragraph explains the next drop
-        if (st.step === 0) step = `לפני ההטלה הראשונה : ${ltr(st.n)} קומות לא ידועות, ${ltr(st.k)} ${st.k === 1 ? "ביצה" : "ביצים"} ו-${ltr(st.worst)} הטלות. ` +
+        if (st.step === 0) step = `לפני ההטלה הראשונה : ${counted(st.n, "קומה לא ידועה אחת", "קומות לא ידועות")}, ${ltr(st.k)} ${st.k === 1 ? "ביצה" : "ביצים"} ו-${counted(st.worst, "הטלה אחת", "הטלות")}. ` +
           (!st.drops.length ? "אין מה להטיל." : rec ? `הראשונה מקומה ${ltr(st.drops[0][0])}.` :
-            `הראשונה מקומה ${ltr(st.drops[0][0])} : מתחתיה ${ltr(st.drops[0][0] - 1)} קומות, מה ש-${ltr(st.k - 1)} ${st.k - 1 === 1 ? "ביצה מספיקה לה" : "ביצים מספיקות להן"} ב-${ltr(st.worst - 1)} הטלות.`);
+            `הראשונה מקומה ${ltr(st.drops[0][0])} : מתחתיה ${counted(st.drops[0][0] - 1, "קומה אחת", "קומות")}, מה ש-${ltr(st.k - 1)} ${st.k - 1 === 1 ? "ביצה מספיקה לה" : "ביצים מספיקות להן"} ב-${counted(st.worst - 1, "הטלה אחת", "הטלות")}.`);
         else {
           const [fl, broke] = st.drops[st.step - 1];
           step = `הטלה ${ltr(st.step)} מקומה ${ltr(fl)} : ` + (broke ? `<span class="wv-bad">נשברה</span>, נשארו ${ltr(s.eggs)} ${s.eggs === 1 ? "ביצה" : "ביצים"}.` : `<span class="wv-ok">לא נשברה</span>.`) +
             (done ? ` <b>הסתיים</b> : הסף הוא ${ltr(s.low)} ✓` :
-              ` לא ידועות : ${ltr(`${s.low + 1}–${s.high - 1}`)}, עם ${ltr(s.left)} הטלות; הבאה מקומה ${ltr(st.drops[st.step][0])}` +
+              ` לא ידועות : ${ltr(`${s.low + 1}–${s.high - 1}`)}, עם ${counted(s.left, "הטלה אחת", "הטלות")}; הבאה מקומה ${ltr(st.drops[st.step][0])}` +
               (s.eggs === 1 ? ` (ביצה אחרונה : קומה אחר קומה).` : `.`));
         }
         $(".eg-step").innerHTML = step;
-        answer(box, done && st.step ? `הסף הוא קומה ${ltr(s.low)} : קומה ${ltr(s.low)} בטוחה ו-${ltr(s.high)} שוברת, אחרי ${ltr(st.step)} הטלות (לכל היותר ${ltr(st.worst)}).` : null,
+        answer(box, done && st.step ? `הסף הוא קומה ${ltr(s.low)} : קומה ${ltr(s.low)} בטוחה ו-${ltr(s.high)} שוברת, אחרי ${counted(st.step, "הטלה אחת", "הטלות")} (לכל היותר ${ltr(st.worst)}).` : null,
           ".eg-building .eg-thr");
         // the recurrence for the next drop, in words, next to the bands on the building
         if ($(".eg-rec").checked && !done) {
           const sp = eggsSplitAt(st.F, s.low, s.high, s.eggs, s.left), e = s.eggs, t = s.left;
-          $(".eg-rec-text").innerHTML = `הנוסחה : מתחת ל-${ltr(sp.floor)} <span class="eg-below-txt">${ltr(sp.below)} קומות</span>` +
+          $(".eg-rec-text").innerHTML = `הנוסחה : מתחת ל-${ltr(sp.floor)} <span class="eg-below-txt">${counted(sp.below, "קומה אחת", "קומות")}</span>` +
             (e === 1 ? `, כי אחרי שבירה אין עוד ביצה. ` :
               sp.below === sp.fBelow
-                ? ` ${ltr(`= f(${e - 1}, ${t - 1})`)}, מה ש-${ltr(e - 1)} ${e - 1 === 1 ? "ביצה מכריעה" : "ביצים מכריעות"} ב-${ltr(t - 1)} הטלות אחרי שבירה. `
+                ? `, שהן ${ltr(`f(${e - 1}, ${t - 1})`)}, מה ש-${ltr(e - 1)} ${e - 1 === 1 ? "ביצה מכריעה" : "ביצים מכריעות"} ב-${counted(t - 1, "הטלה אחת", "הטלות")} אחרי שבירה. `
                 : `, פחות מ-${ltr(`f(${e - 1}, ${t - 1}) = ${sp.fBelow}`)}, כי ההטלה לא עולה מעל הקומה הלא ידועה האחרונה. `) +
-            `מעליה <span class="eg-above-txt">${ltr(sp.above)} קומות</span> ${ltr(`${sp.above === sp.fAbove ? "=" : "≤"} f(${e}, ${t - 1})${sp.above === sp.fAbove ? "" : ` = ${sp.fAbove}`}`)}, לכל הביצים אם היא שורדת. ` +
+            `מעליה יש <span class="eg-above-txt">${counted(sp.above, "קומה אחת", "קומות")}</span>, ${sp.above === sp.fAbove ? `שהן ${ltr(`f(${e}, ${t - 1})`)}` : `לא יותר מ-${ltr(`f(${e}, ${t - 1}) = ${sp.fAbove}`)}`}, לכל הביצים אם היא שורדת. ` +
             `ביחד ${ltr(`f(${e}, ${t}) = ${sp.fBelow} + 1 + ${sp.fAbove}`)}, לא פחות מ-${ltr(s.high - s.low - 1)} הקומות הלא ידועות.`;
         } else $(".eg-rec-text").innerHTML = "";
         // the clickable floors
@@ -231,7 +231,7 @@
       $(".eg-t").addEventListener("change", readT);
       $(".eg-t").addEventListener("keydown", (e) => { if (e.key === "Enter") $(".eg-t").blur(); });
       $(".eg-rec").addEventListener("change", draw);
-      $(".eg-win").addEventListener("input", () => { st.win = clampWin(Number($(".eg-win").value)); draw(); });
+      $("input.eg-win").addEventListener("input", () => { st.win = clampWin(Number($("input.eg-win").value)); draw(); });
       const seed = seedControls(box, $(".ex-random"), (rng) => { setT(Math.floor(rng() * (st.n + 1)), true); });
       $(".ex-random").addEventListener("click", () => seed.draw());
       $(".ex-reset").addEventListener("click", () => { $(".ex-k").value = K0; st.T = T0; setKN(K0, N0); });

@@ -170,7 +170,7 @@
         const row = (k, name, meaning) => `<div class="an-field${ch(k) ? " is-changed" : ""}"><span class="an-name">${name}</span><span class="an-val">${ltr(s[k])}</span><span class="cr-meaning">${meaning}</span></div>`;
         $(".cr-table").innerHTML = row("pcc", "PCC", "‏Egress : פקטות ששודרו") + row("pcl", "PCL", "‏Egress : ה-Grant האחרון") +
           row("pcr", "PCR", "‏Ingress : פקטות שנכנסו ל-buffer") + row("pca", "PCA", "‏Ingress : תאים שהוקצו מאז ההקמה") +
-          `<p class="cr-derived">קרדיטים ${ltr(`= PCL − PCC = ${credits}`)}; תאים פנויים לפי ה-Ingress ${ltr(`= PCA − PCR = ${free}`)}.</p>`;
+          `<p class="cr-derived">הקרדיטים הם ${ltr(`PCL − PCC = ${credits}`)}; התאים הפנויים לפי ה-Ingress הם ${ltr(`PCA − PCR = ${free}`)}.</p>`;
         let cells = ""; for (let i = 0; i < s.size; i++) cells += `<span class="cr-slot${i < s.occ ? " is-full" : ""}"></span>`;
         $(".cr-buf").innerHTML = `ה-buffer הייעודי (${ltr(s.size)} תאים, תפוסה ${ltr(s.occ)})  : <span class="cr-slots" dir="ltr">${cells}</span>`;
         $(".cr-link").innerHTML = `פקטות בדרך אל ה-Ingress : <span class="an-chips" dir="ltr">${s.link.length ? s.link.map((id, i) => `<span class="an-chip${i === 0 ? " is-head" : ""}">${id}</span>`).join("") : `<span class="an-empty">אין</span>`}</span>`;

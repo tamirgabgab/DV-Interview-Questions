@@ -251,7 +251,7 @@
           `מספר הפיצולים החוקיים עם ${ltr(`MPS = ${mps}`)} : <b>${ltr(big(total))}</b>` +
           (total === formula ? ` (הנוסחה הסגורה נותנת אותו מספר).` : ` (הנוסחה הסגורה נותנת ${ltr(big(formula))}!).`) +
           (first ? ` הפיצול החמדני, עם הכי פחות Completions : ${ltr(sizesText(first))}.` : " אין פיצול חוקי.") +
-          (crosses ? ` <b>הבקשה חוצה גבול 4 KB</b>, וזה אסור ב-PCIe; המספר מחושב כאילו מותר.` : "");
+          (crosses ? ` <b>הבקשה חוצה גבול \u200e4 KB</b>, וזה אסור ב-PCIe; המספר מחושב כאילו מותר.` : "");
         // the hand-made split: the greedy split's cuts until a boundary is clicked, then the
         // clicked cuts for as long as they are all boundaries of the request
         const choose = $(".ex-choose").checked, B = pcieBoundaries(addr, len, rcb);

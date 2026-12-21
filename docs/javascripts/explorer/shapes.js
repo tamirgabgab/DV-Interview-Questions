@@ -201,6 +201,7 @@
         $(".sh-heat").hidden = !heat;
       };
       const stop = () => { if (timer) clearInterval(timer); timer = null; st.flash = null; };
+      box.dvqStop = stop;
       const reset = () => { stop(); st.shapes = []; st.heat = null; $(".sh-step").textContent = ""; $(".sh-note").textContent = ""; draw(); };
       ["N", "M", "max"].forEach((k) => $(`.ex-${k}`).addEventListener("input", () => { st[k] = Number($(`.ex-${k}`).value); reset(); }));
       $(".ex-kind").addEventListener("change", () => { st.squares = $(".ex-kind").value === "squares"; reset(); });

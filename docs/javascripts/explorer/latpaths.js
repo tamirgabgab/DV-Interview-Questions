@@ -4,7 +4,7 @@
 // script tags); under Node tools/explorer_node.js loads every kind file and merges the
 // models for the question tests.
 (() => {
-  const { answer, bigComb, ltr } = dvqExplorers.lib;
+  const { answer, bigComb, ltr, counted } = dvqExplorers.lib;
   const NB = "\u00a0";
   const MINS = 2, MAXS = 10;
   const ARROW = { "0,1": "→", "1,0": "↓", "-1,0": "↑", "0,-1": "←" };
@@ -173,7 +173,7 @@
             let cls = wall ? " is-wall" : wait ? " is-open lp-h0" : ` is-open lp-h${heat(v, top)}`;
             if (onPath.has(`${r},${c}`)) cls += " is-path";
             if (!wall && now(r, c)) cls += " is-new";
-            const what = (wall ? "מכשול" : wait ? "עוד לא חושב" : `${group(v)} מסלולים נגמרים בתא`) + (tg === "S" ? ", ההתחלה" : tg === "T" ? ", היעד" : "");
+            const what = (wall ? "מכשול" : wait ? "עוד לא חושב" : `${v === 1n ? "מסלול אחד נגמר" : `${group(v)} מסלולים נגמרים`} בתא`) + (tg === "S" ? ", ההתחלה" : tg === "T" ? ", היעד" : "");
             const fo = st.focus[0] === r && st.focus[1] === c;
             const long = shown.length >= 6 ? " lp-long2" : shown.length >= 4 ? " lp-long" : "";
             g += `<div role="gridcell" class="gp-cell${cls}" data-r="${r}" data-c="${c}"${tg ? ` data-tag="${tg}"` : ""} tabindex="${fo ? 0 : -1}"${wall || wait ? "" : ` title="${group(v)}"`}>` +
@@ -205,7 +205,7 @@
           : st.path
           ? `המסלול האקראי, ${ltr(st.path.length - 1)} צעדים${NB}: ${ltr(lpArrows(st.path))}. לכל אחד מ-${ltr(group(total))} המסלולים יש אותו סיכוי.`
           : st.up ? "בכל עמודה, כל תא של קטע פנוי מקבל את סכום הכניסות לקטע." : "כל תא פנוי הוא סכום של התא משמאלו והתא מעליו.";
-        answer(box, total > 0n ? `${ltr(group(total))} מסלולים מ-S ל-T.` : `אין מסלול מ-S ל-T${NB}: ${ltr(0)}.`, '.gp-grid .gp-cell[data-tag="T"]');
+        answer(box, total > 0n ? `${counted(group(total), "מסלול אחד", "מסלולים")} מ-S ל-T.` : `אין מסלול מ-S ל-T${NB}: ${ltr(0)}.`, '.gp-grid .gp-cell[data-tag="T"]');
       };
 
       const edited = () => { st.path = null; st.clk = null; draw(); };

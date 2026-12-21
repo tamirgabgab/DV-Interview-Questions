@@ -96,7 +96,8 @@ EXTRA_CSS = """
 """
 HEADER = ('<div id="map-head"><b>מפת השאלות</b>כל שאלה מחוברת לטכניקות שהפתרון שלה משתמש בהן.'
           ' לחיצה על שאלה מראה קישור לעמוד שלה. <a href="./">חזרה לאתר</a></div>')
-DESCRIPTION = ('\n<meta name="description" content="מפת השאלות של DV Interview Questions : כל שאלה'
+DESCRIPTION = ('\n<meta name="viewport" content="width=device-width, initial-scale=1">'
+               '\n<meta name="description" content="מפת השאלות של DV Interview Questions : כל שאלה'
                ' מחוברת לטכניקות שהפתרון שלה משתמש בהן.">')
 
 
@@ -147,6 +148,7 @@ def main() -> int:
     html = localize(html.replace("</style>", EXTRA_CSS + "</style>", 1))
     html = html.replace('<div id="sidebar">', '<div id="sidebar">' + HEADER, 1)
     html = re.sub(r"<title>.*?</title>", "<title>מפת השאלות – DV Interview Questions</title>" + DESCRIPTION, html, count=1)
+    html = html.replace('<html lang="en">', '<html lang="he">', 1)
     # The graph is the page's main content: a landmark for screen readers.
     html = html.replace('<div id="graph"', '<div id="graph" role="main" aria-label="מפת השאלות"', 1)
     OUT.write_text(html, encoding="utf-8")

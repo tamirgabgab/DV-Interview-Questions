@@ -75,6 +75,15 @@ RESET = """(b) => {
   return box.dataset.kind;
 }"""
 
+# A broken value written into the box: the zoom's slider of 0039 drew "floors NaN to NaN".
+NAN = """(b) => {
+  const m = document.querySelectorAll(".explorer")[b].textContent.match(/.{0,30}(?:NaN|undefined).{0,20}/);
+  return m && m[0].trim().replace(/\\s+/g, " ");
+}"""
+
+# The box as text: compared after a reset, when no loop may still be running (0032's went on).
+TEXT = "(b) => document.querySelectorAll('.explorer')[b].textContent"
+
 WIDTH_NOW = "() => document.documentElement.scrollWidth"
 
 # Draw with seed 4242 where the box has a seed field, then change every control of box b in
@@ -329,8 +338,19 @@ def main(argv: list[str]) -> int:
                 width = page.evaluate(WIDTH_NOW)
                 if width > WIDTH + 1:
                     problems.append(f"{kind}: the page is {width} px wide after the clicks")
+                if bad := page.evaluate(NAN, b):
+                    problems.append(f"{kind}: a broken value after the clicks: {bad}")
+                page.evaluate(CHANGE, b)
+                if bad := page.evaluate(NAN, b):
+                    problems.append(f"{kind}: a broken value after its controls changed: {bad}")
+                loop = page.evaluate("(b) => { const p = document.querySelectorAll('.explorer')[b].querySelector('.ex-solve'); if (p && p.textContent !== 'עצירה') p.click(); return Boolean(p); }", b)
                 page.evaluate(RESET, b)
                 page.wait_for_timeout(100)
+                if loop:
+                    at = page.evaluate(TEXT, b)
+                    page.wait_for_timeout(2500)
+                    if page.evaluate(TEXT, b) != at:
+                        problems.append(f"{kind}: the box still moves after the reset")
                 problems += [f"{kind}, reset everything: {e[:200]}" for e in take()]
             page.close()
             warnings: list[str] = []

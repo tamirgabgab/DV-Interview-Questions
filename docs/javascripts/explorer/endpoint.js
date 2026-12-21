@@ -245,7 +245,7 @@
         const address = parseAddr(), length = Number($(".ex-len").value);
         if (!Number.isFinite(address) || address < 0) st.err = "כתובת לא תקינה (הקסה, למשל 0x10020).";
         else if (!(length >= 1 && length <= EP_MRRS)) st.err = `האורך חייב להיות בין 1 ל-${EP_MRRS} (MRRS).`;
-        else if (Math.floor(address / 4096) !== Math.floor((address + length - 1) / 4096)) st.err = "בקשה לא חוצה גבול של 4 KB.";
+        else if (Math.floor(address / 4096) !== Math.floor((address + length - 1) / 4096)) st.err = "בקשה לא חוצה גבול של \u200e4 KB.";
         if (st.err) { render(); return; }
         snap();
         // a request of the reader's own ends the page's example: its scripted draws were
