@@ -96,6 +96,21 @@ def test_part_a_numbers():
     assert 3 - 1 == 4 - 2 == 2
 
 
+def test_part_a_with_distance_and_speeds():
+    """The long way of part A: any distance gives v = 5w, D = 3X/5 and 13/10 hours."""
+    for x in (Fr(1), Fr(25, 2), Fr(40)):
+        v, w = x / Fr(1, 2), x / Fr(5, 2)
+        assert v == 5 * w
+        big = Fr(3, 5) * x
+        assert 6 * big - x == big + 5 * (x - big)
+        assert big / v + (x - big) / w == (6 * big - x) / v == Fr(13, 10)
+        for d in (Fr(1, 2), Fr(3, 5), Fr(1)):
+            assert d * x / v + (x - d * x) / w == x / w * (1 - 4 * d / 5)
+            assert (6 * d * x - x) / v == x / w * (6 * d / 5 - Fr(1, 5))
+    assert Fr(13, 10) * 60 == 78
+    assert r"\frac{6d}{5} - \frac15 &= 1 - \frac{4d}{5}" in text()
+
+
 def test_part_a_strategies():
     assert q0026.t_wait() * 30 == 150 == WALK * 30
     assert q0026.t_meanwhile(WALK) * 30 == Fr(290, 3) and round(float(Fr(290, 3)), 1) == 96.7

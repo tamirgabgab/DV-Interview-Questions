@@ -839,6 +839,11 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
     (`tools/build/graph.py` needs `graphify`, not installed here). The first branch run failed
     in `tests/tools/test_search_text.py`, which counted the redirect page as a question; it
     now skips redirects too.
+234. **0026 part A, the long way (session 36, 2026-12-21).** The owner's handwritten solution
+    with an unknown distance and speeds, as a collapsed note after the steps: v = 5w,
+    D = 3X/5, the common factor X/w cancels, T = 13/10 hours = 78 min. It checked out
+    (`test_part_a_with_distance_and_speeds`). Its letters are the page's: the owner's V_D, V_W,
+    d and alpha are v, w, D and d here, because alpha is t0/t1 in part C.
 
 ---
 
