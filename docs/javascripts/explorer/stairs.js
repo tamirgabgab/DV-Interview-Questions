@@ -96,7 +96,7 @@
             const full = group(w[i]), extra = shown && shown !== full ? ` (${shown})` : "";
             html += `<div class="sw-cell" style="--j:${i % FLIGHT}">` +
               `<button type="button" class="${cls}" data-i="${i}" aria-pressed="${i === p}" ` +
-              `aria-label="${what}${NB}: ${isB ? "שבורה" : `${full === "1" ? "דרך אחת" : `${full} דרכים`}${extra}`}"${isB ? "" : ` title="${full}"`}>${shown}</button>` +
+              `aria-label="${what}${NB}: ${isB ? "שבורה" : `${full} ${full === "1" ? "דרך" : "דרכים"}${extra}`}"${isB ? "" : ` title="${full}"`}>${shown}</button>` +
               `<span class="sw-i" aria-hidden="true">${i}</span></div>`;
           }
           html += `</div>`;
