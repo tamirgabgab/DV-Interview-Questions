@@ -862,6 +862,7 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
     0040, 0036, 0038, 0016, and Verilator 5.054 where the tests run it.
     `check_explorers.py` fails on NaN or undefined in a box and on a box that moves after a reset.
     The rest of the review is under "Open items".
+    On `main` as c874fb9 and live on 2026-12-22, checked on 0032, 0033, 0039 and the list of questions.
 
 ---
 
