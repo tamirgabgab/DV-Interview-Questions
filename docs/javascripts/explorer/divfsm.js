@@ -171,7 +171,7 @@
         `<option value="lsb">כ-LSB (מה-MSB)</option><option value="msb">כ-MSB (מה-LSB)</option></select></label>` +
         `<button type="button" class="md-button dv-rand">מספר אקראי</button><span class="dv-anchor"></span>` +
         `<button type="button" class="md-button ex-reset">חזרה לערכים של העמוד</button><span class="fl-err dv-err"></span></div>` +
-        `<div class="ex-controls dv-add"></div>` +
+        `<div class="ex-controls dv-add" data-keep></div>` +
         `<div class="ex-controls ex-play-row">` +
         `<button type="button" class="md-button ex-start">לפני הספרה הראשונה</button>` +
         `<button type="button" class="md-button ex-prev">הספרה הקודמת</button>` +

@@ -874,6 +874,19 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
     the test walks the money day by day. The box is `data-kind="stock" data-mode="money"`; a
     copied link of the old long-only box opens part A's.
     On `main` as da594ca and live on 2026-12-22, the page and its box checked.
+237. **More room for the question: points 1, 2, 3, 5, 6 and 7 of the UX review (session 36,
+    2026-12-22).** The owner picked them ("the returning reader's home page", point 4, was left
+    out). A question page has no side list on a computer (`hide: navigation` from the hook), so
+    the code is 242 px wider; the way to the level's list is the level chip of the header card.
+    On a phone a box's fields fold under a "settings" button when it has a playback bar
+    (`settings()` in `core.js`; `data-keep` keeps a row of moves in sight): 127 of 177 boxes
+    measured. A phone's question starts at 426 px instead of 552: the topics, the date and the
+    path are in "about the question" at the page's end (`_about`). The reading line of the
+    five questions without parts is an opaque strip without the round button; "my map" speaks
+    of touch where there is no hover. The paths and tags pages start with their lists, the maps
+    after them. The header has one search (`header_search`): the button opens the quick jump,
+    whose last row searches the whole text; the GitHub stars and forks are gone. The styles are
+    in `34-room.css`.
 
 ---
 
@@ -919,19 +932,9 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
 - Boxes: up to 1.6 s of work after a slider is let go (0018, 0019, 0021); very long runs at
   d = 0 or q = 1 in 0027 and 0028; 0032 never explains F, W, G, C.
 
-**From the UX review of 2026-12-22, proposed to the owner, nothing started.**
+**From the UX review of 2026-12-22, left out by the owner's choice.**
 
-- Desktop width: at 1440 px a question's right sidebar holds one link while the code gets about
-  600 px. On two thirds of the pages 180 of 226 code blocks scroll sideways; with that sidebar
-  hidden (tried with injected CSS only) 22 do.
-- A box on a phone: 1 of 38 sampled fits a screen (median 1265 px), the fields come before the
-  figure. The "next" button with the figure fits in 19 of 20: fold the fields.
-- Bugs: on the 5 pages without parts the sticky signal line runs over the text and the round
-  "solved" button covers it (`.part-nav.pn-fixed`); "my map" explains keys on a phone.
 - The home page of a returning reader: "continue" is at 1805 px on a phone, 907 on a desktop.
-- A question on a phone: the statement starts at 552 of 844 px.
-- `paths/` and `tags/`: the map comes before the list (the list at 1611 and 1130 px on a phone).
-- The header: "#" (quick jump) beside the search, "0 stars 0 forks".
 
 **The old backlog is cancelled (the owner, 2026-11-21).** Everything that was open here
 moved, as it stood, to [`HANDOFF-archive-4.md`](HANDOFF-archive-4.md): the rest of N11

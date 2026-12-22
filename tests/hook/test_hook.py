@@ -4,6 +4,7 @@ explorer scripts of a page."""
 import importlib.util
 import re
 
+import pytest
 from extract_code import ROOT
 
 spec = importlib.util.spec_from_file_location("site_hook", ROOT / "hooks" / "questions.py")
@@ -285,6 +286,40 @@ def test_path_rows():
     assert f'data-ids="{" ".join(s["q"]["id"] for s in p["steps"])}"' in out
     for m in re.finditer(r'data-ids="([^"]*)" data-hrefs="([^"]*)"', out):
         assert len(m.group(1).split()) == len(m.group(2).split())
+
+
+def test_about_block():
+    """The end of a question on a phone: every topic, the date, and each study path with
+    its neighbours; a path's first question has no "previous" and its last no "next"."""
+    hook._questions = hook._load_questions(DOCS)
+    hook._paths = hook._load_paths(DOCS)
+    p = hook._paths[0]
+    ids = [s["q"]["id"] for s in p["steps"]]
+    for i, step in enumerate(p["steps"]):
+        q = step["q"]
+        out = hook._about(q, "questions/x/0001-y/")
+        assert out.count('class="qa-tag"') == len(q["tags"])
+        assert f'שלב {i + 1} מתוך {len(ids)}</p>' in out
+        if q.get("added"):
+            assert "נוספה ב-" in out
+        block = out.split(f'>{hook.html.escape(p["title"])}</a>')[1].split("</div>")[0]
+        assert ("הקודמת" in block) == (i > 0)
+        assert ("הבאה" in block) == (i < len(ids) - 1)
+
+
+def test_header_search():
+    """The theme's search button becomes the quick jump's, the theme's field stays (hidden
+    until it is open), and the repository's link asks GitHub nothing."""
+    page = ('<label class="md-header__button md-icon" for="__search"> <svg viewBox="0 0 24 24"><path d="M1 1"/></svg> </label>'
+            '<div class="md-search"><label class="md-search__icon md-icon" for="__search"></label></div>'
+            '<a href="#" title="t" class="md-source" data-md-component="source">r</a>')
+    out = hook.header_search(page)
+    assert out.count("qj-btn\"") == 1 and '<path d="M1 1"/>' in out
+    assert 'class="md-header__button md-icon" for="__search"' not in out
+    assert 'class="md-search__icon md-icon" for="__search"' in out
+    assert "data-md-component" not in out
+    with pytest.raises(hook.PluginError):
+        hook.header_search("<p>no header</p>")
 
 
 def test_added_date_quoted_or_not():

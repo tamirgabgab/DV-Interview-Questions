@@ -13,8 +13,7 @@
   .md-typeset details > summary::after,
   .md-typeset h4:is(.sol-idea, .sol-steps, .sol-code, .sol-proof, .sol-cost)::before,
   .md-typeset .trap-group > .trap-group-title::before,
-  .md-typeset .md-annotation__index::after,
-  .md-source__fact::before {
+  .md-typeset .md-annotation__index::after {
     forced-color-adjust: none;
     background-color: CanvasText !important;   /* over the type colours of the admonitions */
   }
@@ -28,8 +27,7 @@
     background-color: ButtonText !important;
   }
   a[href] :is(.ui-ico, .kind-ico, .lvl-icon),
-  .md-typeset a.md-annotation__index::after,
-  a .md-source__fact::before {
+  .md-typeset a.md-annotation__index::after {
     background-color: LinkText !important;
   }
   :is(button:disabled, [aria-disabled="true"]) :is(.ui-ico, .kind-ico) { background-color: GrayText !important; }

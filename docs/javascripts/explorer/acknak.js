@@ -180,7 +180,7 @@
         `<button type="button" class="md-button ex-end">לסוף התסריט</button><span class="ex-pos"></span>` +
         `<label>מתחילים מ-<select class="ex-start" aria-label="המספר הראשון"><option value="4094" selected>4094 (לפני הגלישה)</option><option value="0">0</option></select></label>` +
         `<button type="button" class="md-button ex-reset">איפוס</button></div>` +
-        `<div class="ex-controls an-free"><span class="ex-title">אירועים חופשיים :</span> ` +
+        `<div class="ex-controls an-free" data-keep><span class="ex-title">אירועים חופשיים :</span> ` +
         `<button type="button" class="md-button ex-send">ה-RC שולח TLP</button>` +
         `<button type="button" class="md-button ex-flush">טיימר ה-Ack פג</button>` +
         `<button type="button" class="md-button ex-timeout">ה-REPLAY_TIMER פג</button></div>` +

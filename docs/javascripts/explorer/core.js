@@ -1279,6 +1279,48 @@
     });
   };
 
+  // The settings on a phone (2026-12-22): the fields and the example buttons of a box with a
+  // playback bar filled the first screen, and the figure they change was under it. The
+  // controls that come before the figure, the playback aside, are marked .ex-set, and one
+  // button over them shows and hides them (34-room.css, at a phone's width only: a wider
+  // screen always shows them and not the button). They start hidden. They keep their place
+  // in the box, so the link and the remembered state are the same either way. A box with no
+  // playback bar is worked through its controls and keeps them, as does one with a single
+  // control to hide; a row of moves that a reader plays with (the next coin, a meeting of two
+  // chameleons) says so with data-keep and stays.
+  const settings = (box) => {
+    if (!box.querySelector(".ex-transport")) return;
+    const found = [];
+    for (const el of box.children) {
+      if (el.matches(".ex-controls")) {
+        if (el.matches("[data-keep]")) continue;
+        // beside the playback only the fields go: its buttons draw or run ("1000 games"),
+        // and a slider there is the time
+        if (el.querySelector(".ex-transport, .ex-pos")) {
+          [...el.children].filter((c) => c.matches(".ex-c-input:not(.ex-c-play)") && !c.querySelector("input[type=range]")).forEach((c) => found.push([c, [c]]));
+        } else found.push([el, [...el.children]]);
+      } else if (!el.matches(".ex-scrubwrap, .ex-summary, .ex-answer, .ex-restored, .ex-fold")) break;   // the first figure
+    }
+    if (found.reduce((n, [, parts]) => n + parts.length, 0) < 2) return;
+    found.forEach(([el]) => el.classList.add("ex-set"));
+    const row = document.createElement("p");
+    row.className = "ex-set-row";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ex-fold-btn ex-set-btn";
+    btn.textContent = found.some(([el]) => el.matches("button, .ex-btnrun") || el.querySelector("button")) ? "הגדרות ודוגמאות" : "הגדרות";
+    row.append(btn);
+    const first = found[0][0];
+    (first.matches(".ex-controls") ? first : first.closest(".ex-controls")).before(row);
+    const set = (open) => {
+      box.dvqSetsOpen = open;                              // "reset everything" builds the box anew and keeps it
+      box.classList.toggle("ex-sets-closed", !open);
+      btn.setAttribute("aria-expanded", String(open));
+    };
+    btn.addEventListener("click", () => set(btn.getAttribute("aria-expanded") !== "true"));
+    set(box.dvqSetsOpen === true);
+  };
+
   // Two columns on a computer (session 34, the owner: a whole box on one screen, as 0099's
   // hardware box). A kind that registers cols gets its blocks under the controls (the
   // children of the box but the header, the controls, the scrubber, the summary, the
@@ -1289,7 +1331,7 @@
   // the main one on the left, and a narrower box reads as before. w sets the main column's
   // width (a grid track; the default is minmax(0, 1.15fr)). cols: { kind: {} } puts the
   // steps-and-code panel beside everything else.
-  const TOP_PARTS = ".ex-bar, .ex-controls, .ex-scrubwrap, .ex-summary, .ex-answer, .ex-keys, .ex-restored, .ex-guide, .ex-help";
+  const TOP_PARTS = ".ex-bar, .ex-set-row, .ex-controls, .ex-scrubwrap, .ex-summary, .ex-answer, .ex-keys, .ex-restored, .ex-guide, .ex-help";
   const columns = (box) => {
     const spec = COLS[box.dataset.kind];
     if (!spec) return;
@@ -1322,6 +1364,7 @@
     columns(box);
     layout(box);
     transport(box);
+    settings(box);
     edits(box);
     header(box, helpOpen);
     keyboard(box);

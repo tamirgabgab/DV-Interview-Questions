@@ -215,7 +215,7 @@ OPEN_ALL = """async () => {
   document.querySelectorAll("details").forEach((d) => (d.open = true));
   document.querySelectorAll(".hint-locked").forEach((d) => d.classList.remove("hint-locked"));
   if (window.dvqExplorers) await window.dvqExplorers.ready();
-  document.querySelectorAll(".explorer").forEach((box) => box.querySelectorAll(".is-folded > .ex-proof-title .ex-fold-btn, .is-folded > .ex-fold-title .ex-fold-btn").forEach((f) => f.click()));
+  document.querySelectorAll(".explorer").forEach((box) => box.querySelectorAll(".is-folded > .ex-proof-title .ex-fold-btn, .is-folded > .ex-fold-title .ex-fold-btn, .ex-set-btn[aria-expanded=false]").forEach((f) => f.click()));
 }"""
 
 

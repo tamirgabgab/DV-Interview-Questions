@@ -362,8 +362,9 @@ not start with the id, or a duplicate id. It also generates, per question page:
   to the series' next question, where the mode starts by itself. "Open all" leaves the
   solutions closed while it runs. The styles are in `21-interview.css`.
 - the **quick jump** (`docs/javascripts/quick-jump.js`): Ctrl+K (Cmd+K) or "/" on any
-  page, a "#" button beside the header's search, the hero's large field and its ready
-  searches open a small window that finds a question by number, title or topic
+  page, the header's search button (the only one there: `header_search` in the hook puts it
+  in place of the theme's field, a field on a computer and a magnifier on a phone), the
+  hero's large field and its ready searches open a small window that finds a question by number, title or topic
   (`dvqInterview.match`) over `questions.json`, the index the hook writes at the site root
   in `on_post_build` (id, title, level, difficulty, kind, topic names, address, parts);
   its last row sends the words to the site search, which stays as it was. The window keeps
@@ -504,7 +505,9 @@ checks), and `steps`: a list of `{id, note}`; the note is one Hebrew sentence, w
 backticks). The page body is a
 short intro and the `<!-- path-steps -->` placeholder; `docs/paths/index.md` and the home
 page show the `<!-- path-cards -->`. The hook validates the ids, adds a "מסלולים" tab to the
-navigation and puts the path bar on each question of the path. Every question is in at
+navigation and puts the path bar on each question of the path. On a phone the bar, the topics
+and the date leave the top of a question for a block at its end, `.q-about` (`_about` in the
+hook, `34-room.css`), so that the statement starts on the first screen. Every question is in at
 least one path: `lint_pages.py` (run on all pages) names a question in none. The values
 of the front matter are quoted (a Hebrew colon inside a note would break the YAML). Thirteen
 paths today, in this order: logic design, clock crossing and verification, protocols
@@ -920,7 +923,7 @@ follow the light / dark switch automatically:
 
 Site-wide (HTML) classes in the same file: `chip`, `chip-level`, `chip-diff-*`, `chip-new`
 (level, difficulty and "new" chips), `question-header` (header card), `question-tools`
-(toolbar, with `qt-mark` / `qt-random`), `path-nav`, `path-steps`, `path-card`, `mark-progress`,
+(toolbar, with `qt-mark` / `qt-random`), `path-nav`, `q-about` (on a phone, at the page's end), `path-steps`, `path-card`, `mark-progress`,
 `related-questions`, `question-filter` / `filter-group` / `filter-chip` (table
 filters), `questions-wrap` (table that becomes cards on phones), the admonition types
 `answer` / `interviewer` / `trap` / `followup`, the solution labels `sol-*` with the
@@ -1064,6 +1067,13 @@ place when it is cleared; a block that grows with the steps (a table of the step
 under the figures; and a live figure whose labels reach the enlarge button only at some
 steps sits in a container marked `data-fig-strip`, whose figures always have the button's
 strip above them. CI runs it in the eight explorer shards.
+
+On a phone (up to 719 px wide) a box with a playback bar shows its figure first (2026-12-22):
+`settings()` in `core.js` marks the controls that come before the first figure `.ex-set`,
+hidden until the button "הגדרות" over them is pressed (`34-room.css`; a wider screen always
+shows them, and never the button). A box without a playback bar, or with one control only,
+keeps its controls. A row of moves that a reader plays with in every step (a new digit, a
+meeting of two chameleons) is marked `data-keep` in its view and stays in sight.
 
 One screen on a computer (session 34, the owner): a whole box should fit a 1920 x 1080
 screen, about 1000 px under the sticky header, measured with the box stepped to its end.

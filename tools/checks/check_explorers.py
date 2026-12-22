@@ -56,7 +56,7 @@ COUNT = """([b, sel]) => document.querySelectorAll(".explorer")[b].querySelector
 # buttons are not clicked. Returns the button's name, or null when it was skipped.
 CLICK = """([b, i, sel]) => {
   const box = document.querySelectorAll(".explorer")[b];
-  if (box) box.querySelectorAll(".is-folded > .ex-proof-title .ex-fold-btn, .is-folded > .ex-fold-title .ex-fold-btn").forEach((f) => f.click());
+  if (box) box.querySelectorAll(".is-folded > .ex-proof-title .ex-fold-btn, .is-folded > .ex-fold-title .ex-fold-btn, .ex-set-btn[aria-expanded=false]").forEach((f) => f.click());
   const el = box && box.querySelectorAll(sel)[i];
   if (!el || el.classList.contains("ex-fold-btn") || el.disabled || el.getAttribute("aria-disabled") === "true" || !el.getClientRects().length) return null;
   const name = (el.getAttribute("aria-label") || el.textContent || el.getAttribute("title") || el.getAttribute("class") || "?").trim().replace(/\\s+/g, " ").slice(0, 50);
@@ -129,7 +129,7 @@ SNAP = """([b, own]) => {
   if (seed && !own) values.push(`seed ${seed.value}`);
   const copy = box.cloneNode(true);
   // an answer line that is off keeps its last text only to hold its height (core.js answer)
-  copy.querySelectorAll(".ex-bar, .ex-restored, .ex-keys, [hidden], .ex-answer--off").forEach((el) => el.remove());
+  copy.querySelectorAll(".ex-bar, .ex-set-row, .ex-restored, .ex-keys, [hidden], .ex-answer--off").forEach((el) => el.remove());
   // the steady heights (core.js) and the enlarge button moved above a figure (reading-tools.js)
   // depend on the steps the box went through, not on its state
   copy.querySelectorAll("[style]").forEach((el) => { el.style.minHeight = ""; if (!el.getAttribute("style")) el.removeAttribute("style"); });

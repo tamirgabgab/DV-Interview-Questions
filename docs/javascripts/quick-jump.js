@@ -1,6 +1,6 @@
 // The quick jump (session 30): a small window that finds a question by its number, its
 // title or a topic and opens it. Ctrl+K (Cmd+K on a Mac) and "/" open it from any page,
-// as do the button beside the header's search, the hero's large field and its ready
+// as do the header's search button, the hero's large field and its ready
 // searches. The site search over the whole text stays where it was; the last row of the
 // list sends the typed words there. The list comes from questions.json
 // (dvqInterview.loadIndex, interview.js); the matching is dvqInterview.match.
@@ -36,7 +36,7 @@
     box.setAttribute("data-search-exclude", "");
     box.innerHTML =
       '<div class="qj-panel" role="dialog" aria-modal="true" aria-labelledby="qj-title">' +
-      `<p class="qj-title" id="qj-title">קפיצה לשאלה</p>` +
+      `<p class="qj-title" id="qj-title">חיפוש שאלה</p>` +
       '<div class="qj-field"><svg class="qj-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"/></svg>' +
       '<input class="qj-input" id="qj-input" type="text" role="combobox" aria-expanded="true" aria-controls="qj-list" aria-autocomplete="list" ' +
       'autocomplete="off" spellcheck="false" placeholder="מספר, שם או נושא, למשל 59 או FIFO" aria-label="מספר, שם או נושא של שאלה">' +
@@ -203,21 +203,15 @@
     }
   }, true);
 
-  // a button beside the header's search; and a name for Material's search dialog, which
-  // has role="dialog" and no name of its own
+  // the header's search button (in the built page, header_search in the hook); and a name
+  // for Material's search dialog, which has role="dialog" and no name of its own
   document.addEventListener("DOMContentLoaded", () => {
     const dialog = document.querySelector(".md-search[role=dialog]");
     if (dialog && !dialog.hasAttribute("aria-label") && !dialog.hasAttribute("aria-labelledby")) dialog.setAttribute("aria-label", "חיפוש באתר");
-    const anchor = document.querySelector('.md-header__inner label.md-header__button[for="__search"]');
-    if (!anchor) return;
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "md-header__button md-icon qj-btn";
-    btn.setAttribute("aria-label", `קפיצה לשאלה (${KEYS})`);
-    btn.title = `קפיצה לשאלה (${KEYS})`;
-    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h2l-.6 4h4l.6-4h2l-.6 4H18v2h-3.9l-.6 4H17v2h-3.8l-.6 4h-2l.6-4h-4l-.6 4h-2l.6-4H2.5v-2h3.9l.6-4H4v-2h3.4zm1.1 6-.6 4h4l.6-4z"/></svg>';
+    const btn = document.querySelector(".md-header .qj-btn");
+    if (!btn) return;
+    btn.title = `חיפוש שאלה (${KEYS})`;
     btn.addEventListener("click", () => open());
-    anchor.before(btn);
   });
 
   // The site search with no result was a dead end ("אין מסמכים תואמים" and nothing else):
@@ -232,7 +226,7 @@
     empty.hidden = true;
     const all = I() && I().siteUrl ? I().siteUrl("all/") : "all/";
     empty.innerHTML = "<p>אפשר לחפש שאלה לפי מספר, שם או נושא, או לעבור על כל השאלות.</p>" +
-      '<button type="button" class="sr-jump">קפיצה לשאלה</button>' +
+      '<button type="button" class="sr-jump">חיפוש לפי מספר, שם או נושא</button>' +
       '<button type="button" class="sr-all">לכל השאלות</button>';   // not a link: Material's Enter takes every [href] in the results for one
     meta.after(empty);
     empty.querySelector(".sr-all").addEventListener("click", () => { window.location.href = all; });

@@ -53,6 +53,8 @@ PAIRS = [
     ("chip medium", "var(--diff-medium)", ["var(--diff-medium-bg)", PAGE], TEXT),
     ("chip hard", "var(--diff-hard)", ["var(--diff-hard-bg)", PAGE], TEXT),
     ("site header", "var(--md-primary-bg-color)", ["var(--md-primary-fg-color)"], TEXT),
+    ("search button in the header", "var(--md-primary-bg-color)", ["color-mix(in srgb, var(--site-scrim) 26%, transparent)", "var(--md-primary-fg-color)"], TEXT),
+    ("search button in the header, hovered", "var(--md-primary-bg-color)", ["color-mix(in srgb, var(--site-scrim) 42%, transparent)", "var(--md-primary-fg-color)"], TEXT),
     ("navy on amber (buttons)", "var(--site-navy-ink)", ["var(--md-accent-fg-color)"], TEXT),
     ("message and guide text", "var(--site-on-navy)", [TOAST], TEXT),
     ("figure text", "var(--viz-text)", [PAGE], TEXT),

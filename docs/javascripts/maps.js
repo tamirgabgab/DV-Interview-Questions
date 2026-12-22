@@ -233,9 +233,9 @@
   };
 
   const graph = (box) => {
-    const status = box.querySelector(".tg-status");
-    const text = box.querySelector(".tg-status-text");
-    const reset = box.querySelector(".tg-reset");
+    const status = document.querySelector(".tg-status");      // over the lists, which come before the graph
+    const text = status.querySelector(".tg-status-text");
+    const reset = status.querySelector(".tg-reset");
     const index = document.querySelector(".tag-index");
     const sections = [...document.querySelectorAll(".tag-section")];
     if (!sections.length) return;
@@ -281,13 +281,15 @@
         ev.preventDefault();
         const again = node.getAttribute("aria-current") === "true";
         filter(again ? null : node.dataset.tag);
-        if (!again) status.scrollIntoView({ block: "nearest" });
+        // the lists above the graph just got shorter: go to the chosen one, or stay by the graph
+        if (again) node.scrollIntoView({ block: "center" });
+        else { reset.focus({ preventScroll: true }); status.scrollIntoView({ block: "center" }); }
       });
     });
     reset.addEventListener("click", () => {
       const was = [...box.querySelectorAll('.tg-node[aria-current="true"]')].find((n) => n.getBoundingClientRect().width);
       filter(null);
-      if (was) was.focus({ preventScroll: true });
+      if (was) { was.focus({ preventScroll: true }); was.scrollIntoView({ block: "center" }); }
     });
   };
 

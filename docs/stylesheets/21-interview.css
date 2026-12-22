@@ -56,7 +56,6 @@ body.interview-mode .dvq-toast { bottom: 4rem; }
 @media screen and (max-width: 44.9375em) { .md-typeset .iv-summary .iv-sum-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---- the quick jump ---- */
-.qj-btn svg { fill: currentColor; }
 .qj { position: fixed; z-index: 8; inset: 0; display: flex; align-items: flex-start; justify-content: center; padding: calc(env(safe-area-inset-top, 0px) + 12vh) max(var(--sp-3), env(safe-area-inset-right, 0px)) var(--sp-3) max(var(--sp-3), env(safe-area-inset-left, 0px)); background: color-mix(in srgb, var(--site-scrim) 50%, transparent); }
 .qj[hidden] { display: none; }
 html.qj-open { overflow: hidden; }

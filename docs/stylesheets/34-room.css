@@ -1,0 +1,78 @@
+/* The site's styles, part 34: more room for the question, its code and its figures (2026-12-22): one search in the header, a short question top on a phone, a box's settings folded on a phone. It loads after the parts before it. */
+
+
+/* --- the question page without its side list ------------------------------------------------------
+   The hook hides the side navigation on a computer (hide: navigation in on_page_markdown), so
+   the column is 12.1 rem wider and most of the code no longer scrolls sideways. The way to
+   the level's list is the level chip of the header card. */
+.md-typeset .question-header a.chip-level { text-decoration: none; }
+.md-typeset .question-header a.chip-level:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 0.2em; }
+
+
+/* --- one search in the header ----------------------------------------------------------------------
+   A button that opens the quick jump (header_search in the hook): a field with its words on
+   a computer, the magnifier alone on a phone. The theme's own search, over the whole text,
+   shows only while it is open: the last row of the quick jump opens it. */
+.qj-btn svg { display: block; width: 1.2rem; height: 1.2rem; fill: currentColor; }
+.qj-btn .qj-btn-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.qj-btn kbd { display: none; }
+[data-md-toggle="search"]:not(:checked) ~ .md-header .md-search { display: none; }
+@media screen and (min-width: 60em) {
+  .md-header .qj-btn {
+    display: flex; flex: none; align-items: center; gap: 0.5rem; box-sizing: border-box; width: 11.7rem; height: 1.8rem; margin: 0 0.4rem; padding: 0 0.6rem;
+    border-radius: var(--radius-s); background: color-mix(in srgb, var(--site-scrim) 26%, transparent); font-size: 0.72rem; text-align: start;
+  }
+  .md-header .qj-btn:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--site-scrim) 42%, transparent); opacity: 1; }
+  .md-header .qj-btn svg { flex: none; width: 1.1rem; height: 1.1rem; }
+  .md-header .qj-btn .qj-btn-text { position: static; flex: 1; width: auto; height: auto; clip-path: none; }
+  .md-header .qj-btn kbd { display: block; padding: 0 0.35rem; border: 1px solid currentColor; border-radius: 0.2rem; font-family: var(--md-code-font-family); font-size: 0.6rem; line-height: 1.5; }
+  [data-md-toggle="search"]:checked ~ .md-header .qj-btn { display: none; }
+}
+
+
+/* --- "my map" without a keyboard ---------------------------------------------------------------------- */
+.md-typeset .my-map .mm-hint-touch { display: none; }
+@media (hover: none) {
+  .md-typeset .my-map .mm-hint-keys { display: none; }
+  .md-typeset .my-map .mm-hint-touch { display: inline; }
+}
+
+
+/* --- the reading line of a question without parts -------------------------------------------------------
+   The bar there is fixed over the page and had no ground of its own: the line ran over the
+   text that scrolled under it and the round solved button covered words. It is a thin opaque
+   strip now; the solved button is in the header card and, inside a solution, in the bar with
+   the solution's map. */
+.md-typeset .part-nav.pn-fixed:not(.has-sol):not(#_) { height: 14px; padding: 0; border-bottom: 1px solid var(--site-card-border); background: var(--md-default-bg-color); }
+.md-typeset .part-nav.pn-fixed:not(.has-sol):not(#_) .pn-solved { display: none; }
+.md-typeset .part-nav.pn-fixed:not(.has-sol):not(#_) .pn-progress { top: 2px; }
+
+
+/* --- a short question top on a phone ---------------------------------------------------------------------
+   The topics, the date and the study path leave the top of the page for "about the question"
+   at its end (.q-about, _about in the hook), and the card sits closer to the site's header. */
+.md-typeset .q-about { display: none; }
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .question-header:not(#_) { margin-top: -1rem; }
+  .md-typeset .question-header > .qh-bottom,
+  .md-typeset .path-nav:not(#_) { display: none; }
+  .md-typeset .question-header > .question-tools:not(#_) { margin-bottom: 0; }
+  .md-typeset .q-about { display: block; margin: var(--sp-5) 0; padding: var(--sp-3); border: 1px solid var(--site-card-border); border-radius: var(--radius-m); background: var(--site-surface); font-size: 0.72rem; }
+  .md-typeset .q-about p { margin: 0; }
+  .md-typeset .q-about .qa-topics { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .md-typeset .q-about .qa-tag { display: inline-flex; align-items: center; min-height: 1.4rem; padding: 0 0.6rem; border: 1px solid var(--site-card-border); border-radius: 1rem; text-decoration: none; }
+  .md-typeset .q-about .qa-path { margin-top: var(--sp-3); padding-inline-start: 0.6rem; border-inline-start: 3px solid var(--mm, var(--md-accent-fg-color)); }
+  .md-typeset .q-about .qa-step { display: block; padding: 0.4rem 0; line-height: 1.5; }
+  .md-typeset .q-about .qa-label { display: inline-block; min-width: 2.8rem; color: var(--md-default-fg-color--light); }
+  .md-typeset .q-about .qa-date { margin-top: var(--sp-2); color: var(--md-default-fg-color--light); }
+}
+
+
+/* --- a box's settings on a phone (settings in explorer/core.js) ------------------------------------------- */
+.md-typeset .explorer .ex-set-row { display: none; }
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .explorer .ex-set-row { display: block; margin: 0.4rem 0; }
+  .md-typeset .explorer .ex-set-btn { width: 100%; min-height: 2.2rem; padding: 0 0.6rem; border: 1px solid var(--site-card-border); border-radius: var(--radius-m); font-size: 0.72rem; font-weight: 600; }
+  .md-typeset .explorer .ex-set-btn[aria-expanded="false"]::before { transform: rotate(135deg); }
+  .md-typeset .explorer.ex-sets-closed .ex-set:not(#_) { display: none; }
+}

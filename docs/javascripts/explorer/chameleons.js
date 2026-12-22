@@ -104,7 +104,7 @@
       box.innerHTML =
         `<div class="ex-controls">` + slider("ch-r", 0) + slider("ch-g", 1) + slider("ch-b", 2) +
         `<button type="button" class="md-button ex-reset">חזרה לערכים של העמוד</button></div>` +
-        `<div class="ex-controls ch-moves" role="group" aria-label="הפגישות, ומקרה המלכודת">` +
+        `<div class="ex-controls ch-moves" data-keep role="group" aria-label="הפגישות, ומקרה המלכודת">` +
         PAIRS.map((p) => `<button type="button" class="md-button ch-mv" data-m="${encode(p)}">${ONE[p[0]]} ו${ONE[p[1]]}</button>`).join("") +
         `<button type="button" class="md-button ch-undo">ביטול</button>` +
         `<button type="button" class="md-button ex-preset ch-trap">מקרה מלכודת${NB}: <span dir="ltr">3, 0, 0</span></button></div>` +

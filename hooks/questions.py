@@ -545,7 +545,11 @@ def new_chip(q: dict) -> str:
 QUIET = " data-search-exclude"
 
 
-def level_chip(level: str, quiet: bool = False) -> str:
+def level_chip(level: str, quiet: bool = False, href: str = "") -> str:
+    """The chip of a position level; with href, a link to the level's list (the header card)."""
+    if href:
+        n = sum(1 for q in _questions.values() if q["level"] == level)
+        return f'<a class="chip chip-level" href="{href}" title="לכל {n} השאלות ברמה">{LEVELS[level]}</a>'
     return f'<span class="chip chip-level"{QUIET if quiet else ""}>{LEVELS[level]}</span>'
 
 
@@ -793,7 +797,7 @@ def _header(q: dict, markdown: str, page_url: str, tools: str = "") -> str:
         f'<span class="qh-emblem qh-emblem-chip" aria-hidden="true">{question_chip(q["id"], q.get("parts", 0))}</span>\n'
         f'<h1>{_title_html(str(q["title"]))}</h1>\n'
         f'<div class="qh-top"><span class="qh-id"><span class="qh-id-w">שאלה </span>{q["id"]}</span>'
-        f'{level_chip(q["level"])}{difficulty_chip(q["difficulty"])}{kind_chip(q["kind"], title=True)}{"".join(badges)}</div>\n'
+        f'{level_chip(q["level"], href=_href("questions/" + q["level"] + "/index.md", page_url))}{difficulty_chip(q["difficulty"])}{kind_chip(q["kind"], title=True)}{"".join(badges)}</div>\n'
         f'{tools}\n'
         f'<div class="qh-bottom" title="{html.escape(meta)}">{"".join(bottom)}</div>\n'
         '</div>\n\n'
@@ -1360,6 +1364,30 @@ def _end_card(q: dict, page_url: str, next_page=None) -> str:
             f'{body}</section></div>\n\n')
 
 
+def _about(q: dict, page_url: str) -> str:
+    """"About the question", at the end of the page on a phone only (34-room.css): the topics,
+    the date and the study paths, which on a computer sit in the header card and in the strip
+    under it. On a phone they pushed the statement down to 65% of the first screen, so there
+    they are hidden at the top and shown here, with the titles of the path's neighbours."""
+    topics = "".join(_tag_link(t, _base(page_url), "qa-tag") for t in q["tags"])
+    added = _added_date(q)
+    lines = [f'<p class="qa-topics">{topics}</p>'] if topics else []
+    for p in _paths:
+        ids = [s["q"]["id"] for s in p["steps"]]
+        if q["id"] not in ids:
+            continue
+        i = ids.index(q["id"])
+        links = "".join(
+            f'<a class="qa-step" href="{_href(p["steps"][k]["q"]["src_uri"], page_url)}"><span class="qa-label">{label}</span> '
+            f'<span>{html.escape(str(p["steps"][k]["q"]["title"]))}</span></a>'
+            for label, k in (("הקודמת", i - 1), ("הבאה", i + 1)) if 0 <= k < len(ids))
+        lines.append(f'<div class="qa-path mm-c{path_colour(p)}"><p>מסלול <a href="{_href(p["src_uri"], page_url)}">{html.escape(p["title"])}</a>, '
+                     f'שלב {i + 1} מתוך {len(ids)}</p>{links}</div>')
+    if added:
+        lines.append(f'<p class="qa-date">נוספה ב-{_date_he(added)}</p>')
+    return f'\n\n<section class="q-about" aria-label="על השאלה" data-search-exclude>{"".join(lines)}</section>\n\n'
+
+
 def _related(q: dict, page_url: str) -> str:
     """Up to RELATED_MAX other questions that share the most (non-generic) tags."""
     mine = set(q["tags"]) - GENERIC_TAGS
@@ -1421,7 +1449,7 @@ def _my_map(page_url: str) -> str:
             '<h2 id="my-map-title">המפה שלי</h2>'
             '<p class="mm-stats"></p>'
             f'<div class="mm-grid" role="group" aria-label="השאלות לפי רמה">{"".join(rows)}</div>'
-            f'{legend}<p class="mm-peek" aria-live="polite">החצים עוברים בין הריבועים, ו-Enter פותח שאלה.</p></section>')
+            f'{legend}<p class="mm-peek" aria-live="polite"><span class="mm-hint-keys">החצים עוברים בין הריבועים, ו-Enter פותח שאלה.</span><span class="mm-hint-touch">נגיעה בריבוע פותחת את השאלה.</span></p></section>')
 
 
 def _recent(page_url: str) -> str:
@@ -1699,9 +1727,12 @@ def on_page_markdown(markdown, page, config, files, **kwargs):
     page.update_date = (_page_dates.get(page.file.src_uri) if q else None) or _site_date or page.update_date
     if q:
         page.meta["tags"] = [LEVELS[q["level"]], DIFFICULTIES[q["difficulty"]], *q["tags"]]
-        page.meta.setdefault("hide", []).append("tags")   # the header card shows them
+        # the header card shows the tags; the side navigation held one link beside the page
+        # (the level's list, now the card's level chip) and took a fifth of its width from
+        # the code, so it stays only as the drawer of a small screen
+        page.meta.setdefault("hide", []).extend(["tags", "navigation"])
         markdown = (_header(q, markdown, page.url, _tools(q, page.url)) + _path_nav(q, page.url) + _part_row(q) + markdown
-                    + _run_panel(q, markdown) + _source_line(q) + _end_card(q, page.url, page.next_page) + _related(q, page.url) + _comments_block())
+                    + _run_panel(q, markdown) + _source_line(q) + _end_card(q, page.url, page.next_page) + _about(q, page.url) + _related(q, page.url) + _comments_block())
 
     markdown = COST_LINE.sub(_cost_chips, markdown)
     markdown = CARDS.sub(lambda m: _level_cards(page.url), markdown)
@@ -1999,12 +2030,10 @@ TAG_TOC = re.compile(r'(href="#tag:([^"]+)" class="md-nav__link">\s*<span class=
 def _tag_names(output: str) -> str:
     """The tags page with the topics' Hebrew names, in its headings and its contents list
     (the anchors keep the tags as written), the lists as folds (_tag_grid) and the relation
-    graph above them."""
+    graph under them (above them, the lists began a screen and a half down a phone)."""
     output = TAG_CHIP.sub(lambda m: m.group(1) + html.escape(topic_name(html.unescape(m.group(2).strip()))) + m.group(3), output)
     output = TAG_TOC.sub(lambda m: m.group(1) + html.escape(topic_name(m.group(2))) + m.group(4), output)
-    output = _tag_grid(output)
-    at = output.find('<div class="tag-index">')     # V10: the relation graph above the lists
-    return output[:at] + maps_tag_graph() + output[at:] if at >= 0 else output
+    return _tag_grid(output)
 
 
 TAG_SECTION = re.compile(r'(<h2 id="tag:([^"]+)">.*?<span class="md-tag">([^<]+)</span>.*?</h2>\s*)<ul>(.*?)</ul>', re.S)
@@ -2046,7 +2075,13 @@ def _tag_grid(output: str) -> str:
     if rows:
         out += (f'<h2 class="tag-head" id="tag-topics">נושאים <span class="tag-head-note">{len(rows)} נושאים, לפי מספר השאלות</span></h2>\n'
                 f'<div class="tag-rows">{"".join(rows)}</div>\n')
-    return output.replace("\0", out + "</div>\n", 1)
+    graph = maps_tag_graph()                        # V10: the relation graph
+    if graph:
+        # the line that says which topic the graph chose sits over the lists it filters
+        out = ('<p class="tg-status" hidden><span class="tg-status-text"></span> '
+               '<button type="button" class="tg-reset">הצג את כל התגיות</button></p>\n') + out
+        graph = '<h2 class="tag-head" id="tag-map">הקשרים בין הנושאים</h2>\n' + graph
+    return output.replace("\0", out + "</div>\n" + graph, 1)
 
 
 
@@ -2499,9 +2534,7 @@ def maps_tag_graph() -> str:
     return ('<div class="tag-graph" data-search-exclude>'
             + one(920, 560, "tg-wide") + one(360, 760, "tg-narrow")
             + '<p class="tg-help">כל עיגול הוא נושא, וגודלו לפי מספר השאלות. קו מחבר שני נושאים שיש להם שאלות משותפות, ועובי הקו לפי מספרן. '
-              'לחיצה על נושא מסננת את הרשימה שמתחת.</p>'
-            + '<p class="tg-status" hidden><span class="tg-status-text"></span> '
-              '<button type="button" class="tg-reset">הצג את כל התגיות</button></p></div>\n')
+              'לחיצה על נושא מסננת את רשימת הנושאים שלמעלה.</p></div>\n')
 
 
 TRAP_RUN = re.compile(r'(?:<details class="trap">.*?</details>\s*)+', re.S)
@@ -2706,8 +2739,26 @@ def json_ld(output: str, q: dict, page, config) -> str:
     return output[:at] + tag + output[at:] if at >= 0 else output
 
 
+SEARCH_LABEL = re.compile(r'<label class="md-header__button md-icon" for="__search">\s*(<svg.*?</svg>)\s*</label>', re.S)
+
+
+def header_search(output: str) -> str:
+    """One search in the site's header. The theme's own field and magnifier stood beside a
+    "#" button for the quick jump, and nothing told the two apart. One button now opens the
+    quick jump (quick-jump.js), a field with its words on a computer and the magnifier on a
+    phone; the quick jump's last row sends the words to the theme's search over the whole
+    text, which shows only while it is open (34-room.css). The link to the repository loses
+    the theme's component, which fetched its stars and forks ("0", "0") from GitHub."""
+    output, n = SEARCH_LABEL.subn(lambda m: (
+        '<button type="button" class="md-header__button qj-btn" aria-haspopup="dialog" aria-keyshortcuts="Control+K /">'
+        f'{m.group(1)}<span class="qj-btn-text">חיפוש שאלה או נושא</span><kbd aria-hidden="true">/</kbd></button>'), output, count=1)
+    if not n:
+        raise PluginError("header_search: the theme's search button was not found in the header")
+    return output.replace(' class="md-source" data-md-component="source"', ' class="md-source"')
+
+
 def on_post_page(output, page, config, **kwargs):
-    output = nav_fold(line_links(toc_colons(output)), page)
+    output = header_search(nav_fold(line_links(toc_colons(output)), page))
     if page.file.src_uri == "tags.md":
         output = _tag_names(output)
     if "home-band" in output:
@@ -2960,7 +3011,7 @@ def on_post_build(config, **kwargs):
     write_redirects(site)
     not_found = site / "404.html"
     if not_found.exists():
-        output = page_scripts(not_found.read_text(encoding="utf-8"))
+        output = page_scripts(header_search(not_found.read_text(encoding="utf-8")))
         marks, prefixes = page_marks(output, not_found, site, _site_path(config))
         not_found.write_text(page_styles(output, False, marks, prefixes), encoding="utf-8")
     write_math(site, _site_path(config))
