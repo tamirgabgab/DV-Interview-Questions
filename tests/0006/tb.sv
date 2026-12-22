@@ -1,8 +1,8 @@
 module tb;
-  //@page typedef struct
-  //@page function automatic trade_t max_long_fast
   //@page function automatic trade_t max_profit_brute
   //@page function automatic trade_t max_profit_fast
+  //@page function automatic plan_t best_plan_brute
+  //@page function automatic plan_t best_plan_fast
 
   int errors = 0;
 
@@ -20,10 +20,16 @@ module tb;
   initial begin
     int     prices[$];
     trade_t brute, fast;
+    plan_t  plan, plan_ref;
+    int     value, budget;
     prices = '{5, 8, 3, 9, 2, 6};
     fast = max_profit_fast(prices);
     if (fast.profit != 7 || fast.kind != "short" || fast.open_i != 3 || fast.close_i != 4) errors++;
-    if (max_long_fast(prices).profit != 6) errors++;
+    plan = best_plan_fast(prices, 50, 40);
+    if (plan.start_sum != 90 || plan.final_sum != 180 || plan.profit != 90 || plan.kind != "long" ||
+        plan.open_i != 4 || plan.close_i != 5 || plan.qty != 20) errors++;
+    plan = best_plan_fast(prices, 50, 30);
+    if (plan.profit != 80 || plan.kind != "short" || plan.qty != 10) errors++;
 
     repeat (3000) begin
       prices.delete();
@@ -33,7 +39,13 @@ module tb;
       if (brute.profit != fast.profit) errors++;
       check_trade(prices, brute);
       check_trade(prices, fast);
-      if (max_long_brute(prices).profit != max_long_fast(prices).profit) errors++;
+
+      value    = $urandom_range(0, 80);
+      budget   = $urandom_range(0, 80);
+      plan_ref = best_plan_brute(prices, value, budget);
+      plan     = best_plan_fast(prices, value, budget);
+      if (plan.start_sum != value + budget || plan.final_sum - plan.start_sum != plan.profit) errors++;
+      if (plan.profit != plan_ref.profit || plan.final_sum != plan_ref.final_sum || plan.profit < 0) errors++;
     end
     if (errors == 0) $display("PASS");
     else $display("FAIL errors=%0d", errors);

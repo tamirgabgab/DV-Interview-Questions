@@ -5,6 +5,16 @@ from extract_code import load_python
 ns = load_python(6)
 
 
+def best_long(prices):
+    """The best long alone, first pair of days first (the page has no function for it)."""
+    best = (0, None, None)
+    for i in range(len(prices)):
+        for j in range(i + 1, len(prices)):
+            if prices[j] - prices[i] > best[0]:
+                best = (prices[j] - prices[i], i, j)
+    return best
+
+
 def check_trade(prices, result):
     profit, kind, first, second = result
     if kind is None:
@@ -19,7 +29,7 @@ def test_page_example():
     prices = [5, 8, 3, 9, 2, 6]
     assert ns["max_profit_fast"](prices) == (7, "short", 3, 4)
     assert ns["max_profit_brute"](prices) == (7, "short", 3, 4)
-    assert ns["max_long_fast"](prices) == (6, 2, 3)
+    assert best_long(prices) == (6, 2, 3)
 
 
 def test_fast_matches_brute():
@@ -30,7 +40,6 @@ def test_fast_matches_brute():
         assert brute[0] == fast[0], prices
         check_trade(prices, brute)
         check_trade(prices, fast)
-        assert ns["max_long_brute"](prices)[0] == ns["max_long_fast"](prices)[0], prices
 
 
 def test_chart_trades_match_page_code():
@@ -42,7 +51,7 @@ def test_chart_trades_match_page_code():
     import q0006
 
     (lp, lb, ls), (sp, ss, sb) = q0006.best_trades()
-    assert (lp, lb, ls) == tuple(ns["max_long_fast"](q0006.PRICES))
+    assert (lp, lb, ls) == best_long(q0006.PRICES)
     assert (sp, "short", ss, sb) == tuple(ns["max_profit_fast"](q0006.PRICES))
 
 
@@ -53,7 +62,7 @@ def test_figures_up_to_date():
 
 
 def test_explorer_matches_page_code():
-    """The stock explorer: its scan against the page's max_long_fast and max_profit_fast
+    """The stock explorer: its scan against a brute-force long and the page's max_profit_fast
     on the page example, short arrays and random prices."""
     import json
 
@@ -66,8 +75,9 @@ def test_explorer_matches_page_code():
       const m = {explorer_require()};
       console.log(JSON.stringify({json.dumps(cases)}.map((p) => m.stockScan(p))));""")
     for prices, sc in zip(cases, got):
-        best, buy, sell = ns["max_long_fast"](prices)
-        assert (sc["long"]["best"], sc["long"]["open"], sc["long"]["close"]) == (best, buy, sell), prices
+        long = sc["long"]
+        assert long["best"] == best_long(prices)[0], prices
+        assert long["best"] == 0 or prices[long["close"]] - prices[long["open"]] == long["best"], prices
         profit, kind, first, second = ns["max_profit_fast"](prices)
         side = sc["short"] if kind == "short" else sc["long"] if kind == "long" else None
         assert sc["kind"] == kind, prices
@@ -83,25 +93,29 @@ def test_explorer_matches_page_code():
 
 
 def test_explorer_state_link():
-    """The copy link of the box carries the prices, the day reached and the mode as
-    `#state-stock.<payload>`: the codec round-trips the page example and random boxes,
-    clamps the day to the number of prices, and rejects prices outside 1..20, a single
-    price, more than 30 or a malformed payload."""
+    """The copy link of the box carries the prices, the day reached and, in part b's box, the
+    value of the shares and the budget as `#state-stock.<payload>`: the codec round-trips
+    random boxes, clamps the day to the number of prices, opens a link of the old long-only
+    box as part a's, and rejects a malformed or out-of-range payload."""
     import json
 
     from page_tests import explorer_require, node_json
 
     rng = random.Random(60)
-    states = [{"prices": [5, 8, 3, 9, 2, 6], "k": 3, "both": True}]
-    states += [{"prices": [rng.randint(1, 20) for _ in range(rng.randint(2, 30))], "k": rng.randint(0, 30), "both": rng.random() < 0.5} for _ in range(40)]
-    bad = ["5.8.0-1-both", "5.8.21-1-both", "5-1-both", "5.8-1-short", "5.8-x-both", "", "5.8.3.9.2.6-3", "5..8-1-both", ".".join(["5"] * 31) + "-1-both"]
+    states = [{"prices": [5, 8, 3, 9, 2, 6], "k": 3, "money": None}, {"prices": [5, 8, 3, 9, 2, 6], "k": 3, "money": [50, 40]}]
+    states += [{"prices": [rng.randint(1, 20) for _ in range(rng.randint(2, 30))], "k": rng.randint(0, 30),
+                "money": rng.choice([None, [rng.randint(0, 500), rng.randint(0, 500)]])} for _ in range(40)]
+    bad = ["5.8.0-1-both", "5.8.21-1-both", "5-1-both", "5.8-1-short", "5.8-x-both", "", "5.8.3.9.2.6-3", "5..8-1-both",
+           ".".join(["5"] * 31) + "-1-both", "5.8-1-m50", "5.8-1-m50.501", "5.8-1-m50.40.1", "5.8-1-m"]
     got = node_json(f"""
       const m = {explorer_require()};
       const C = m.STATE_CODECS.stock;
-      console.log(JSON.stringify({{ trip: {json.dumps(states)}.map((s) => [C.enc(s), C.dec(C.enc(s))]), bad: {json.dumps(bad)}.map((t) => C.dec(t)) }}));""")
+      console.log(JSON.stringify({{ trip: {json.dumps(states)}.map((s) => [C.enc(s), C.dec(C.enc(s))]), old: C.dec("3.9.1.2-2-long"), bad: {json.dumps(bad)}.map((t) => C.dec(t)) }}));""")
     for s, (payload, back) in zip(states, got["trip"]):
-        assert payload == ".".join(map(str, s["prices"])) + f"-{s['k']}-" + ("both" if s["both"] else "long")
-        assert back == {"prices": s["prices"], "k": min(s["k"], len(s["prices"])), "both": s["both"]}, s
+        money = s["money"]
+        assert payload == ".".join(map(str, s["prices"])) + f"-{s['k']}-" + (f"m{money[0]}.{money[1]}" if money else "both")
+        assert back == {"prices": s["prices"], "k": min(s["k"], len(s["prices"])), "money": money}, s
+    assert got["old"] == {"prices": [3, 9, 1, 2], "k": 2, "money": None}
     assert got["bad"] == [None] * len(bad)
 
 
@@ -122,17 +136,19 @@ def test_explorer_typed_prices():
     assert all(isinstance(r, str) and r for r in got[len(ok):]), got[len(ok):]
 
 
-def _long_update_first(prices):
-    """Part a's loop with the two lines swapped: the minimum updated before the check."""
+def _long_update_first(prices, update_first):
+    """The long of part a's loop, with the minimum updated before or after the check."""
     best, buy, sell = 0, None, None
     if not prices:
         return best, buy, sell
     min_p, min_i = prices[0], 0
     for i, p in enumerate(prices):
-        if p < min_p:
+        if update_first and p < min_p:
             min_p, min_i = p, i
         if p - min_p > best:
             best, buy, sell = p - min_p, min_i, i
+        if not update_first and p < min_p:
+            min_p, min_i = p, i
     return best, buy, sell
 
 
@@ -158,7 +174,7 @@ def test_loop_order_claims():
     rng = random.Random(61)
     for _ in range(5000):
         prices = [rng.randint(1, 20) for _ in range(rng.randint(0, 10))]
-        assert _long_update_first(prices) == ns["max_long_fast"](prices), prices
+        assert _long_update_first(prices, True) == _long_update_first(prices, False), prices
         if len(prices) >= 2:
             best = max(prices[j] - prices[i] for i in range(len(prices)) for j in range(i + 1, len(prices)))
             got = _must_trade(prices)
@@ -167,28 +183,109 @@ def test_loop_order_claims():
     assert _must_trade([9, 7, 4, 1], update_first=True) == (0, 1, 1)
 
 
-def test_part_a_trace_and_traps():
-    """Part a's trace on {3, 9, 1, 2}: the long is 6 (days 0 and 1), while max - min = 8 is
-    the short of part b; the tie {1, 5, 1} answers the long. The box's trap buttons load the
-    same prices."""
+def test_part_a_traps():
+    """The box's trap cases: on {3, 9, 1, 2} max - min = 8 is the short, the best long 6; the
+    tie {1, 5, 1} answers the long, and {2, 5, 1} (the page's task) the short."""
     import json
 
     from page_tests import explorer_require, node_json
 
-    assert ns["max_long_fast"]([3, 9, 1, 2]) == (6, 0, 1)
+    assert best_long([3, 9, 1, 2]) == (6, 0, 1)
     assert ns["max_profit_fast"]([3, 9, 1, 2]) == (8, "short", 1, 2)
     assert ns["max_profit_fast"]([1, 5, 1]) == (4, "long", 0, 1)
     assert ns["max_profit_brute"]([1, 5, 1]) == (4, "long", 0, 1)
     assert ns["max_profit_fast"]([2, 5, 1]) == (4, "short", 1, 2)   # the box task: day 0 -> 2
-    assert ns["max_long_fast"]([3, 9, 1, 12]) == (11, 2, 3)          # the box task: day 3 -> 12
-    # the trace table: the minimum of the previous days and the profit of each day
-    prices, mins = [3, 9, 1, 2], [3, 3, 3, 1]
-    assert [min(prices[:max(i, 1)]) for i in range(4)] == mins
-    assert [p - m for p, m in zip(prices, mins)] == [0, 6, -2, 1]
     got = node_json(f"""
       const m = {explorer_require()};
-      console.log(JSON.stringify(m.stockTraps));""")
-    assert got["peak"]["prices"] == [3, 9, 1, 2] and got["tie"]["prices"] == [1, 5, 1]
+      console.log(JSON.stringify([m.stockTraps, m.stockMoneyTraps]));""")
+    assert got[0]["peak"]["prices"] == [3, 9, 1, 2] and got[0]["tie"]["prices"] == [1, 5, 1]
+    assert (got[1]["diff"]["prices"], got[1]["diff"]["money"]) == ([4, 8, 2, 5], [0, 20])
+    assert got[1]["poor"]["money"] == [50, 1]
+
+
+def ledger(prices, stock_value, budget, plan):
+    """The money day by day: the shares and the cash of a plan, checked never to go below 0
+    (the budget is all the cash there is), and the final sum at the last price."""
+    shares = stock_value // prices[0]
+    cash = budget + stock_value - shares * prices[0]
+    spare = stock_value - shares * prices[0]
+    rows = [(shares, cash)]
+    if plan.kind:
+        sign = 1 if plan.kind == "long" else -1
+        for day, side in ((plan.open_i, sign), (plan.close_i, -sign)):
+            shares += side * plan.qty
+            cash -= side * plan.qty * prices[day]
+            rows.append((shares, cash))
+            assert shares >= 0 and cash >= spare, (prices, stock_value, budget, plan)
+    return rows, cash + shares * prices[-1]
+
+
+def test_part_b_example():
+    """The example, its trace, the ledger table and the texts around them."""
+    prices = [5, 8, 3, 9, 2, 6]
+    for fn in ("best_plan_brute", "best_plan_fast"):
+        assert tuple(ns[fn](prices, 50, 40)) == (90, 180, 90, "long", 4, 5, 20)
+        assert ns[fn](prices, 50, 30)[2:] == (80, "short", 3, 4, 10)       # the box's task
+        assert ns[fn]([4, 8, 2, 5], 0, 20)[2:] == (30, "long", 2, 3, 10)   # the trap
+        assert ns[fn](prices, 50, 1).kind == "short"
+        assert tuple(ns[fn]([], 50, 40)) == (90, 90, 0, None, None, None, 0)
+    rows, final = ledger(prices, 50, 40, ns["best_plan_fast"](prices, 50, 40))
+    assert rows == [(10, 40), (30, 0), (10, 120)] and final == 180
+    mins, maxs = [5, 5, 5, 3, 3, 2], [5, 5, 8, 8, 9, 9]
+    assert [40 // m for m in mins] == [8, 8, 8, 13, 13, 20]
+    assert [40 // m * (p - m) for p, m in zip(prices, mins)] == [0, 24, -16, 78, -13, 80]
+    assert [10 * (m - p) for p, m in zip(prices, maxs)] == [0, -30, 50, -10, 70, 30]
+    assert (20 // 4) * (8 - 4) == 20 and best_long([4, 8, 2, 5]) == (4, 0, 1)
+
+
+def test_part_b_fast_matches_brute():
+    """Every pair of days and every quantity against the single pass, the ledger against the
+    final sum, a profit that is never negative, and the two follow-ups on the same rules."""
+    rng = random.Random(62)
+    for _ in range(3000):
+        prices = [rng.randint(1, 20) for _ in range(rng.randint(1, 8))]
+        value, budget = rng.randint(0, 80), rng.randint(0, 80)
+        brute, fast = ns["best_plan_brute"](prices, value, budget), ns["best_plan_fast"](prices, value, budget)
+        assert brute[:3] == fast[:3], (prices, value, budget)
+        for plan in (brute, fast):
+            assert plan.start == value + budget and plan.final - plan.start == plan.profit >= 0
+            assert ledger(prices, value, budget, plan)[1] == plan.final
+            assert plan.kind is None or plan.open_i < plan.close_i and plan.qty > 0
+        # selling the shares for good is the short that buys them back on the last day
+        owned = value // prices[0]
+        assert value + budget + owned * (max(prices) - prices[0]) <= fast.final
+
+
+def test_part_b_followups():
+    """One long and one short add up (80 + 70, and 10 of the holding); with parts of shares
+    the longs 3 to 9 and 2 to 6 both give 80, and with whole shares 78 and 80."""
+    from fractions import Fraction
+
+    prices = [5, 8, 3, 9, 2, 6]
+    assert max(40 // prices[i] * (prices[j] - prices[i]) for i in range(6) for j in range(i + 1, 6)) == 80
+    assert 10 * ns["max_profit_fast"](prices)[0] == 70 and 80 + 70 + 10 * (6 - 5) == 160
+    assert [40 * (Fraction(b, a) - 1) for a, b in ((3, 9), (2, 6))] == [80, 80]
+    assert [40 // a * (b - a) for a, b in ((3, 9), (2, 6))] == [78, 80]
+
+
+def test_explorer_money_matches_page_code():
+    """Part b's box: its scan in money against best_plan_fast."""
+    import json
+
+    from page_tests import explorer_require, node_json
+
+    rng = random.Random(63)
+    cases = [([5, 8, 3, 9, 2, 6], [50, 40]), ([5, 8, 3, 9, 2, 6], [50, 30]), ([4, 8, 2, 5], [0, 20]), ([5, 8, 3, 9, 2, 6], [50, 1])]
+    cases += [([rng.randint(1, 20) for _ in range(rng.randint(2, 12))], [rng.randint(0, 500), rng.randint(0, 500)]) for _ in range(300)]
+    got = node_json(f"""
+      const m = {explorer_require()};
+      console.log(JSON.stringify({json.dumps(cases)}.map(([p, money]) => m.stockScan(p, money))));""")
+    for (prices, (value, budget)), sc in zip(cases, got):
+        plan = ns["best_plan_fast"](prices, value, budget)
+        assert (sc["start"], sc["final"], sc["kind"]) == (plan.start, plan.final, plan.kind), prices
+        if plan.kind:
+            side = sc[plan.kind]
+            assert (side["open"], side["close"], side["qty"]) == (plan.open_i, plan.close_i, plan.qty), prices
 
 
 def test_followup_numbers():

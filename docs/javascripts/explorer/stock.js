@@ -1,42 +1,58 @@
 // kinds: stock
-//   stock                  0006        prices to drag, type or draw, the scan played day by day: the cheapest and dearest day so far, the best long and short; the copy link carries the prices and the day
+//   stock                  0006        prices to drag, type or draw, the scan played day by day: the cheapest and dearest day so far, the best long and short; data-mode="money" (part b) counts it in money, with the value of the shares held and a budget; the copy link carries the prices, the day and the money
 // Loaded after core.js on the pages that have this kind (hooks/questions.py adds the
 // script tags); under Node tools/explorer_node.js loads every kind file and merges the
 // models for the question tests.
 (() => {
-  const { H, STATE_CODECS, W, X0, arrowStep, f, ltr, seedControls } = dvqExplorers.lib;
+  const { H, STATE_CODECS, W, X0, arrowStep, counted, f, ltr, seedControls } = dvqExplorers.lib;
 
   // Stock (0006): the page's single scan, day by day: the cheapest and the dearest day so
   // far (before today), the long and the short that would close today, the best of each
-  // so far, and the page's verdict (a short wins only when strictly better).
-  const stockScan = (prices) => {
+  // so far, and the page's verdict (a short wins only when strictly better). `money` is
+  // part b's [value of the shares at day 0, budget]: a long is of as many shares as the
+  // budget buys at the minimum, a short of the shares owned; without it, one share each.
+  const stockScan = (prices, money = null) => {
+    const owned = money && prices.length ? Math.floor(money[0] / prices[0]) : 1;
     const frames = [];
     let minP = null, minI = null, maxP = null, maxI = null;
-    let lb = 0, lo = null, lc = null, sb = 0, so = null, sc = null;
+    let lb = 0, lo = null, lc = null, lq = 0, sb = 0, so = null, sc = null;
     prices.forEach((p, i) => {
       if (i === 0) { minP = p; minI = 0; maxP = p; maxI = 0; }
-      const longToday = p - minP, shortToday = maxP - p;
+      const qty = money ? Math.floor(money[1] / minP) : 1;
+      const longToday = qty * (p - minP), shortToday = owned * (maxP - p);
       const impL = longToday > lb, impS = shortToday > sb;
-      if (impL) { lb = longToday; lo = minI; lc = i; }
+      if (impL) { lb = longToday; lo = minI; lc = i; lq = qty; }
       if (impS) { sb = shortToday; so = maxI; sc = i; }
-      const fr = { i, p, minP, minI, maxP, maxI, longToday, shortToday, impL, impS, lb, lo, lc, sb, so, sc };
+      const fr = { i, p, minP, minI, maxP, maxI, qty, longToday, shortToday, impL, impS, lb, lo, lc, lq, sb, so, sc };
       if (p < minP) { minP = p; minI = i; }
       if (p > maxP) { maxP = p; maxI = i; }
       fr.minAfter = minP; fr.minIAfter = minI; fr.maxAfter = maxP; fr.maxIAfter = maxI;
       frames.push(fr);
     });
     const kind = sb > lb ? "short" : lb > 0 ? "long" : null;
-    return { frames, long: { best: lb, open: lo, close: lc }, short: { best: sb, open: so, close: sc }, kind };
+    const out = { frames, long: { best: lb, open: lo, close: lc, qty: lq }, short: { best: sb, open: so, close: sc, qty: sb > 0 ? owned : 0 }, kind };
+    if (money && prices.length) {
+      const start = money[0] + money[1], hold = owned * (prices[prices.length - 1] - prices[0]);
+      Object.assign(out, { owned, start, hold, final: start + hold + Math.max(lb, sb) });
+    }
+    return out;
   };
   // The box's bounds: 2 to 30 days, each price a whole number from 1 to 20 (the chart's
   // y scale is fixed at 0..20, so a dragged point and a typed price share one scale).
   const NMIN = 2, NMAX = 30, PMAX = 20;
   // The trap cases the box loads (the page's example stays its default): the cheapest day
   // after the dearest (max − min of the array is a short, not a long) and a long and a
-  // short of the same profit (the page answers the long; part b's box only).
+  // short of the same profit (the page answers the long).
   const TRAPS = {
     peak: { name: "שפל מאוחר", prices: [3, 9, 1, 2], title: "המחיר הנמוך בא אחרי הגבוה" },
-    tie: { name: "תיקו", prices: [1, 5, 1], title: "לונג ושורט באותו רווח", both: true },
+    tie: { name: "תיקו", prices: [1, 5, 1], title: "לונג ושורט באותו רווח" },
+  };
+  // Part b's: the best long per share is not the best in money (the page's trap), and a
+  // budget that does not buy one share.
+  const MONEY = [50, 40], MMAX = 500;
+  const MONEY_TRAPS = {
+    diff: { name: "ההפרש מטעה", prices: [4, 8, 2, 5], money: [0, 20], title: "הלונג הטוב למניה הוא לא הלונג הטוב בכסף" },
+    poor: { name: "תקציב קטן", prices: [5, 8, 3, 9, 2, 6], money: [50, 1], title: "התקציב לא מספיק למניה אחת" },
   };
   const stockRandom = (n, rnd = Math.random) => Array.from({ length: n }, () => 1 + Math.floor(rnd() * PMAX));
   // The typed prices: whole numbers separated by spaces or commas. Returns the array, or
@@ -50,23 +66,25 @@
     return v;
   };
   // The stock box (0006): prices to drag (or draw at random, or the page's example), the
-  // page's scan played day by day with the cheapest day so far (the long) and, with the
-  // part b toggle, the dearest day so far (the short); the best trade of each kind.
+  // page's scan played day by day with the cheapest day so far (the long) and the dearest
+  // day so far (the short); the best trade of each kind. data-mode="money" is part b's box.
   const stockView = () => ({
     mount(box) {
       const PAGE = [5, 8, 3, 9, 2, 6];
-      const longOnly = box.dataset.mode === "long";   // data-mode="long": part a's box, no short
-      const st = { prices: PAGE.slice(), k: PAGE.length, both: !longOnly, n: PAGE.length };
+      const inMoney = box.dataset.mode === "money", traps = inMoney ? MONEY_TRAPS : TRAPS;
+      const st = { prices: PAGE.slice(), k: PAGE.length, money: inMoney ? MONEY.slice() : null, n: PAGE.length };
+      const moneyField = (cls, label, i, name) =>
+        `<label>${label} <input type="number" class="ex-num st-m ${cls}" data-m="${i}" min="0" max="${MMAX}" step="1" value="${MONEY[i]}" dir="ltr" inputmode="numeric" aria-label="${name}, 0 עד ${MMAX}"></label>`;
       box.innerHTML =
         `<div class="ex-controls">` +
-        `<label>העסקאות <select class="ex-mode" aria-label="אילו עסקאות מותרות"><option value="long">לונג בלבד (סעיף א)</option><option value="both" selected>לונג ושורט (סעיף ב)</option></select></label>` +
+        (inMoney ? moneyField("st-value", "שווי המניות", 0, "שווי המניות לפי המחיר ביום 0") + moneyField("st-budget", "התקציב", 1, "התקציב לקניית מניות נוספות") : "") +
         `<label>מספר ימים <input type="number" class="ex-num st-n" min="${NMIN}" max="${NMAX}" step="1" value="${PAGE.length}" dir="ltr" inputmode="numeric" aria-label="מספר הימים, ${NMIN} עד ${NMAX} : ״אקראי״ מגריל כמה מחירים"></label>` +
         `<label class="st-plab">המחירים <input type="text" class="ex-num st-prices" value="${PAGE.join(" ")}" dir="ltr" spellcheck="false" autocomplete="off" aria-label="המחירים לפי יום, מספרים מ-1 עד ${PMAX} מופרדים ברווחים או בפסיקים"></label></div>` +
         `<div class="ex-controls">` +
         `<span class="wv-presets">דוגמאות : <button type="button" class="md-button ex-preset" data-p="page">דוגמת העמוד</button> ` +
         `<button type="button" class="md-button ex-preset" data-p="down">יורד</button> ` +
         `<button type="button" class="md-button ex-preset" data-p="random">אקראי</button></span>` +
-        `<span class="wv-presets st-traps">מלכודות : ` + Object.entries(TRAPS).filter(([, t]) => !(t.both && longOnly)).map(([k, t]) =>
+        `<span class="wv-presets st-traps">מלכודות : ` + Object.entries(traps).map(([k, t]) =>
           `<button type="button" class="md-button ex-preset" data-p="${k}" title="${t.title}">${t.name}</button>`).join(" ") + `</span></div>` +
         `<p class="fl-err st-err" aria-live="polite"></p>` +
         `<div class="ex-controls ex-play-row">` +
@@ -76,7 +94,7 @@
         `<label>הקצב <select class="ex-speed"><option value="1200">איטי</option><option value="700" selected>בינוני</option><option value="250">מהיר</option></select></label>` +
         `<button type="button" class="md-button ex-start">להתחלה</button>` +
         `<button type="button" class="md-button ex-end">לסוף</button><span class="ex-pos"></span></div>` +
-        `<p class="wv-hint">גוררים נקודה למעלה או למטה כדי לשנות את המחיר של אותו יום (או חיצים במקלדת על נקודה מסומנת).</p>` +
+        (inMoney ? "" : `<p class="wv-hint">גוררים נקודה למעלה או למטה כדי לשנות את המחיר של אותו יום (או חיצים במקלדת על נקודה מסומנת).</p>`) +   // part b: the help says it, and the box stays under one screen
         `<div class="st-chart"></div><p class="wv-step" aria-live="polite"></p><p class="ex-summary wv-sum"></p>`;
       const $ = (sel) => box.querySelector(sel);
       const play = $(".ex-play"), speed = $(".ex-speed"), chart = $(".st-chart");
@@ -87,7 +105,7 @@
       const Y = (p) => Y1 - (p / PMAX) * (Y1 - Y0);
       const dayName = (i) => `יום ${i}`;
       const draw = () => {
-        const prices = st.prices, n = prices.length, sc = stockScan(prices);
+        const prices = st.prices, n = prices.length, sc = stockScan(prices, st.money);
         // the fields follow the prices (a drag, a draw, a preset, a link), not a play step,
         // so a field being typed into is only rewritten when the prices change
         const text = prices.join(" ");
@@ -108,9 +126,9 @@
           return `<path class="st-run ${cls}" d="${d}"/>`;
         };
         s += stepLine("minP", "st-min");
-        if (st.both) s += stepLine("maxP", "st-max");
+        s += stepLine("maxP", "st-max");
         const seg = (o, c, cls) => (o === null || c === null ? "" : `<line class="st-trade ${cls}" x1="${f(X(o))}" y1="${f(Y(prices[o]))}" x2="${f(X(c))}" y2="${f(Y(prices[c]))}"/>`);
-        if (fr) { s += seg(fr.lo, fr.lc, "st-min"); if (st.both) s += seg(fr.so, fr.sc, "st-max"); }
+        if (fr) { s += seg(fr.lo, fr.lc, "st-min"); s += seg(fr.so, fr.sc, "st-max"); }
         prices.forEach((p, i) => {
           const cur = i === st.k - 1;
           s += `<g class="st-pt${cur ? " is-cur" : ""}${i < st.k ? " is-seen" : ""}" data-i="${i}" tabindex="0" role="slider" aria-label="${dayName(i)} : מחיר ${p}, גרירה או חיצים משנים" aria-valuemin="1" aria-valuemax="${PMAX}" aria-valuenow="${p}"><circle cx="${f(X(i))}" cy="${f(Y(p))}" r="${R}"/><text x="${f(X(i))}" y="${f(Y(p) - R - 4)}" text-anchor="middle">${p}</text></g>`;
@@ -119,25 +137,31 @@
         s += `<line class="axis" x1="${X0}" x2="${X1}" y1="${Y1}" y2="${Y1}"/></svg>`;
         chart.innerHTML = s;
         $(".ex-pos").textContent = `יום ${st.k} מתוך ${n}`;
+        // part a: the difference; part b: the shares times the difference
+        const gain = (q, a, b, v) => ltr(inMoney ? `${q} × (${a} − ${b}) = ${v}` : `${a} − ${b} = ${v}`);
+        const shares = (q) => (inMoney ? ` על ${counted(q, "מניה אחת", "מניות")}` : "");
         let step;
         if (!fr) step = `לפני היום הראשון : המינימום והמקסימום עד כה הם המחיר של יום 0, והעסקה הטובה ביותר היא 0.`;
         else {
-          step = `${dayName(fr.i)} : המחיר ${ltr(fr.p)}. לונג שנסגר היום : ${ltr(`${fr.p} − ${fr.minP} = ${fr.longToday}`)} (קנייה ב${dayName(fr.minI)})` +
+          step = `${dayName(fr.i)} : המחיר ${ltr(fr.p)}. לונג שנסגר היום : ${gain(fr.qty, fr.p, fr.minP, fr.longToday)} (קנייה ב${dayName(fr.minI)})` +
             (fr.impL ? ` <span class="wv-ok">✅ הלונג הטוב ביותר עד כה</span>` : fr.longToday <= 0 ? `, לא מרוויח` : `, לא עובר את ${ltr(fr.lb)}`) + `.`;
-          if (st.both) step += ` שורט שנסגר היום : ${ltr(`${fr.maxP} − ${fr.p} = ${fr.shortToday}`)} (מכירה ב${dayName(fr.maxI)})` +
+          step += ` שורט שנסגר היום : ${gain(sc.owned, fr.maxP, fr.p, fr.shortToday)} (מכירה ב${dayName(fr.maxI)})` +
             (fr.impS ? ` <span class="wv-ok">✅ השורט הטוב ביותר עד כה</span>` : fr.shortToday <= 0 ? `, לא מרוויח` : `, לא עובר את ${ltr(fr.sb)}`) + `.`;
           const upd = [];
           if (fr.minAfter !== fr.minP) upd.push(`המינימום עד כה הופך ל-${ltr(fr.minAfter)}`);
-          if (st.both && fr.maxAfter !== fr.maxP) upd.push(`המקסימום עד כה הופך ל-${ltr(fr.maxAfter)}`);
-          step += upd.length ? ` אחרי היום : ${upd.join(", ")}.` : ` המינימום${st.both ? " והמקסימום" : ""} עד כה לא משתנ${st.both ? "ים" : "ה"}.`;
+          if (fr.maxAfter !== fr.maxP) upd.push(`המקסימום עד כה הופך ל-${ltr(fr.maxAfter)}`);
+          step += upd.length ? ` אחרי היום : ${upd.join(", ")}.` : ` המינימום והמקסימום עד כה לא משתנים.`;
         }
         $(".wv-step").innerHTML = step;
-        const L = fr ? { best: fr.lb, open: fr.lo, close: fr.lc } : sc.long, S = fr ? { best: fr.sb, open: fr.so, close: fr.sc } : sc.short;
-        let sum = L.best > 0 ? `הלונג הטוב ביותר : רווח ${ltr(L.best)}, קנייה ביום ${ltr(L.open)} ומכירה ביום ${ltr(L.close)}.` : `אין לונג שמרוויח.`;
-        if (st.both) {
-          sum += S.best > 0 ? ` השורט הטוב ביותר : רווח ${ltr(S.best)}, מכירה ביום ${ltr(S.open)} וקנייה בחזרה ביום ${ltr(S.close)}.` : ` אין שורט שמרוויח.`;
-          if (st.k >= n) sum += S.best > L.best ? ` <span class="wv-ok">התשובה : שורט ברווח ${ltr(S.best)}, ימים ${ltr(S.open)} ו-${ltr(S.close)}.</span>` : L.best > 0 ? ` <span class="wv-ok">התשובה : לונג ברווח ${ltr(L.best)}, ימים ${ltr(L.open)} ו-${ltr(L.close)}.</span>` : ` <span class="wv-ok">התשובה : רווח 0, בלי עסקה.</span>`;
-        } else if (st.k >= n) sum += L.best > 0 ? ` <span class="wv-ok">התשובה : רווח ${ltr(L.best)}, ימים ${ltr(L.open)} ו-${ltr(L.close)}.</span>` : ` <span class="wv-ok">התשובה : רווח 0, בלי ימים.</span>`;
+        const L = fr ? { best: fr.lb, open: fr.lo, close: fr.lc, qty: fr.lq } : sc.long, S = fr ? { best: fr.sb, open: fr.so, close: fr.sc, qty: sc.owned } : sc.short;
+        let sum = L.best > 0 ? `הלונג הטוב ביותר : רווח ${ltr(L.best)}${shares(L.qty)}, קנייה ביום ${ltr(L.open)} ומכירה ביום ${ltr(L.close)}.` : `אין לונג שמרוויח.`;
+        sum += S.best > 0 ? ` השורט הטוב ביותר : רווח ${ltr(S.best)}${shares(S.qty)}, מכירה ביום ${ltr(S.open)} וקנייה בחזרה ביום ${ltr(S.close)}.` : ` אין שורט שמרוויח.`;
+        if (st.k >= n) {
+          const T = S.best > L.best ? S : L, name = S.best > L.best ? "שורט" : "לונג";
+          const trade = T.best > 0 ? `${name} ברווח ${ltr(T.best)}${shares(T.qty)}, ימים ${ltr(T.open)} ו-${ltr(T.close)}` : inMoney ? "בלי עסקה" : "רווח 0, בלי עסקה";
+          sum += ` <span class="wv-ok">התשובה : ${trade}.</span>`;
+          if (inMoney) sum += ` הסכום ההתחלתי ${ltr(sc.start)}, ההחזקה (${counted(sc.owned, "מניה אחת", "מניות")}) ${sc.hold < 0 ? "מורידה" : "מוסיפה"} ${ltr(Math.abs(sc.hold))} והעסקה מוסיפה ${ltr(T.best)} : <span class="wv-ok">הסכום הסופי ${ltr(sc.final)}, רווח ${ltr(sc.final - sc.start)}.</span>`;
+        }
         $(".wv-sum").innerHTML = sum;
       };
       const stop = () => { if (timer) clearInterval(timer); timer = null; play.textContent = "הפעלה"; };
@@ -175,11 +199,20 @@
         next[i] = Math.max(1, Math.min(PMAX, next[i] + d)); st.prices = next; draw();
         chart.querySelector(`.st-pt[data-i="${i}"]`).focus({ preventScroll: true });
       });
-      if (longOnly) { $(".ex-mode").value = "long"; $(".ex-mode").closest("label").hidden = true; }
-      $(".ex-mode").addEventListener("change", () => { st.both = $(".ex-mode").value === "both"; draw(); });
+      const mFields = [...box.querySelectorAll(".st-m")];
+      const setMoney = (m) => { st.money = m.slice(); mFields.forEach((el, i) => { el.value = String(m[i]); }); };
+      mFields.forEach((el, i) => el.addEventListener("change", () => {
+        const t = el.value.trim(), v = Number(t);
+        if (!t || !Number.isInteger(v) || v < 0 || v > MMAX) {
+          err.textContent = `הסכום : מספר שלם מ-0 עד ${MMAX}.`;
+          el.value = String(st.money[i]);
+          return;
+        }
+        stop(); err.textContent = ""; st.money[i] = v; draw();
+      }));
       const seed = seedControls(box, $(".st-traps"), (rng) => setPrices(stockRandom(st.n, rng), 0), { state: {
-        get: () => STATE_CODECS.stock.enc({ prices: st.prices, k: st.k, both: st.both }),
-        set: (p) => { const d = STATE_CODECS.stock.dec(p); if (!d) return false; st.both = d.both && !longOnly; $(".ex-mode").value = st.both ? "both" : "long"; setPrices(d.prices, d.k); return true; },
+        get: () => STATE_CODECS.stock.enc({ prices: st.prices, k: st.k, money: st.money }),
+        set: (p) => { const d = STATE_CODECS.stock.dec(p); if (!d || Boolean(d.money) !== inMoney) return false; if (inMoney) setMoney(d.money); setPrices(d.prices, d.k); return true; },
       } });
       // the typed fields (core.js applies them on Enter, an input method's Enter and blur):
       // a new day count draws that many prices; a refused value changes nothing
@@ -199,9 +232,10 @@
       });
       box.querySelectorAll(".ex-preset").forEach((b) => b.addEventListener("click", () => {
         const p = b.dataset.p;
+        if (inMoney && (p === "page" || traps[p])) setMoney(p === "page" ? MONEY : traps[p].money);
         if (p === "page") setPrices(PAGE.slice(), 0);
         else if (p === "down") setPrices([18, 16, 15, 13, 12, 10, 8, 7, 5, 3], 0);
-        else if (TRAPS[p]) setPrices(TRAPS[p].prices.slice(), 0);
+        else if (traps[p]) setPrices(traps[p].prices.slice(), 0);
         else seed.draw();
       }));
       $(".ex-next").addEventListener("click", () => { stop(); st.k = Math.min(st.k + 1, st.prices.length); draw(); });
@@ -222,8 +256,8 @@
   dvqExplorers.register({
     views: { stock: stockView },
     help: {
-      stock: "גוררים מחירים, מקלידים אותם או מגרילים כמה ימים שרוצים : ״היום הבא״ ו״הפעלה״ מריצים את הסריקה יום אחרי יום עם המינימום והמקסימום עד כה והעסקה הטובה ביותר. הבורר עובר ללונג בלבד. ״מלכודות״ טוענים מחיר נמוך שבא אחרי הגבוה, ותיקו בין לונג לשורט (הלונג מנצח).",
+      stock: "גוררים מחירים, מקלידים אותם או מגרילים כמה ימים שרוצים : ״היום הבא״ ו״הפעלה״ מריצים את הסריקה יום אחרי יום עם המינימום והמקסימום עד כה והעסקה הטובה ביותר. ״מלכודות״ טוענים מקרים שמפילים פתרון כמעט נכון. בתיבה של סעיף ב הרווח נמדד בכסף, ויש בה גם שווי מניות ותקציב.",
     },
-    models: { stockScan, stockRandom, stockParse, stockTraps: TRAPS },
+    models: { stockScan, stockRandom, stockParse, stockTraps: TRAPS, stockMoneyTraps: MONEY_TRAPS },
   });
 })();

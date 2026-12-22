@@ -863,6 +863,16 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
     `check_explorers.py` fails on NaN or undefined in a box and on a box that moves after a reset.
     The rest of the review is under "Open items".
     On `main` as c874fb9 and live on 2026-12-22, checked on 0032, 0033, 0039 and the list of questions.
+236. **0006: the long-only part out, an extension with money in (session 36, 2026-12-22).** The
+    owner asked for part A to be the long and the short together (the long-only part, its two
+    functions and its box are gone; its idea opens part A's solution) and for a part B that
+    gets two more arguments: the value of the shares held (at `prices[0]`, which bounds a
+    short) and a budget (which bounds a long). By the owner's answers: one trade, long or
+    short; the profit is the final sum minus the starting one, the holding included; whole
+    shares; the box extended. The example is a budget of 40, not the 60 of the questions put to
+    the owner: with 60 two longs tie at 120. `best_plan_brute` tries every quantity too, and
+    the test walks the money day by day. The box is `data-kind="stock" data-mode="money"`; a
+    copied link of the old long-only box opens part A's.
 
 ---
 

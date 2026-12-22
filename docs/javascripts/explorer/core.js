@@ -69,12 +69,14 @@
   };
   const STATE_CODECS = {
     stock: {
-      enc: (s) => `${s.prices.join(".")}-${s.k}-${s.both ? "both" : "long"}`,
+      // "both": part a; "m<shares' value>.<budget>": part b; "long": a link of the box that
+      // part a had until 2026-12-22, opened as "both"
+      enc: (s) => `${s.prices.join(".")}-${s.k}-${s.money ? `m${s.money.join(".")}` : "both"}`,
       dec: (text) => {
-        const m = /^([\d.]+)-(\d+)-(both|long)$/.exec(text);
-        const prices = m && intList(m[1], 1, 20);
-        if (!prices || prices.length < 2 || prices.length > 30) return null;
-        return { prices, k: Math.min(Number(m[2]), prices.length), both: m[3] === "both" };
+        const m = /^([\d.]+)-(\d+)-(?:both|long|m(\d+\.\d+))$/.exec(text);
+        const prices = m && intList(m[1], 1, 20), money = m && m[3] ? intList(m[3], 0, 500) : null;
+        if (!prices || prices.length < 2 || prices.length > 30 || (m[3] && !money)) return null;
+        return { prices, k: Math.min(Number(m[2]), prices.length), money };
       },
     },
     floyd: {
