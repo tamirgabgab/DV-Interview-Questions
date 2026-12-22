@@ -879,8 +879,8 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
     out). A question page has no side list on a computer (`hide: navigation` from the hook), so
     the code is 242 px wider; the way to the level's list is the level chip of the header card.
     On a phone a box's fields fold under a "settings" button when it has a playback bar
-    (`settings()` in `core.js`; `data-keep` keeps a row of moves in sight): 127 of 177 boxes
-    measured. A phone's question starts at 426 px instead of 552: the topics, the date and the
+    (`settings()` in `core.js`; `data-keep` keeps a row of moves in sight): 147 of the 208 boxes, their
+    median height from 1300 to 1091 px. A phone's question starts at 426 px instead of 552: the topics, the date and the
     path are in "about the question" at the page's end (`_about`). The reading line of the
     five questions without parts is an opaque strip without the round button; "my map" speaks
     of touch where there is no hover. The paths and tags pages start with their lists, the maps
