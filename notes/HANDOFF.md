@@ -887,6 +887,15 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
     after them. The header has one search (`header_search`): the button opens the quick jump,
     whose last row searches the whole text; the GitHub stars and forks are gone. The styles are
     in `34-room.css`.
+    The first CI run (b355da8) failed in `check_keyboard.py` only: it took the settings button,
+    hidden on a computer, for the first fold of a box; it now skips it.
+238. **0006 part B: the most cash and shares at the end (session 36, 2026-12-22).** The owner
+    asked why a short buys back only the shares it sold. By their answers a short sells every
+    share and may buy with all the cash, the budget too, or not at all, whatever leaves the
+    most at the last price; the functions return only the final sum and the profit
+    (`best_sum_brute`, `best_sum_fast`). The example is now 390 and 300 (it was a long, 180
+    and 90); with 1 as the last price it is 130 and 40, without buying back. The box scans in
+    final sums (`moneyScan`). The test also tries a short of a part of the shares: it never helps.
 
 ---
 

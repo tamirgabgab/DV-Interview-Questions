@@ -151,7 +151,7 @@ def press_keys(page) -> list[str]:
         after = box.locator(".ex-pos").first.text_content() if box.locator(".ex-pos").count() else ""
         if before and before == after:
             out.append(f"the arrow key did not step the box ({before!r})")
-        fold = box.locator(".ex-fold-btn").first
+        fold = box.locator(".ex-fold-btn:not(.ex-set-btn)").first   # the settings button shows on a phone only
         if fold.count():
             fold.scroll_into_view_if_needed()
             was = fold.get_attribute("aria-expanded")

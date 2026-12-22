@@ -304,43 +304,42 @@ added: 2026-10-15
 
 ### סעיף ב – הרחבה : כמה כסף יש לי באמת
 
-בסעיף א כל עסקה הייתה על מניה אחת. עכשיו מוסיפים לפונקציה שני סכומי כסף, והם קובעים מה
-אפשר לעשות :
+בסעיף א כל עסקה הייתה על מניה אחת. עכשיו מתחילים עם מניות ועם כסף, ורוצים שביום האחרון יהיה
+**כמה שיותר, במזומן ובמניות יחד**. הפונקציה מקבלת שני סכומים נוספים :
 
 - **שווי המניות, `stock_value` :** הכסף שכבר מושקע במניה, לפי המחיר ביום 0. ממנו יוצא כמה
-  מניות יש לכם, וזה גם המקסימום שאפשר למכור בשורט : אי אפשר למכור מניות שאין.
-- **התקציב, `budget` :** הסכום הגדול ביותר שאתם מוכנים להוציא על קניית מניות נוספות. בלונג
-  אפשר לקנות רק מה שהסכום הזה מספיק לו.
+  מניות יש לכם. מספר המניות מעוגל למטה, והעודף מצטרף למזומן.
+- **התקציב, `budget` :** המזומן שיש לכם, ואפשר לקנות בו מניות.
 
 הכללים :
 
-- **עסקה אחת :** לונג אחד או שורט אחד, כמו בסעיף א, אבל בכל כמות שהכסף מאפשר.
-- **מניות שלמות בלבד :** מספר המניות מעוגל למטה, והעודף נשאר במזומן.
-- **בשורט קונים בחזרה** את אותו מספר מניות שמכרתם.
-- **ברוטו :** בלי עמלות ובלי מס.
+- **עסקה אחת :** לונג אחד או שורט אחד, או בלי עסקה.
+- **לונג :** קונים מניות נוספות במזומן, בכל כמות שהוא מספיק לה, ומוכרים אותן ביום מאוחר יותר.
+- **שורט :** מוכרים את כל המניות שיש, והכסף נכנס למזומן. ביום מאוחר יותר אפשר לקנות מניות בכל
+  המזומן : יותר ממה שמכרתם, פחות, או בכלל לא.
+- **מניות שלמות בלבד,** בלי עמלות ובלי מס.
 
-החזירו את **הסכום ההתחלתי** (שווי המניות ועוד התקציב), את **הסכום הסופי** (המזומן ועוד שווי
-המניות לפי המחיר ביום האחרון), את **הרווח** (הסופי פחות ההתחלתי), ואת העסקה : הסוג, הימים
-והכמות.
+החזירו שני מספרים : **הסכום הסופי** (המזומן ועוד שווי המניות לפי המחיר ביום האחרון), **והרווח**
+(הסכום הסופי פחות שווי המניות והתקציב בהתחלה).
 
-**דוגמה :** אותם מחירים, `{5, 8, 3, 9, 2, 6}`, עם מניות בשווי 50 ותקציב 40. יש 10 מניות,
-והסכום ההתחלתי הוא 90. התשובה היא **לונג על 20 מניות, ימים 4 ו-5** : הסכום הסופי הוא 180,
-והרווח 90. בסעיף א, על אותם מחירים, ניצח דווקא השורט.
+**דוגמה :** אותם מחירים, `{5, 8, 3, 9, 2, 6}`, עם מניות בשווי 50 ותקציב 40. יש 10 מניות ו-40
+במזומן, ביחד 90. התשובה היא **סכום סופי 390 ורווח 300** : מוכרים את 10 המניות ב-9 ביום 3, וקונים
+65 מניות ב-2 ביום 4. אם ביום האחרון המחיר הוא 1 ולא 6, מוכרים ב-9 ונשארים עם המזומן : סכום סופי
+130, ורווח 40.
 
 ??? tip "רמז 1"
-    פרקו את הרווח לשני חלקים : מה היה קורה לכסף בלי שום עסקה, ומה העסקה מוסיפה. איזה מהם
-    תלוי בבחירה שלכם?
+    נניח שכבר מכרתם את המניות, ויש לכם רק מזומן. מתי כדאי לקנות בו מניות, ומתי עדיף להישאר איתו?
+    איזה מחיר, מלבד מחיר הקנייה, קובע את זה?
 
 ??? tip "רמז 2"
-    אם כבר בחרתם עסקה שמרוויחה, כמה מניות כדאי לשים עליה? עכשיו חזרו ללולאה של סעיף א, ובדקו
-    איזה מספר צריך להשוות בכל יום.
+    קבעו את היום שבו קונים בחזרה. באיזה יום לפניו הכי כדאי למכור? עכשיו חזרו ללולאה של סעיף א,
+    ובדקו אם היא כבר זוכרת את זה.
 
 ??? success "פתרון סעיף ב"
     !!! answer "תשובה בקצרה"
-        אותו מעבר אחד של סעיף א, אבל משווים **כסף** ולא רווח למניה : הלונג מרוויח את ההפרש כפול
-        מספר המניות שהתקציב קונה במחיר המינימום, והשורט את ההפרש כפול מספר המניות שיש. לרווח
-        העסקה מוסיפים את שינוי הערך של המניות שמחזיקים. עבור הדוגמה : **לונג על 20 מניות, רווח
-        90, מ-90 ל-180**. זמן \( O(n) \), זיכרון \( O(1) \).
+        אותו מעבר אחד של סעיף א, אבל בכל יום מחשבים **סכום סופי**. הלונג קונה במינימום עד כה.
+        השורט מוכר במקסימום עד כה, וקונה היום בכל המזומן **רק אם המחיר ביום האחרון גבוה מהמחיר
+        היום**. עבור הדוגמה : **סכום סופי 390, רווח 300**. זמן \( O(n) \), זיכרון \( O(1) \).
 
     <!-- cost: זמן \( O(n) \) | זיכרון \( O(1) \) -->
 
@@ -348,231 +347,210 @@ added: 2026-10-15
 
     **שלושה דברים פשוטים :**
 
-    - **ההחזקה לא משפיעה על הבחירה.** המניות שכבר יש משנות ערך מיום 0 ליום האחרון, וזה קורה
-      בכל מקרה. לכן זה מספר קבוע שמוסיפים בסוף.
-    - **עסקה שמרוויחה עושים בכל הכוח.** כל מניה נוספת מוסיפה את אותו רווח, ולכן קונים או מוכרים
-      את הכמות הגדולה ביותר שמותרת.
-    - **הכמות בשורט קבועה, ובלונג לא.** בשורט זה תמיד מספר המניות שיש. בלונג, ככל שהמחיר נמוך
-      יותר, אותו תקציב קונה יותר מניות.
+    - **המחיר האחרון קובע אם לקנות.** מניה שקונים ב-2 ונשארת עד הסוף תהיה שווה את המחיר ביום
+      האחרון. אם הוא 6, כל מניה כזו מוסיפה 4. אם הוא 1, כל מניה מפסידה 1, ועדיף להישאר עם המזומן.
+    - **הכל או כלום.** כל מניה מוסיפה או מפסידה אותו סכום, ולכן קונים בכל המזומן או לא קונים בכלל.
+    - **מוכרים ביוקר, כמו קודם.** ככל שמכרנו במחיר גבוה יותר יש יותר מזומן, והוא קונה יותר מניות.
+      לכן גם כאן מספיק לזכור את המקסימום עד כה.
+
+    **מותר להסתכל על המחיר האחרון** כי כל המחירים נתונים מראש. במסחר אמיתי לא יודעים אותו.
 
     #### השלבים { .sol-steps }
 
     <div class="steps" markdown>
 
-    1. **לספור מניות :** שווי המניות חלקי `prices[0]`, מעוגל למטה.
-    2. **לעבור על הימים כמו בסעיף א,** עם המינימום והמקסימום עד כה.
-    3. **בכל יום לחשב כסף :** הלונג הוא התקציב חלקי המינימום, מעוגל למטה, כפול ההפרש. השורט
-       הוא מספר המניות שיש כפול ההפרש. שומרים את הטוב מכל סוג, עם הימים והכמות.
-    4. **לבחור :** את העסקה שמרוויחה יותר כסף. בתיקו, הלונג.
-    5. **לסכם :** הסכום הסופי הוא ההתחלתי, ועוד שינוי הערך של המניות שמחזיקים, ועוד רווח העסקה.
+    1. **לספור :** מספר המניות הוא שווי המניות חלקי `prices[0]`, מעוגל למטה. כל השאר הוא מזומן.
+    2. **בלי עסקה :** המזומן ועוד המניות לפי המחיר האחרון. זו נקודת ההתחלה.
+    3. **לעבור על הימים כמו בסעיף א,** עם המינימום והמקסימום של הימים הקודמים.
+    4. **לונג שנסגר היום :** כמה מניות המזומן קונה במינימום, כפול ההפרש. מוסיפים למצב בלי עסקה.
+    5. **שורט שקונה היום :** מוכרים הכל במקסימום. אם המחיר האחרון גבוה מהמחיר היום, קונים בכל
+       המזומן, ואם לא, נשארים איתו.
+    6. **לשמור** את הסכום הגדול ביותר, ולהחזיר אותו ואת ההפרש מהסכום ההתחלתי.
 
     </div>
 
     #### הקוד { .sol-code }
 
-    **פתרון לא יעיל.** בודקים כל זוג ימים, ובכל זוג גם **כל כמות** אפשרית. הוא לא מניח שכדאי
-    להשתמש בכל הכסף, ולכן הוא מתאים לבדוק את הפתרון היעיל :
+    **פתרון לא יעיל.** בודקים כל זוג ימים, ובכל זוג גם **כל כמות** אפשרית, מאפס ועד כל המזומן.
+    הוא לא מניח ש"הכל או כלום" נכון, ולכן הוא מתאים לבדוק את הפתרון היעיל :
 
     === "Python"
-        ```python title="best_plan_brute" linenums="1" hl_lines="21 26"
-        from typing import NamedTuple
-
-        class Plan(NamedTuple):
-            start: int        # shares at prices[0] plus the budget
-            final: int        # cash plus the shares at prices[-1]
-            profit: int       # final - start, before fees and tax
-            kind: str | None  # "long", "short", or None when no trade makes a profit
-            open_i: int | None
-            close_i: int | None
-            qty: int          # shares traded
-
-        def best_plan_brute(prices, stock_value, budget):
+        ```python title="best_sum_brute" linenums="1" hl_lines="13 17"
+        def best_sum_brute(prices, stock_value, budget):
             start = stock_value + budget
             if not prices:
-                return Plan(start, start, 0, None, None, None, 0)
+                return start, 0
             owned = stock_value // prices[0]   # (1)!
-            hold = owned * (prices[-1] - prices[0])
-            best = Plan(start, start + hold, hold, None, None, None, 0)   # (2)!
+            cash = start - owned * prices[0]
+            last = prices[-1]
+            hold = cash + owned * last         # no trade at all
+            best = hold
             for i in range(len(prices)):
                 for j in range(i + 1, len(prices)):
-                    for qty in range(1, budget // prices[i] + 1):   # what the budget buys
-                        total = hold + qty * (prices[j] - prices[i])
-                        if total > best.profit:
-                            best = Plan(start, start + total, total, "long", i, j, qty)
-                    for qty in range(1, owned + 1):               # what there is to sell
-                        total = hold + qty * (prices[i] - prices[j])
-                        if total > best.profit:
-                            best = Plan(start, start + total, total, "short", i, j, qty)
-            return best
+                    for qty in range(cash // prices[i] + 1):    # long: buy on day i, sell on day j
+                        best = max(best, hold + qty * (prices[j] - prices[i]))
+
+                    money = cash + owned * prices[i]            # short: sell every share on day i
+                    for qty in range(money // prices[j] + 1):   # buy on day j, from none to all the money
+                        best = max(best, money + qty * (last - prices[j]))   # (2)!
+            return best, best - start
         ```
 
-        1. חילוק שלם. העודף, `stock_value % prices[0]`, נשאר במזומן ולא משתנה.
-        2. נקודת ההתחלה היא "בלי עסקה" : רק ההחזקה משנה ערך. עסקה נשמרת רק אם היא טובה **ממש**
-           מזה.
+        1. חילוק שלם. העודף, `stock_value % prices[0]`, נשאר במזומן.
+        2. אחרי המכירה כל מניה עולה `prices[j]` ושווה `last` בסוף. עבור `qty = 0` נשארים עם המזומן.
 
     === "SystemVerilog"
-        ```systemverilog title="function best_plan_brute" linenums="1" hl_lines="25 29"
+        ```systemverilog title="function best_sum_brute" linenums="1" hl_lines="20 25"
         typedef struct {
-          int    start_sum;   // shares at prices[0] plus the budget
-          int    final_sum;   // cash plus the shares at the last price
-          int    profit;      // final_sum - start_sum, before fees and tax
-          string kind;        // "long", "short", or "" when no trade makes a profit
-          int    open_i;      // -1 when there is no trade
-          int    close_i;     // -1 when there is no trade
-          int    qty;         // shares traded
-        } plan_t;
+          int final_sum;   // cash plus the shares at the last price
+          int profit;      // final_sum minus the money at the start
+        } sum_t;
 
-        function automatic plan_t best_plan_brute(int prices[$], int stock_value, int budget);
-          int    start_sum = stock_value + budget;
-          plan_t best      = '{start_sum, start_sum, 0, "", -1, -1, 0};
-          int    owned, hold, total;
+        function automatic sum_t best_sum_brute(int prices[$], int stock_value, int budget);
+          int start = stock_value + budget;
+          int owned, cash, last, hold, best, money, total;
 
-          if (prices.size() == 0) return best;
+          if (prices.size() == 0) return '{start, 0};
           owned = stock_value / prices[0];   // (1)!
-          hold  = owned * (prices[$] - prices[0]);
-          best.final_sum = start_sum + hold;   // (2)!
-          best.profit    = hold;
+          cash  = start - owned * prices[0];
+          last  = prices[$];
+          hold  = cash + owned * last;       // no trade at all
+          best  = hold;
 
           for (int i = 0; i < prices.size(); i++)
             for (int j = i + 1; j < prices.size(); j++) begin
-              for (int qty = 1; qty <= budget / prices[i]; qty++) begin   // what the budget buys
+              for (int qty = 0; qty <= cash / prices[i]; qty++) begin    // long: buy on day i, sell on day j
                 total = hold + qty * (prices[j] - prices[i]);
-                if (total > best.profit) best = '{start_sum, start_sum + total, total, "long", i, j, qty};
+                if (total > best) best = total;
               end
-              for (int qty = 1; qty <= owned; qty++) begin                // what there is to sell
-                total = hold + qty * (prices[i] - prices[j]);
-                if (total > best.profit) best = '{start_sum, start_sum + total, total, "short", i, j, qty};
+              money = cash + owned * prices[i];                          // short: sell every share on day i
+              for (int qty = 0; qty <= money / prices[j]; qty++) begin   // buy on day j, from none to all the money
+                total = money + qty * (last - prices[j]);   // (2)!
+                if (total > best) best = total;
               end
             end
-          return best;
+          return '{best, best - start};
         endfunction
         ```
 
         1. חילוק של `int` ב-SystemVerilog מעגל למטה למספרים חיוביים, בדיוק מה שצריך.
-        2. נקודת ההתחלה היא "בלי עסקה" : רק ההחזקה משנה ערך.
+        2. אחרי המכירה כל מניה עולה `prices[j]` ושווה `last` בסוף. עבור `qty = 0` נשארים עם המזומן.
 
-    **פתרון יעיל, \( O(n) \).** הלולאה של סעיף א, עם כמות וכסף :
+    **פתרון יעיל, \( O(n) \).** הלולאה של סעיף א, עם סכום סופי בכל יום :
 
     === "Python"
-        ```python title="best_plan_fast" linenums="1" hl_lines="13 14 16"
-        def best_plan_fast(prices, stock_value, budget):
+        ```python title="best_sum_fast" linenums="1" hl_lines="13 14 15"
+        def best_sum_fast(prices, stock_value, budget):
             start = stock_value + budget
             if not prices:
-                return Plan(start, start, 0, None, None, None, 0)
-
+                return start, 0
             owned = stock_value // prices[0]
-            lng = (0, None, None, None, 0)      # gain, kind, open day, close day, shares
-            sht = (0, None, None, None, 0)
-            min_p, min_i = prices[0], 0         # cheapest price so far
-            max_p, max_i = prices[0], 0         # highest price so far
+            cash = start - owned * prices[0]
+            last = prices[-1]
+            hold = cash + owned * last          # no trade at all
+            best = hold
+            min_p = max_p = prices[0]           # cheapest and highest price so far
 
-            for i, p in enumerate(prices):
-                qty = budget // min_p   # (1)!
-                if qty * (p - min_p) > lng[0]:
-                    lng = (qty * (p - min_p), "long", min_i, i, qty)
-                if owned * (max_p - p) > sht[0]:   # (2)!
-                    sht = (owned * (max_p - p), "short", max_i, i, owned)
-                if p < min_p:
-                    min_p, min_i = p, i
-                if p > max_p:
-                    max_p, max_i = p, i
-
-            gain, kind, first, second, qty = sht if sht[0] > lng[0] else lng
-            hold = owned * (prices[-1] - prices[0])   # (3)!
-            return Plan(start, start + hold + gain, hold + gain, kind, first, second, qty)
+            for p in prices[1:]:
+                long_sum = hold + cash // min_p * (p - min_p)       # (1)!
+                money = cash + owned * max_p                        # (2)!
+                short_sum = money + money // p * max(0, last - p)   # (3)!
+                best = max(best, long_sum, short_sum)
+                min_p, max_p = min(min_p, p), max(max_p, p)
+            return best, best - start
         ```
 
-        1. כמה מניות התקציב קונה במחיר הנמוך ביותר עד כה. אם המחיר גבוה מהתקציב הכמות היא 0,
-           והלונג לא נשמר.
-        2. הכמות קבועה, ולכן השורט הטוב ביותר הוא אותו שורט של סעיף א, כפול `owned`.
-        3. שינוי הערך של המניות שמחזיקים. הוא לא תלוי בעסקה שנבחרה.
+        1. כמה מניות המזומן קונה במחיר הנמוך ביותר עד כה, כפול ההפרש. הסדר משמאל לימין : קודם
+           החילוק ואז הכפל.
+        2. כל המניות נמכרו במחיר הגבוה ביותר עד כה, והכסף הצטרף למזומן.
+        3. אם המחיר האחרון נמוך מהמחיר היום, `max(0, last - p)` הוא 0 : לא קונים, והסכום הוא המזומן.
 
     === "SystemVerilog"
-        ```systemverilog title="function best_plan_fast" linenums="1" hl_lines="16 17 20"
-        function automatic plan_t best_plan_fast(int prices[$], int stock_value, int budget);
-          int     start_sum = stock_value + budget;
-          trade_t lng = '{0, "", -1, -1};       // profit here is money, not per share
-          trade_t sht = '{0, "", -1, -1};
-          trade_t win;
-          int     lng_qty = 0, owned, qty, hold;
-          int     min_p, min_i, max_p, max_i;
+        ```systemverilog title="function best_sum_fast" linenums="1" hl_lines="14 15 17"
+        function automatic sum_t best_sum_fast(int prices[$], int stock_value, int budget);
+          int start = stock_value + budget;
+          int owned, cash, last, hold, best, min_p, max_p, money, long_sum, short_sum;
 
-          if (prices.size() == 0) return '{start_sum, start_sum, 0, "", -1, -1, 0};
+          if (prices.size() == 0) return '{start, 0};
           owned = stock_value / prices[0];
-          hold  = owned * (prices[$] - prices[0]);   // (3)!
-          min_p = prices[0];  min_i = 0;
-          max_p = prices[0];  max_i = 0;
+          cash  = start - owned * prices[0];
+          last  = prices[$];
+          hold  = cash + owned * last;       // no trade at all
+          best  = hold;
+          min_p = prices[0];  max_p = prices[0];
 
-          foreach (prices[i]) begin
-            qty = budget / min_p;   // (1)!
-            if (qty * (prices[i] - min_p) > lng.profit) begin
-              lng = '{qty * (prices[i] - min_p), "long", min_i, i};  lng_qty = qty;
-            end
-            if (owned * (max_p - prices[i]) > sht.profit)   // (2)!
-              sht = '{owned * (max_p - prices[i]), "short", max_i, i};
-            if (prices[i] < min_p) begin min_p = prices[i]; min_i = i; end
-            if (prices[i] > max_p) begin max_p = prices[i]; max_i = i; end
+          for (int i = 1; i < prices.size(); i++) begin
+            long_sum  = hold + cash / min_p * (prices[i] - min_p);   // (1)!
+            money     = cash + owned * max_p;                        // (2)!
+            short_sum = money;
+            if (last > prices[i]) short_sum += money / prices[i] * (last - prices[i]);   // (3)!
+            if (long_sum  > best) best = long_sum;
+            if (short_sum > best) best = short_sum;
+            if (prices[i] < min_p) min_p = prices[i];
+            if (prices[i] > max_p) max_p = prices[i];
           end
-
-          win = lng;
-          qty = lng_qty;
-          if (sht.profit > lng.profit) begin win = sht; qty = owned; end
-          return '{start_sum, start_sum + hold + win.profit, hold + win.profit,
-                   win.kind, win.open_i, win.close_i, qty};
+          return '{best, best - start};
         endfunction
         ```
 
-        1. כמה מניות התקציב קונה במחיר הנמוך ביותר עד כה; 0 אם הוא לא מספיק למניה אחת.
-        2. הכמות קבועה, ולכן השורט הטוב ביותר הוא אותו שורט של סעיף א, כפול `owned`.
-        3. שינוי הערך של המניות שמחזיקים. הוא לא תלוי בעסקה שנבחרה.
+        1. כמה מניות המזומן קונה במחיר הנמוך ביותר עד כה, כפול ההפרש. הסדר משמאל לימין : קודם
+           החילוק ואז הכפל.
+        2. כל המניות נמכרו במחיר הגבוה ביותר עד כה, והכסף הצטרף למזומן.
+        3. קונים בחזרה רק אם המחיר האחרון גבוה מהמחיר היום. אם לא, הסכום הוא המזומן.
 
     #### למה זה נכון { .sol-proof }
 
-    **הרווח מתפרק לשניים.** נסמן ב-\( n \) את מספר המניות שיש. אחרי כל עסקה חוזרים להחזיק
-    בדיוק \( n \) מניות : בלונג מוכרים את מה שקנינו, ובשורט קונים בחזרה את מה שמכרנו. לכן :
-
-    \[
-    \text{profit} = \underbrace{n \cdot (p_{last} - p_0)}_{\text{holding}} + \underbrace{q \cdot (\pm(p_j - p_i))}_{\text{trade}}
-    \]
-
-    החלק הראשון קבוע, ומספיק למצוא את העסקה שמרוויחה הכי הרבה כסף.
-
-    **למה הלונג עדיין קונה במינימום?** מחיר קנייה נמוך יותר עוזר פעמיים : ההפרש עד המכירה גדל,
-    והתקציב קונה לפחות אותו מספר מניות. לכן לכל יום מכירה הקנייה הטובה ביותר היא במינימום עד
-    כה, גם עם העיגול למטה.
-
-    **מעקב על הדוגמה.** שווי המניות 50 והתקציב 40, ולכן יש 10 מניות. ✅ מסמן שיפור :
-
-    | יום | מחיר | מינימום קודם | מניות בתקציב | לונג היום | שורט היום |
-    |:-:|:-:|:-:|:-:|:-:|:-:|
-    | 0 | 5 | 5 | 8 | 0 | 0 |
-    | 1 | 8 | 5 | 8 | <span dir="ltr">8 × 3 = 24</span> ✅ | ‎-30 |
-    | 2 | 3 | 5 | 8 | ‎-16 | <span dir="ltr">10 × 5 = 50</span> ✅ |
-    | 3 | 9 | 3 | 13 | <span dir="ltr">13 × 6 = 78</span> ✅ | ‎-10 |
-    | 4 | 2 | 3 | 13 | ‎-13 | <span dir="ltr">10 × 7 = 70</span> ✅ |
-    | 5 | 6 | 2 | 20 | <span dir="ltr">20 × 4 = 80</span> ✅ | 30 |
-
-    השורט מרוויח יותר **למניה**, 7, אבל יש רק 10 מניות למכור. גם הלונג של סעיף א, ימים 2 ו-3,
-    לא מנצח : ב-40 קונים רק 13 מניות במחיר 3, ונשאר עודף 1. הלונג של ימים 4 ו-5 קונה 20 מניות
-    ומרוויח 80.
-
-    **החשבון המלא, יום אחרי יום.** כך בודקים שהסכום הסופי באמת 180 :
+    **החשבון המלא של הדוגמה, יום אחרי יום :**
 
     | מתי | מניות | מזומן | שווי המניות | סך הכול |
     |:-:|:-:|:-:|:-:|:-:|
     | יום 0, ההתחלה | 10 | 40 | <span dir="ltr">10 × 5 = 50</span> | 90 |
-    | יום 4, אחרי הקנייה | 30 | 0 | <span dir="ltr">30 × 2 = 60</span> | 60 |
-    | יום 5, אחרי המכירה | 10 | 120 | <span dir="ltr">10 × 6 = 60</span> | **180** |
+    | יום 3, אחרי המכירה | 0 | <span dir="ltr">40 + 90 = 130</span> | 0 | 130 |
+    | יום 4, אחרי הקנייה | 65 | 0 | <span dir="ltr">65 × 2 = 130</span> | 130 |
+    | יום 5, הסוף | 65 | 0 | <span dir="ltr">65 × 6 = 390</span> | **390** |
 
-    הרווח הוא 90, ההפרש בין 180 ל-90. מתוכו 10 באים מהמניות שהחזקנו, כי המחיר עלה מ-5 ל-6,
-    ו-80 מהעסקה.
+    הרווח הוא 390 פחות 90, כלומר **300**, והוא בנוי משני חלקים :
 
-    **תכונה שכדאי לבדוק :** הרווח אף פעם לא שלילי. אם המחיר ירד מיום 0 ליום האחרון, שורט על כל
-    המניות באותם ימים מחזיר בדיוק את מה שההחזקה הפסידה. זו בדיקה פשוטה וטובה ל-testbench,
-    והיא לא תלויה בפתרון.
+    - **המניות שכבר היו, 40 :** כל אחת מ-10 המניות עלתה מ-5 ל-9 עד המכירה,
+      <span dir="ltr">10 × 4 = 40</span>.
+    - **הקנייה החדשה, 260 :** כל אחת מ-65 המניות עלתה מ-2 ל-6,
+      <span dir="ltr">65 × 4 = 260</span>.
 
-    **נסו בעצמכם.** התיבה היא אותה סריקה, בכסף. התחילו מ"דוגמת העמוד" ועברו לסוף : הלונג
-    מנצח. עכשיו הורידו את התקציב מ-40 ל-30, ונחשו מי מנצח לפני שאתם מריצים שוב.
+    הירידה מ-9 ל-2 לא נותנת כסף בעצמה. היא הופכת 10 מניות ל-65, ולכן העלייה האחרונה נספרת 65
+    פעמים. להשוואה, בלי עסקה מגיעים ל-100, והלונג הטוב ביותר, 20 מניות מ-2 ל-6, מגיע ל-180.
+
+    **הכל או כלום.** נסמן ב-\( L \) את המחיר ביום האחרון. אחרי מכירה במחיר \( s \) המזומן הוא
+    \( M = cash + owned \cdot s \). כשקונים \( q \) מניות במחיר \( p \) כל אחת, הסכום הסופי הוא :
+
+    \[ M - q \cdot p + q \cdot L = M + q\,(L - p) \]
+
+    כאשר \( L > p \) הסכום גדל עם \( q \), ולכן קונים את המקסימום, \( \lfloor M / p \rfloor \). אחרת
+    הטוב ביותר הוא \( q = 0 \).
+
+    **למה למכור במקסימום עד כה?** מחיר מכירה גבוה יותר נותן \( M \) גדול יותר, ו-\( M \) גדול יותר
+    קונה לפחות אותו מספר מניות. לכן לכל יום קנייה, המכירה הטובה ביותר היא במקסימום שלפניו, גם עם
+    העיגול למטה. אותו נימוק, הפוך, נותן ללונג את המינימום : מחיר קנייה נמוך מגדיל גם את ההפרש וגם
+    את הכמות.
+
+    **מעקב על הדוגמה.** יש 10 מניות ו-40 במזומן, המחיר האחרון הוא 6, ובלי עסקה מגיעים ל-100.
+    ✅ מסמן את הסכום הטוב ביותר עד כה :
+
+    | יום | מחיר | מינימום קודם | מקסימום קודם | סוף עם לונג | סוף עם שורט |
+    |:-:|:-:|:-:|:-:|:-:|:-:|
+    | 1 | 8 | 5 | 5 | <span dir="ltr">100 + 8 × 3 = 124</span> ✅ | ‏90, לא קונים |
+    | 2 | 3 | 5 | 8 | <span dir="ltr">100 − 8 × 2 = 84</span> | <span dir="ltr">120 + 40 × 3 = 240</span> ✅ |
+    | 3 | 9 | 3 | 8 | <span dir="ltr">100 + 13 × 6 = 178</span> | ‏120, לא קונים |
+    | 4 | 2 | 3 | 9 | <span dir="ltr">100 − 13 × 1 = 87</span> | <span dir="ltr">130 + 65 × 4 = 390</span> ✅ |
+    | 5 | 6 | 2 | 9 | <span dir="ltr">100 + 20 × 4 = 180</span> | ‏130, לא קונים |
+
+    **ואם המניה יורדת אחרי הקנייה?** באותם מחירים עם 1 במקום 6 בסוף, מי שקונה 65 מניות ב-2 נשאר
+    עם 65 בלבד. הפונקציה רואה ש-1 קטן מ-2, לא קונה, ומחזירה סכום סופי 130 ורווח 40.
+
+    **תכונה שכדאי לבדוק :** הרווח אף פעם לא שלילי. תמיד אפשר למכור את הכל ביום 0 ולהישאר עם הסכום
+    ההתחלתי. זו בדיקה פשוטה וטובה ל-testbench, והיא לא תלויה בפתרון.
+
+    **נסו בעצמכם.** התיבה היא אותה סריקה, בכסף. הריצו את "דוגמת העמוד" עד הסוף. עכשיו גררו את
+    המחיר של יום 5 מ-6 ל-1, ונחשו מה הסכום הסופי לפני שאתם מריצים שוב.
 
     <div class="explorer" data-kind="stock" data-mode="money"></div>
 
@@ -601,6 +579,11 @@ added: 2026-10-15
     בסעיף ב לא מספיק לקחת את הלונג של סעיף א ולהכפיל בכמות. עבור `{4, 8, 2, 5}` עם תקציב 20,
     הלונג הטוב ביותר למניה הוא מ-4 ל-8, רווח 4 : קונים 5 מניות ומרוויחים 20. אבל מ-2 ל-5, רווח 3
     למניה, קונים 10 מניות ומרוויחים 30. לכן את הכמות מכפילים **בתוך** ההשוואה, בכל יום.
+
+??? trap "מלכודת : לקנות בחזרה תמיד"
+    בסעיף ב השורט לא מסתיים בקנייה. עבור `{5, 8, 3, 9, 2, 1}`, מניות בשווי 50 ותקציב 40, מי שקונה
+    ב-2 בכל המזומן נשאר עם 65, ומי שלא קונה נשאר עם 130. לכן משווים כל מחיר קנייה **למחיר ביום
+    האחרון**, ולא רק למחיר המכירה.
 
 ??? followup "שאלות המשך"
     - **חייבים לבצע עסקה :** בסעיף א מחזירים "אין עסקה" כשהמחירים רק יורדים. מה משתנה אם
@@ -635,22 +618,25 @@ added: 2026-10-15
             בכמה עסקאות לונג יש שני מצבים (מחזיקים או לא), והעמלה יורדת בכל מכירה; בדוגמה עם
             עמלה 2 הרווח הוא 7, משלוש עסקאות : <span dir="ltr">1 + 4 + 2</span>.
 
-    - **גם לונג וגם שורט :** מה משתנה בסעיף ב אם מותר לבצע לונג אחד **וגם** שורט אחד?
+    - **הרבה עסקאות בסעיף ב :** מה הסכום הסופי אם מותר לקנות ולמכור בכל יום, כמה פעמים שרוצים?
 
         ??? fu-answer "תשובה"
-            כמעט כלום : הלונג משתמש רק בתקציב, והשורט רק במניות שיש, ולכן אחד לא מגביל את השני.
-            במקום לבחור את הטוב מבין השניים מחברים אותם. בדוגמה
-            <span dir="ltr">80 + 70 = 150</span>, ועם 10 מההחזקה הרווח הוא 160.
+            בכל יום מסתכלים רק על מחר : אם המחיר יעלה, כל הכסף במניות, ואם לא, הכל במזומן. יותר
+            כסף היום אף פעם לא מזיק מחר, ולכן הבחירה היומית הטובה ביותר היא גם הטובה ביותר בסך
+            הכול. בדוגמה <span dir="ltr">90 → 144 → 432 → 1296</span>, כי תופסים את כל העליות :
+            מ-5 ל-8, מ-3 ל-9 ומ-2 ל-6.
 
-    - **בלי לקנות בחזרה :** מה אם מותר למכור את המניות ופשוט להישאר עם הכסף?
+    - **למכור רק חלק מהמניות :** האם כדאי להרשות שורט רק על חלק מהמניות שיש?
 
         ??? fu-answer "תשובה"
-            זה לא מוסיף אפשרות חדשה : הסכום הסופי זהה למכירה באותו יום וקנייה בחזרה ביום האחרון,
-            כי אז המניות שוות בדיוק את מה ששילמנו עליהן. את העסקה הזאת הלולאה כבר בודקת.
+            זה לא משפר את התשובה. אם קונים בחזרה במחיר נמוך ממחיר המכירה, כל מניה שמכרנו קונה
+            לפחות מניה אחת במקומה, ולכן עדיף למכור את כולן. אם לא קונים בחזרה, כדאי למכור את כולן
+            כשהמחיר גבוה מהמחיר האחרון, ואף אחת כשהוא נמוך ממנו.
 
     - **שברי מניות :** מה משתנה אם מותר לקנות גם חלק ממניה?
 
         ??? fu-answer "תשובה"
-            רווח הלונג הוא התקציב כפול \( p_j / p_i - 1 \), ולכן בלונג קובע **היחס** בין המחירים ולא
-            ההפרש. בדוגמה הלונג מ-3 ל-9 והלונג מ-2 ל-6 נעשים שווים, 80 כל אחד, כי שניהם מכפילים את
-            הכסף פי 3. ההבדל ביניהם במניות שלמות, 78 מול 80, בא רק מהעיגול.
+            העיגול נעלם, ובשני סוגי העסקאות קובע **היחס** בין המחירים : הלונג מכפיל את המזומן
+            ב-\( p_j / p_i \), והשורט מכפיל את כל הכסף אחרי המכירה ב-\( L / p_j \), אם הוא גדול מ-1.
+            בדוגמה השורט לא משתנה, 390, כי 130 מתחלק ב-2. הלונג מ-3 ל-9 והלונג מ-2 ל-6 נעשים
+            שווים, רווח 80 כל אחד, במקום 78 ו-80.

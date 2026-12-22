@@ -1,5 +1,5 @@
 // kinds: stock
-//   stock                  0006        prices to drag, type or draw, the scan played day by day: the cheapest and dearest day so far, the best long and short; data-mode="money" (part b) counts it in money, with the value of the shares held and a budget; the copy link carries the prices, the day and the money
+//   stock                  0006        prices to drag, type or draw, the scan played day by day: the cheapest and dearest day so far, the best long and short; data-mode="money" (part b) counts the final sum, the shares held and the cash; the copy link carries the prices, the day and the money
 // Loaded after core.js on the pages that have this kind (hooks/questions.py adds the
 // script tags); under Node tools/explorer_node.js loads every kind file and merges the
 // models for the question tests.
@@ -8,34 +8,52 @@
 
   // Stock (0006): the page's single scan, day by day: the cheapest and the dearest day so
   // far (before today), the long and the short that would close today, the best of each
-  // so far, and the page's verdict (a short wins only when strictly better). `money` is
-  // part b's [value of the shares at day 0, budget]: a long is of as many shares as the
-  // budget buys at the minimum, a short of the shares owned; without it, one share each.
-  const stockScan = (prices, money = null) => {
-    const owned = money && prices.length ? Math.floor(money[0] / prices[0]) : 1;
+  // so far, and the page's verdict (a short wins only when strictly better).
+  const stockScan = (prices) => {
     const frames = [];
     let minP = null, minI = null, maxP = null, maxI = null;
-    let lb = 0, lo = null, lc = null, lq = 0, sb = 0, so = null, sc = null;
+    let lb = 0, lo = null, lc = null, sb = 0, so = null, sc = null;
     prices.forEach((p, i) => {
       if (i === 0) { minP = p; minI = 0; maxP = p; maxI = 0; }
-      const qty = money ? Math.floor(money[1] / minP) : 1;
-      const longToday = qty * (p - minP), shortToday = owned * (maxP - p);
+      const longToday = p - minP, shortToday = maxP - p;
       const impL = longToday > lb, impS = shortToday > sb;
-      if (impL) { lb = longToday; lo = minI; lc = i; lq = qty; }
+      if (impL) { lb = longToday; lo = minI; lc = i; }
       if (impS) { sb = shortToday; so = maxI; sc = i; }
-      const fr = { i, p, minP, minI, maxP, maxI, qty, longToday, shortToday, impL, impS, lb, lo, lc, lq, sb, so, sc };
+      const fr = { i, p, minP, minI, maxP, maxI, longToday, shortToday, impL, impS, lb, lo, lc, sb, so, sc };
       if (p < minP) { minP = p; minI = i; }
       if (p > maxP) { maxP = p; maxI = i; }
       fr.minAfter = minP; fr.minIAfter = minI; fr.maxAfter = maxP; fr.maxIAfter = maxI;
       frames.push(fr);
     });
     const kind = sb > lb ? "short" : lb > 0 ? "long" : null;
-    const out = { frames, long: { best: lb, open: lo, close: lc, qty: lq }, short: { best: sb, open: so, close: sc, qty: sb > 0 ? owned : 0 }, kind };
-    if (money && prices.length) {
-      const start = money[0] + money[1], hold = owned * (prices[prices.length - 1] - prices[0]);
-      Object.assign(out, { owned, start, hold, final: start + hold + Math.max(lb, sb) });
-    }
-    return out;
+    return { frames, long: { best: lb, open: lo, close: lc }, short: { best: sb, open: so, close: sc }, kind };
+  };
+  // Part b (best_sum_fast): the same scan on [value of the shares at day 0, budget], where
+  // each trade is worth the final sum it leaves. A long that closes today buys with the cash
+  // at the minimum so far; a short sold every share at the maximum so far, and buys today
+  // with all the money only when the last price is higher (sq = 0: it stays with the cash).
+  // Day 0 closes nothing. lb and sb are the best sums so far, `hold` (no trade) at first.
+  const moneyScan = (prices, [value, budget]) => {
+    const start = value + budget, owned = Math.floor(value / prices[0]), cash = start - owned * prices[0];
+    const last = prices[prices.length - 1], hold = cash + owned * last;
+    const frames = [];
+    let minP = prices[0], minI = 0, maxP = prices[0], maxI = 0;
+    let lb = hold, lo = null, lc = null, lq = 0, sb = hold, so = null, sc = null, sq = 0;
+    prices.forEach((p, i) => {
+      const qty = Math.floor(cash / minP), money = cash + owned * maxP, buy = last > p ? Math.floor(money / p) : 0;
+      const longToday = hold + qty * (p - minP), shortToday = money + buy * (last - p);
+      const impL = i > 0 && longToday > lb, impS = i > 0 && shortToday > sb;
+      if (impL) { lb = longToday; lo = minI; lc = i; lq = qty; }
+      if (impS) { sb = shortToday; so = maxI; sc = buy ? i : null; sq = buy; }
+      const fr = { i, p, minP, minI, maxP, maxI, qty, money, buy, longToday, shortToday, impL, impS, lb, lo, lc, lq, sb, so, sc, sq };
+      if (p < minP) { minP = p; minI = i; }
+      if (p > maxP) { maxP = p; maxI = i; }
+      fr.minAfter = minP; fr.maxAfter = maxP;
+      frames.push(fr);
+    });
+    const kind = sb > lb ? "short" : lb > hold ? "long" : null;
+    return { frames, start, owned, cash, last, hold, kind, final: Math.max(lb, sb),
+      long: { best: lb, open: lo, close: lc, qty: lq }, short: { best: sb, open: so, close: sc, qty: sq } };
   };
   // The box's bounds: 2 to 30 days, each price a whole number from 1 to 20 (the chart's
   // y scale is fixed at 0..20, so a dragged point and a typed price share one scale).
@@ -47,12 +65,13 @@
     peak: { name: "שפל מאוחר", prices: [3, 9, 1, 2], title: "המחיר הנמוך בא אחרי הגבוה" },
     tie: { name: "תיקו", prices: [1, 5, 1], title: "לונג ושורט באותו רווח" },
   };
-  // Part b's: the best long per share is not the best in money (the page's trap), and a
-  // budget that does not buy one share.
+  // Part b's: a fall after the sale (no buying back), the best long per share that is not
+  // the best in money (the page's traps), and one that the long wins.
   const MONEY = [50, 40], MMAX = 500;
   const MONEY_TRAPS = {
+    fall: { name: "יורד בסוף", prices: [5, 8, 3, 9, 2, 1], money: [50, 40], title: "אחרי המכירה המניה ממשיכה לרדת, ולא כדאי לקנות בחזרה" },
     diff: { name: "ההפרש מטעה", prices: [4, 8, 2, 5], money: [0, 20], title: "הלונג הטוב למניה הוא לא הלונג הטוב בכסף" },
-    poor: { name: "תקציב קטן", prices: [5, 8, 3, 9, 2, 6], money: [50, 1], title: "התקציב לא מספיק למניה אחת" },
+    rise: { name: "הלונג מנצח", prices: [2, 8, 3], money: [10, 40], title: "הרבה מזומן ומעט מניות" },
   };
   const stockRandom = (n, rnd = Math.random) => Array.from({ length: n }, () => 1 + Math.floor(rnd() * PMAX));
   // The typed prices: whole numbers separated by spaces or commas. Returns the array, or
@@ -77,7 +96,7 @@
         `<label>${label} <input type="number" class="ex-num st-m ${cls}" data-m="${i}" min="0" max="${MMAX}" step="1" value="${MONEY[i]}" dir="ltr" inputmode="numeric" aria-label="${name}, 0 עד ${MMAX}"></label>`;
       box.innerHTML =
         `<div class="ex-controls">` +
-        (inMoney ? moneyField("st-value", "שווי המניות", 0, "שווי המניות לפי המחיר ביום 0") + moneyField("st-budget", "התקציב", 1, "התקציב לקניית מניות נוספות") : "") +
+        (inMoney ? moneyField("st-value", "שווי המניות", 0, "שווי המניות לפי המחיר ביום 0") + moneyField("st-budget", "התקציב", 1, "התקציב, המזומן בהתחלה") : "") +
         `<label>מספר ימים <input type="number" class="ex-num st-n" min="${NMIN}" max="${NMAX}" step="1" value="${PAGE.length}" dir="ltr" inputmode="numeric" aria-label="מספר הימים, ${NMIN} עד ${NMAX} : ״אקראי״ מגריל כמה מחירים"></label>` +
         `<label class="st-plab">המחירים <input type="text" class="ex-num st-prices" value="${PAGE.join(" ")}" dir="ltr" spellcheck="false" autocomplete="off" aria-label="המחירים לפי יום, מספרים מ-1 עד ${PMAX} מופרדים ברווחים או בפסיקים"></label></div>` +
         `<div class="ex-controls">` +
@@ -105,7 +124,7 @@
       const Y = (p) => Y1 - (p / PMAX) * (Y1 - Y0);
       const dayName = (i) => `יום ${i}`;
       const draw = () => {
-        const prices = st.prices, n = prices.length, sc = stockScan(prices, st.money);
+        const prices = st.prices, n = prices.length, sc = inMoney ? moneyScan(prices, st.money) : stockScan(prices);
         // the fields follow the prices (a drag, a draw, a preset, a link), not a play step,
         // so a field being typed into is only rewritten when the prices change
         const text = prices.join(" ");
@@ -137,15 +156,14 @@
         s += `<line class="axis" x1="${X0}" x2="${X1}" y1="${Y1}" y2="${Y1}"/></svg>`;
         chart.innerHTML = s;
         $(".ex-pos").textContent = `יום ${st.k} מתוך ${n}`;
-        // part a: the difference; part b: the shares times the difference
-        const gain = (q, a, b, v) => ltr(inMoney ? `${q} × (${a} − ${b}) = ${v}` : `${a} − ${b} = ${v}`);
-        const shares = (q) => (inMoney ? ` על ${counted(q, "מניה אחת", "מניות")}` : "");
+        if (inMoney) { moneyText(sc, fr, st.k >= n); return; }
+        const gain = (a, b, v) => ltr(`${a} − ${b} = ${v}`);
         let step;
         if (!fr) step = `לפני היום הראשון : המינימום והמקסימום עד כה הם המחיר של יום 0, והעסקה הטובה ביותר היא 0.`;
         else {
-          step = `${dayName(fr.i)} : המחיר ${ltr(fr.p)}. לונג שנסגר היום : ${gain(fr.qty, fr.p, fr.minP, fr.longToday)} (קנייה ב${dayName(fr.minI)})` +
+          step = `${dayName(fr.i)} : המחיר ${ltr(fr.p)}. לונג שנסגר היום : ${gain(fr.p, fr.minP, fr.longToday)} (קנייה ב${dayName(fr.minI)})` +
             (fr.impL ? ` <span class="wv-ok">✅ הלונג הטוב ביותר עד כה</span>` : fr.longToday <= 0 ? `, לא מרוויח` : `, לא עובר את ${ltr(fr.lb)}`) + `.`;
-          step += ` שורט שנסגר היום : ${gain(sc.owned, fr.maxP, fr.p, fr.shortToday)} (מכירה ב${dayName(fr.maxI)})` +
+          step += ` שורט שנסגר היום : ${gain(fr.maxP, fr.p, fr.shortToday)} (מכירה ב${dayName(fr.maxI)})` +
             (fr.impS ? ` <span class="wv-ok">✅ השורט הטוב ביותר עד כה</span>` : fr.shortToday <= 0 ? `, לא מרוויח` : `, לא עובר את ${ltr(fr.sb)}`) + `.`;
           const upd = [];
           if (fr.minAfter !== fr.minP) upd.push(`המינימום עד כה הופך ל-${ltr(fr.minAfter)}`);
@@ -153,16 +171,44 @@
           step += upd.length ? ` אחרי היום : ${upd.join(", ")}.` : ` המינימום והמקסימום עד כה לא משתנים.`;
         }
         $(".wv-step").innerHTML = step;
-        const L = fr ? { best: fr.lb, open: fr.lo, close: fr.lc, qty: fr.lq } : sc.long, S = fr ? { best: fr.sb, open: fr.so, close: fr.sc, qty: sc.owned } : sc.short;
-        let sum = L.best > 0 ? `הלונג הטוב ביותר : רווח ${ltr(L.best)}${shares(L.qty)}, קנייה ביום ${ltr(L.open)} ומכירה ביום ${ltr(L.close)}.` : `אין לונג שמרוויח.`;
-        sum += S.best > 0 ? ` השורט הטוב ביותר : רווח ${ltr(S.best)}${shares(S.qty)}, מכירה ביום ${ltr(S.open)} וקנייה בחזרה ביום ${ltr(S.close)}.` : ` אין שורט שמרוויח.`;
+        const L = fr ? { best: fr.lb, open: fr.lo, close: fr.lc } : sc.long, S = fr ? { best: fr.sb, open: fr.so, close: fr.sc } : sc.short;
+        let sum = L.best > 0 ? `הלונג הטוב ביותר : רווח ${ltr(L.best)}, קנייה ביום ${ltr(L.open)} ומכירה ביום ${ltr(L.close)}.` : `אין לונג שמרוויח.`;
+        sum += S.best > 0 ? ` השורט הטוב ביותר : רווח ${ltr(S.best)}, מכירה ביום ${ltr(S.open)} וקנייה בחזרה ביום ${ltr(S.close)}.` : ` אין שורט שמרוויח.`;
         if (st.k >= n) {
           const T = S.best > L.best ? S : L, name = S.best > L.best ? "שורט" : "לונג";
-          const trade = T.best > 0 ? `${name} ברווח ${ltr(T.best)}${shares(T.qty)}, ימים ${ltr(T.open)} ו-${ltr(T.close)}` : inMoney ? "בלי עסקה" : "רווח 0, בלי עסקה";
+          const trade = T.best > 0 ? `${name} ברווח ${ltr(T.best)}, ימים ${ltr(T.open)} ו-${ltr(T.close)}` : "רווח 0, בלי עסקה";
           sum += ` <span class="wv-ok">התשובה : ${trade}.</span>`;
           if (inMoney) sum += ` הסכום ההתחלתי ${ltr(sc.start)}, ההחזקה (${counted(sc.owned, "מניה אחת", "מניות")}) ${sc.hold < 0 ? "מורידה" : "מוסיפה"} ${ltr(Math.abs(sc.hold))} והעסקה מוסיפה ${ltr(T.best)} : <span class="wv-ok">הסכום הסופי ${ltr(sc.final)}, רווח ${ltr(sc.final - sc.start)}.</span>`;
         }
         $(".wv-sum").innerHTML = sum;
+      };
+      // part b's step line and summary: the final sum of the trade that ends today, and the
+      // best so far; at the end, the answer with its money, day by day
+      const moneyText = (sc, fr, done) => {
+        const best = () => ` <span class="wv-ok">✅ הסכום הטוב ביותר עד כה</span>`;
+        const shares = (q) => counted(q, "מניה אחת", "מניות");
+        const over = (x) => `, לא עובר את ${ltr(x)}`;
+        let step;
+        if (!fr) step = `בהתחלה יש ${shares(sc.owned)} ו-${ltr(sc.cash)} במזומן, ביחד ${ltr(sc.start)}. בלי עסקה הסכום ביום האחרון, במחיר ${ltr(sc.last)}, הוא ${ltr(sc.hold)}.`;
+        else if (fr.i === 0) step = `יום 0 : המחיר ${ltr(fr.p)}. עוד אין יום קודם, ולכן אין עסקה שנסגרת היום. המינימום והמקסימום עד כה הם ${ltr(fr.p)}.`;
+        else {
+          const diff = fr.p - fr.minP, was = sc.frames[fr.i - 1], top = Math.max(was.lb, was.sb);
+          step = `יום ${fr.i} : המחיר ${ltr(fr.p)}. לונג שנסגר היום : ${ltr(`${sc.hold} ${diff < 0 ? "−" : "+"} ${fr.qty} × ${Math.abs(diff)} = ${fr.longToday}`)}` +
+            (fr.longToday > top && fr.longToday >= fr.shortToday ? best() : over(top)) + `.` +
+            ` שורט : מוכרים ביום ${ltr(fr.maxI)} ויש ${ltr(fr.money)} במזומן. ` +
+            (fr.buy ? `המחיר האחרון ${ltr(sc.last)} גבוה מ-${ltr(fr.p)}, ולכן קונים ${shares(fr.buy)} : ${ltr(`${fr.money} + ${fr.buy} × ${sc.last - fr.p} = ${fr.shortToday}`)}`
+              : `המחיר האחרון ${ltr(sc.last)} לא גבוה מ-${ltr(fr.p)}, ולכן נשארים עם ${ltr(fr.money)}`) +
+            (fr.shortToday > top && fr.shortToday > fr.longToday ? best() : over(top)) + `.`;
+        }
+        $(".wv-step").innerHTML = step;
+        const B = fr || { lb: sc.hold, sb: sc.hold };
+        const short = B.sb > B.lb, sum = Math.max(B.lb, B.sb);
+        const deal = sum === sc.hold ? "בלי עסקה"
+          : short ? `שורט, מוכרים ${shares(sc.owned)} ביום ${ltr(B.so)} ` + (B.sq ? `וקונים ${ltr(B.sq)} ביום ${ltr(B.sc)}` : `ונשארים עם המזומן`)
+            : `לונג, קונים ${shares(B.lq)} ביום ${ltr(B.lo)} ומוכרים אותן ביום ${ltr(B.lc)}`;
+        $(".wv-sum").innerHTML = done
+          ? `<span class="wv-ok">התשובה : סכום סופי ${ltr(sum)}, רווח ${ltr(sum - sc.start)}.</span> העסקה : ${deal}. התחלנו מ-${ltr(sc.start)}.`
+          : `הטוב ביותר עד כה : ${deal}, סכום סופי ${ltr(sum)}.`;
       };
       const stop = () => { if (timer) clearInterval(timer); timer = null; play.textContent = "הפעלה"; };
       const setPrices = (p, k) => { stop(); err.textContent = ""; shown = null; st.prices = p; st.k = k === undefined ? p.length : k; draw(); };
@@ -256,8 +302,8 @@
   dvqExplorers.register({
     views: { stock: stockView },
     help: {
-      stock: "גוררים מחירים, מקלידים אותם או מגרילים כמה ימים שרוצים : ״היום הבא״ ו״הפעלה״ מריצים את הסריקה יום אחרי יום עם המינימום והמקסימום עד כה והעסקה הטובה ביותר. ״מלכודות״ טוענים מקרים שמפילים פתרון כמעט נכון. בתיבה של סעיף ב הרווח נמדד בכסף, ויש בה גם שווי מניות ותקציב.",
+      stock: "גוררים מחירים, מקלידים אותם או מגרילים כמה ימים שרוצים : ״היום הבא״ ו״הפעלה״ מריצים את הסריקה יום אחרי יום עם המינימום והמקסימום עד כה והעסקה הטובה ביותר. ״מלכודות״ טוענים מקרים שמפילים פתרון כמעט נכון. בתיבה של סעיף ב יש גם שווי מניות ותקציב, ולכל עסקה מחשבים את הסכום הסופי.",
     },
-    models: { stockScan, stockRandom, stockParse, stockTraps: TRAPS, stockMoneyTraps: MONEY_TRAPS },
+    models: { stockScan, moneyScan, stockRandom, stockParse, stockTraps: TRAPS, stockMoneyTraps: MONEY_TRAPS },
   });
 })();

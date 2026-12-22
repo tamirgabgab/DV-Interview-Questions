@@ -200,92 +200,132 @@ def test_part_a_traps():
       console.log(JSON.stringify([m.stockTraps, m.stockMoneyTraps]));""")
     assert got[0]["peak"]["prices"] == [3, 9, 1, 2] and got[0]["tie"]["prices"] == [1, 5, 1]
     assert (got[1]["diff"]["prices"], got[1]["diff"]["money"]) == ([4, 8, 2, 5], [0, 20])
-    assert got[1]["poor"]["money"] == [50, 1]
-
-
-def ledger(prices, stock_value, budget, plan):
-    """The money day by day: the shares and the cash of a plan, checked never to go below 0
-    (the budget is all the cash there is), and the final sum at the last price."""
-    shares = stock_value // prices[0]
-    cash = budget + stock_value - shares * prices[0]
-    spare = stock_value - shares * prices[0]
-    rows = [(shares, cash)]
-    if plan.kind:
-        sign = 1 if plan.kind == "long" else -1
-        for day, side in ((plan.open_i, sign), (plan.close_i, -sign)):
-            shares += side * plan.qty
-            cash -= side * plan.qty * prices[day]
-            rows.append((shares, cash))
-            assert shares >= 0 and cash >= spare, (prices, stock_value, budget, plan)
-    return rows, cash + shares * prices[-1]
+    assert (got[1]["fall"]["prices"], got[1]["fall"]["money"]) == ([5, 8, 3, 9, 2, 1], [50, 40])
+    assert (got[1]["rise"]["prices"], got[1]["rise"]["money"]) == ([2, 8, 3], [10, 40])
 
 
 def test_part_b_example():
-    """The example, its trace, the ledger table and the texts around them."""
+    """The example, the one that falls after the sale, the ledger, the trace table and the
+    traps' numbers."""
     prices = [5, 8, 3, 9, 2, 6]
-    for fn in ("best_plan_brute", "best_plan_fast"):
-        assert tuple(ns[fn](prices, 50, 40)) == (90, 180, 90, "long", 4, 5, 20)
-        assert ns[fn](prices, 50, 30)[2:] == (80, "short", 3, 4, 10)       # the box's task
-        assert ns[fn]([4, 8, 2, 5], 0, 20)[2:] == (30, "long", 2, 3, 10)   # the trap
-        assert ns[fn](prices, 50, 1).kind == "short"
-        assert tuple(ns[fn]([], 50, 40)) == (90, 90, 0, None, None, None, 0)
-    rows, final = ledger(prices, 50, 40, ns["best_plan_fast"](prices, 50, 40))
-    assert rows == [(10, 40), (30, 0), (10, 120)] and final == 180
-    mins, maxs = [5, 5, 5, 3, 3, 2], [5, 5, 8, 8, 9, 9]
-    assert [40 // m for m in mins] == [8, 8, 8, 13, 13, 20]
-    assert [40 // m * (p - m) for p, m in zip(prices, mins)] == [0, 24, -16, 78, -13, 80]
-    assert [10 * (m - p) for p, m in zip(prices, maxs)] == [0, -30, 50, -10, 70, 30]
+    for fn in ("best_sum_brute", "best_sum_fast"):
+        assert ns[fn](prices, 50, 40) == (390, 300)
+        assert ns[fn]([5, 8, 3, 9, 2, 1], 50, 40) == (130, 40)
+        assert ns[fn]([4, 8, 2, 5], 0, 20) == (50, 30)      # the trap of the profit per share
+        assert ns[fn]([2, 8, 3], 10, 40) == (175, 125)      # the box's "the long wins"
+        assert ns[fn]([], 50, 40) == (90, 0) and ns[fn]([7], 50, 40) == (90, 0)
+    assert 40 + 10 * 9 == 130 and 130 // 2 == 65 and 65 * 6 == 390 and 65 * 1 == 65
+    assert 10 * (9 - 5) == 40 and 65 * (6 - 2) == 260 and 40 + 260 == 300
+    assert 40 + 10 * 6 == 100 and 100 + 40 // 2 * (6 - 2) == 180
+    rows = []
+    lo = hi = prices[0]
+    for p in prices[1:]:
+        money = 40 + 10 * hi
+        rows.append((lo, hi, 40 // lo, 100 + 40 // lo * (p - lo), money, money // p if 6 > p else 0, money + money // p * max(0, 6 - p)))
+        lo, hi = min(lo, p), max(hi, p)
+    assert rows == [(5, 5, 8, 124, 90, 0, 90), (5, 8, 8, 84, 120, 40, 240), (3, 8, 13, 178, 120, 0, 120),
+                    (3, 9, 13, 87, 130, 65, 390), (2, 9, 20, 180, 130, 0, 130)]
     assert (20 // 4) * (8 - 4) == 20 and best_long([4, 8, 2, 5]) == (4, 0, 1)
 
 
+def every_trade(prices, value, budget):
+    """The best final sum over every pair of days and every quantity, a short of a part of
+    the shares too, by moving shares and cash day by day."""
+    owned = value // prices[0]
+    cash0 = value % prices[0] + budget
+    best = cash0 + owned * prices[-1]
+    for i in range(len(prices)):
+        for j in range(i + 1, len(prices)):
+            for k in range(cash0 // prices[i] + 1):
+                shares, cash = owned + k, cash0 - k * prices[i]
+                shares, cash = shares - k, cash + k * prices[j]
+                best = max(best, cash + shares * prices[-1])
+            for sold in range(owned + 1):
+                cash = cash0 + sold * prices[i]
+                for k in range(cash // prices[j] + 1):
+                    best = max(best, cash - k * prices[j] + (owned - sold + k) * prices[-1])
+    return best
+
+
 def test_part_b_fast_matches_brute():
-    """Every pair of days and every quantity against the single pass, the ledger against the
-    final sum, a profit that is never negative, and the two follow-ups on the same rules."""
+    """The page's brute force against the single pass, and both against every trade there is
+    (a part of the shares sold does not help, the follow-up); never a loss."""
     rng = random.Random(62)
-    for _ in range(3000):
-        prices = [rng.randint(1, 20) for _ in range(rng.randint(1, 8))]
-        value, budget = rng.randint(0, 80), rng.randint(0, 80)
-        brute, fast = ns["best_plan_brute"](prices, value, budget), ns["best_plan_fast"](prices, value, budget)
-        assert brute[:3] == fast[:3], (prices, value, budget)
-        for plan in (brute, fast):
-            assert plan.start == value + budget and plan.final - plan.start == plan.profit >= 0
-            assert ledger(prices, value, budget, plan)[1] == plan.final
-            assert plan.kind is None or plan.open_i < plan.close_i and plan.qty > 0
-        # selling the shares for good is the short that buys them back on the last day
-        owned = value // prices[0]
-        assert value + budget + owned * (max(prices) - prices[0]) <= fast.final
+    for t in range(3000):
+        small = t % 3 == 0
+        prices = [rng.randint(1, 12 if small else 20) for _ in range(rng.randint(1, 5 if small else 8))]
+        value, budget = rng.randint(0, 30 if small else 80), rng.randint(0, 25 if small else 80)
+        fast = ns["best_sum_fast"](prices, value, budget)
+        assert ns["best_sum_brute"](prices, value, budget) == fast, (prices, value, budget)
+        assert fast[1] == fast[0] - value - budget >= 0
+        if small:
+            assert every_trade(prices, value, budget) == fast[0], (prices, value, budget)
 
 
 def test_part_b_followups():
-    """One long and one short add up (80 + 70, and 10 of the holding); with parts of shares
-    the longs 3 to 9 and 2 to 6 both give 80, and with whole shares 78 and 80."""
+    """Trades on every day: all in when tomorrow is dearer gives 90, 144, 432, 1296 and is the
+    best of every quantity on every day; with parts of shares the longs 3 to 9 and 2 to 6
+    both gain 80 (78 and 80 with whole shares) and the short stays 390."""
     from fractions import Fraction
+    from functools import cache
 
-    prices = [5, 8, 3, 9, 2, 6]
-    assert max(40 // prices[i] * (prices[j] - prices[i]) for i in range(6) for j in range(i + 1, 6)) == 80
-    assert 10 * ns["max_profit_fast"](prices)[0] == 70 and 80 + 70 + 10 * (6 - 5) == 160
+    def daily(prices, money):
+        sums = [money]
+        for p, q in zip(prices, prices[1:]):
+            if q > p:
+                money += money // p * (q - p)
+                sums.append(money)
+        return sums
+
+    ex = [5, 8, 3, 9, 2, 6]
+    assert daily(ex, 90) == [90, 144, 432, 1296]
+    rng = random.Random(64)
+    for _ in range(300):
+        prices = [rng.randint(1, 8) for _ in range(rng.randint(1, 5))]
+
+        @cache
+        def best(day, money, prices=tuple(prices)):
+            if day == len(prices) - 1:
+                return money
+            p, q = prices[day], prices[day + 1]
+            return max(best(day + 1, money + k * (q - p)) for k in range(money // p + 1))
+
+        money = rng.randint(0, 12)
+        assert daily(prices, money)[-1] == best(0, money), (prices, money)
     assert [40 * (Fraction(b, a) - 1) for a, b in ((3, 9), (2, 6))] == [80, 80]
     assert [40 // a * (b - a) for a, b in ((3, 9), (2, 6))] == [78, 80]
+    assert 130 * Fraction(6, 2) == 390
 
 
 def test_explorer_money_matches_page_code():
-    """Part b's box: its scan in money against best_plan_fast."""
+    """Part b's box: its final sum against best_sum_fast, and the trade it names, played with
+    shares and cash, gives that sum."""
     import json
 
     from page_tests import explorer_require, node_json
 
     rng = random.Random(63)
-    cases = [([5, 8, 3, 9, 2, 6], [50, 40]), ([5, 8, 3, 9, 2, 6], [50, 30]), ([4, 8, 2, 5], [0, 20]), ([5, 8, 3, 9, 2, 6], [50, 1])]
+    cases = [([5, 8, 3, 9, 2, 6], [50, 40]), ([5, 8, 3, 9, 2, 1], [50, 40]), ([4, 8, 2, 5], [0, 20]), ([2, 8, 3], [10, 40]), ([9, 1], [50, 0])]
     cases += [([rng.randint(1, 20) for _ in range(rng.randint(2, 12))], [rng.randint(0, 500), rng.randint(0, 500)]) for _ in range(300)]
     got = node_json(f"""
       const m = {explorer_require()};
-      console.log(JSON.stringify({json.dumps(cases)}.map(([p, money]) => m.stockScan(p, money))));""")
+      console.log(JSON.stringify({json.dumps(cases)}.map(([p, money]) => m.moneyScan(p, money))));""")
+    assert [(g["kind"], g["final"]) for g in got[:5]] == [("short", 390), ("short", 130), ("long", 50), ("long", 175), ("short", 50)]
     for (prices, (value, budget)), sc in zip(cases, got):
-        plan = ns["best_plan_fast"](prices, value, budget)
-        assert (sc["start"], sc["final"], sc["kind"]) == (plan.start, plan.final, plan.kind), prices
-        if plan.kind:
-            side = sc[plan.kind]
-            assert (side["open"], side["close"], side["qty"]) == (plan.open_i, plan.close_i, plan.qty), prices
+        final, profit = ns["best_sum_fast"](prices, value, budget)
+        assert (sc["final"], sc["final"] - sc["start"]) == (final, profit), prices
+        shares, cash = value // prices[0], value % prices[0] + budget
+        if sc["kind"] == "long":
+            t = sc["long"]
+            assert t["open"] < t["close"] and 0 < t["qty"] <= cash // prices[t["open"]]
+            cash += t["qty"] * (prices[t["close"]] - prices[t["open"]])
+        elif sc["kind"] == "short":
+            t = sc["short"]
+            cash, shares = cash + shares * prices[t["open"]], 0
+            if t["qty"]:
+                assert t["open"] < t["close"] and t["qty"] <= cash // prices[t["close"]]
+                cash, shares = cash - t["qty"] * prices[t["close"]], t["qty"]
+        assert cash + shares * prices[-1] == final, prices
 
 
 def test_followup_numbers():
