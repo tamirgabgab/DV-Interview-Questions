@@ -919,6 +919,20 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
 - Boxes: up to 1.6 s of work after a slider is let go (0018, 0019, 0021); very long runs at
   d = 0 or q = 1 in 0027 and 0028; 0032 never explains F, W, G, C.
 
+**From the UX review of 2026-12-22, proposed to the owner, nothing started.**
+
+- Desktop width: at 1440 px a question's right sidebar holds one link while the code gets about
+  600 px. On two thirds of the pages 180 of 226 code blocks scroll sideways; with that sidebar
+  hidden (tried with injected CSS only) 22 do.
+- A box on a phone: 1 of 38 sampled fits a screen (median 1265 px), the fields come before the
+  figure. The "next" button with the figure fits in 19 of 20: fold the fields.
+- Bugs: on the 5 pages without parts the sticky signal line runs over the text and the round
+  "solved" button covers it (`.part-nav.pn-fixed`); "my map" explains keys on a phone.
+- The home page of a returning reader: "continue" is at 1805 px on a phone, 907 on a desktop.
+- A question on a phone: the statement starts at 552 of 844 px.
+- `paths/` and `tags/`: the map comes before the list (the list at 1611 and 1130 px on a phone).
+- The header: "#" (quick jump) beside the search, "0 stars 0 forks".
+
 **The old backlog is cancelled (the owner, 2026-11-21).** Everything that was open here
 moved, as it stood, to [`HANDOFF-archive-4.md`](HANDOFF-archive-4.md): the rest of N11
 (the stylesheet split, `defer`, line-number tables, the 14 pages over 8,000 elements), the
