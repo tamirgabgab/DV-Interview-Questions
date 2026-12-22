@@ -873,6 +873,7 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
     the owner: with 60 two longs tie at 120. `best_plan_brute` tries every quantity too, and
     the test walks the money day by day. The box is `data-kind="stock" data-mode="money"`; a
     copied link of the old long-only box opens part A's.
+    On `main` as da594ca and live on 2026-12-22, the page and its box checked.
 
 ---
 
