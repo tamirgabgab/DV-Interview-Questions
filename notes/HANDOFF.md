@@ -896,6 +896,8 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
     (`best_sum_brute`, `best_sum_fast`). The example is now 390 and 300 (it was a long, 180
     and 90); with 1 as the last price it is 130 and 40, without buying back. The box scans in
     final sums (`moneyScan`). The test also tries a short of a part of the shares: it never helps.
+    237 and 238 are on `main` as f7a7f48 and live on 2026-12-22, checked on 0006, paths and tags
+    (390 and 1440 px, light and dark).
 
 ---
 
