@@ -25,3 +25,10 @@
 .md-typeset .explorer .cg-bar.is-net { background: var(--viz-s1); }
 .md-typeset .explorer .cg-plan.is-best .cg-bar.is-net { background: var(--viz-s3); }
 .md-typeset .explorer .cg-val { text-align: left; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* On a phone the four or five columns fit without a sideways scroll. */
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .explorer .cg-days :is(th, td) { padding-inline: 0.28rem; }
+  .md-typeset .explorer .cg-days table { width: 100%; }
+  .md-typeset .explorer .cg-title { margin-top: 0.6rem; }
+}

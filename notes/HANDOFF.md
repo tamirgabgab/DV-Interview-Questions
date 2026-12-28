@@ -910,7 +910,7 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
     rate); the owner asked for both on the page. The reference `q0116.plan()` is checked
     against an exhaustive search with partial trades. Without the "no buying" rule the DP is
     not optimal (double shorts), so the rule is in the question. Box `capgain` (tax, short).
-    `docs/graph.html` was drawn with an older graphifyy: 0.9.137 adds English controls.
+    `docs/graph.html` is drawn with graphifyy 0.9.100: 0.9.137 adds English controls to it.
 
 ---
 
