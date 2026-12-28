@@ -1,7 +1,7 @@
 # DV Interview Questions
 
 Design Verification (DV) job interview questions, with the math, probability and logic
-puzzles that come up in the same interviews: <!-- n:all -->115<!-- /n --> questions at three levels, each with a full
+puzzles that come up in the same interviews: <!-- n:all -->116<!-- /n --> questions at three levels, each with a full
 solution in Hebrew, tested code and an interactive box.
 
 ## The site
@@ -18,7 +18,7 @@ with [graphify](https://pypi.org/project/graphifyy/)); click a question for a li
   can filter by level, difficulty, kind and topic, and a random question
 - By level: [student](https://tamirgabgab.github.io/DV-Interview-Questions/questions/student/) (<!-- n:student -->14<!-- /n -->),
   [junior](https://tamirgabgab.github.io/DV-Interview-Questions/questions/junior/) (<!-- n:junior -->72<!-- /n -->),
-  [senior](https://tamirgabgab.github.io/DV-Interview-Questions/questions/senior/) (<!-- n:senior -->29<!-- /n -->)
+  [senior](https://tamirgabgab.github.io/DV-Interview-Questions/questions/senior/) (<!-- n:senior -->30<!-- /n -->)
 - [Study paths](https://tamirgabgab.github.io/DV-Interview-Questions/paths/): <!-- n:paths -->13<!-- /n --> paths of a
   few questions on one topic, in the order to solve them
 - [Topics](https://tamirgabgab.github.io/DV-Interview-Questions/tags/) and

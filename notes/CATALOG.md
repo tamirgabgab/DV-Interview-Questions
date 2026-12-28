@@ -1,6 +1,6 @@
 # Catalog
 
-All 115 questions, with links to their pages on the [live site](https://tamirgabgab.github.io/DV-Interview-Questions/). Written by
+All 116 questions, with links to their pages on the [live site](https://tamirgabgab.github.io/DV-Interview-Questions/). Written by
 `python tools/build/catalog.py` from the pages' front matter; do not edit by hand.
 
 | Id | Question | Level |
@@ -120,3 +120,4 @@ All 115 questions, with links to their pages on the [live site](https://tamirgab
 | 0113 | [הטסט שנגמר בזמן 0](https://tamirgabgab.github.io/DV-Interview-Questions/questions/junior/0113-phases-and-objections/) | junior (ג'וניור) |
 | 0114 | [סנכרון שני agents ב-virtual sequence](https://tamirgabgab.github.io/DV-Interview-Questions/questions/senior/0114-virtual-sequence/) | senior (סניור) |
 | 0115 | [ה-monitor שרואה שגיאות שלא קיימות](https://tamirgabgab.github.io/DV-Interview-Questions/questions/senior/0115-monitor-sampling-race/) | senior (סניור) |
+| 0116 | [מסחר במניה עם מס רווחי הון – לונג, מזומן ושורט](https://tamirgabgab.github.io/DV-Interview-Questions/questions/senior/0116-stock-trading-with-tax/) | senior (סניור) |

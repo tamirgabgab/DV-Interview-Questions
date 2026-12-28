@@ -898,6 +898,19 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
     final sums (`moneyScan`). The test also tries a short of a part of the shares: it never helps.
     237 and 238 are on `main` as f7a7f48 and live on 2026-12-22, checked on 0006, paths and tags
     (390 and 1440 px, light and dark).
+239. **Question 0116, trading a stock with a capital gains tax (session 36, 2026-12-28).** The
+    owner asked for a general version of 0006: all the prices known, a tax on every gain, a
+    risk-free rate on cash, Python and SystemVerilog, a box. Senior, medium. Part a: the known
+    two-state DP (`best_return_no_tax`) breaks with a tax, since the next tax depends on the
+    buy price, so `best_return` tries every buy day, O(n^2). Part b, the owner's rules: a short
+    only on the day the shares are sold, of the same number, after holding them a day; the
+    money of the own shares earns the rate, the borrowed shares' money is locked; no buying
+    while the short is open; losses are not offset. `best_return_short` is O(n^3), and
+    `best_return_short_fast` O(n^2) (a stack of sell days per buy day, lines in the accumulated
+    rate); the owner asked for both on the page. The reference `q0116.plan()` is checked
+    against an exhaustive search with partial trades. Without the "no buying" rule the DP is
+    not optimal (double shorts), so the rule is in the question. Box `capgain` (tax, short).
+    `docs/graph.html` was drawn with an older graphifyy: 0.9.137 adds English controls.
 
 ---
 

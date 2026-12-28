@@ -1,0 +1,27 @@
+/* Question 0116, trading with a capital gains tax: the box of explorer/capgain.js (cg-*).
+   The chart is 0006's (st-*); the days in cash run along the axis. Under it the DP's table,
+   the best way of a day in green, and beside it the plans, each with a bar before the tax
+   and one after it. Colours from the palette only. */
+
+.md-typeset .explorer[data-kind="capgain"] .st-err { flex: 1 1 100%; min-height: 0; margin: 0; }
+.md-typeset .explorer[data-kind="capgain"] .st-err:empty { display: none; }
+.md-typeset svg .cg-cash { stroke: var(--viz-s3); stroke-width: 6; stroke-linecap: round; }
+.md-typeset .viz-legend i.cg-key-cash { background: var(--viz-s3); }
+.md-typeset .explorer .cg-days { overflow-x: auto; margin-top: 0.4rem; }
+.md-typeset .explorer .cg-days table { display: table; margin: 0; border-collapse: collapse; font-size: 0.68rem; }
+.md-typeset .explorer .cg-days :is(th, td) { min-width: 0; padding: 0.14rem 0.55rem; border: 1px solid var(--viz-grid); text-align: center; color: var(--viz-ink); font-variant-numeric: tabular-nums; height: 1.5rem; }
+.md-typeset .explorer .cg-days tr.is-now td { background: color-mix(in srgb, var(--viz-s3) 12%, var(--md-default-bg-color)); }
+.md-typeset .explorer .cg-days tr td.is-best { background: var(--diff-easy-bg); color: var(--diff-easy); font-weight: 700; }
+
+.md-typeset .explorer .cg-title { margin: 0 0 0.3rem; font-weight: 700; font-size: 0.72rem; }
+.md-typeset .explorer .cg-plan { padding: 0.3rem 0.5rem; margin: 0 0 0.35rem; border: 1px solid var(--site-card-border); border-radius: var(--radius-s); }
+.md-typeset .explorer .cg-plan.is-best { border-color: var(--diff-easy); }
+.md-typeset .explorer .cg-plan p { margin: 0; font-size: 0.66rem; line-height: 1.5; }
+.md-typeset .explorer .cg-name span { color: var(--viz-text); }
+.md-typeset .explorer p.cg-row { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr) 3.4rem; align-items: center; gap: 0.4rem; }
+.md-typeset .explorer .cg-track { display: block; height: 0.5rem; border-radius: 0.25rem; background: var(--viz-grid); overflow: hidden; }
+.md-typeset .explorer .cg-bar { display: block; height: 100%; border-radius: 0.25rem; }
+.md-typeset .explorer .cg-bar.is-gross { background: var(--viz-text); opacity: 0.55; }
+.md-typeset .explorer .cg-bar.is-net { background: var(--viz-s1); }
+.md-typeset .explorer .cg-plan.is-best .cg-bar.is-net { background: var(--viz-s3); }
+.md-typeset .explorer .cg-val { text-align: left; font-weight: 700; font-variant-numeric: tabular-nums; }

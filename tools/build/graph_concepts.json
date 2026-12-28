@@ -2681,6 +2681,29 @@
      "why": "the scoreboard that reports the false mismatches"
     }
    ]
+  },
+  "0116": {
+   "core": [
+    "dynamic_programming",
+    "invariant"
+   ],
+   "secondary": [
+    "monotonicity",
+    "brute_force_enumeration",
+    "reference_model"
+   ],
+   "related": [
+    {
+     "id": "0006",
+     "explicit": true,
+     "why": "one trade without a tax; this one adds the tax, interest and many trades"
+    },
+    {
+     "id": "0084",
+     "explicit": true,
+     "why": "the same step from a quadratic DP over all previous days to a kept structure"
+    }
+   ]
   }
  }
 }
