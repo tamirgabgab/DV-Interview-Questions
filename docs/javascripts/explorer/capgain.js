@@ -59,7 +59,8 @@
     out.push(plan("hold", [[0, p.length - 1, null]]), plan("cash", []));
     return out;
   };
-  // A random walk: every day up or down by at most a fifth.
+  // A random walk: every day up or down by at most a fifth. The first days do not depend
+  // on n, so a longer array of the same seed continues the shorter one.
   const cgRandom = (rnd, n = 7) => {
     const p = [100];
     while (p.length < n) p.push(Math.max(20, Math.min(PMAX, Math.round(p[p.length - 1] * (0.8 + 0.42 * rnd())))));
@@ -106,10 +107,11 @@
         `<label>${label} <input type="range" class="${cls}" min="0" max="${max}" step="${step}" value="${value}" dir="ltr" aria-label="${label} באחוזים"><output class="${cls}-out">${value}%</output></label>`;
       box.innerHTML =
         `<div class="ex-controls">` + slider("cg-tax", "מס על רווח", 60, 1, PAGE.tax) + slider("cg-rate", "ריבית ליום", 10, 0.5, PAGE.rate) +
-        `<label class="st-plab">המחירים <input type="text" class="ex-num st-prices" value="${PAGE.prices.join(" ")}" dir="ltr" spellcheck="false" autocomplete="off" aria-label="המחירים לפי יום, ${NMIN} עד ${NMAX} מספרים שלמים מ-${PMIN} עד ${PMAX}, מופרדים ברווחים או בפסיקים"></label><p class="fl-err st-err" aria-live="polite"></p></div>` +
+        `<label>אורך המערך <input type="range" class="cg-len" min="${NMIN}" max="${NMAX}" step="1" value="${PAGE.prices.length}" dir="ltr" aria-label="אורך המערך, ${NMIN} עד ${NMAX}. שינוי מגריל מחירים באורך הזה"><output class="cg-len-out"></output></label>` +
+        `<button type="button" class="md-button cg-draw">מערך אקראי</button></div>` +
+        `<div class="ex-controls"><label class="st-plab">המחירים <input type="text" class="ex-num st-prices" value="${PAGE.prices.join(" ")}" dir="ltr" spellcheck="false" autocomplete="off" aria-label="המחירים לפי יום, ${NMIN} עד ${NMAX} מספרים שלמים מ-${PMIN} עד ${PMAX}, מופרדים ברווחים או בפסיקים"></label><p class="fl-err st-err" aria-live="polite"></p></div>` +
         `<div class="ex-controls"><span class="wv-presets">דוגמאות\u00a0: ` + Object.entries(ex).map(([k, t]) =>
-          `<button type="button" class="md-button ex-preset" data-p="${k}" title="${t.title}">${t.name}</button>`).join(" ") +
-        ` <button type="button" class="md-button ex-preset" data-p="random">אקראי</button></span></div>` +
+          `<button type="button" class="md-button ex-preset" data-p="${k}" title="${t.title}">${t.name}</button>`).join(" ") + `</span></div>` +
         `<div class="ex-controls ex-play-row">` +
         `<button type="button" class="md-button md-button--primary ex-next">היום הבא</button>` +
         `<button type="button" class="md-button ex-prev">היום הקודם</button>` +
@@ -123,7 +125,7 @@
         `<div class="cg-plans" data-steady></div>` +
         `<p class="ex-summary wv-sum"></p>`;
       const $ = (sel) => box.querySelector(sel);
-      const taxEl = $(".cg-tax"), rateEl = $(".cg-rate"), pField = $(".st-prices"), err = $(".st-err"), chart = $(".cg-chart");
+      const taxEl = $(".cg-tax"), rateEl = $(".cg-rate"), lenEl = $(".cg-len"), pField = $(".st-prices"), err = $(".st-err"), chart = $(".cg-chart");
       const W = 640, H = 270, X0 = 44, X1 = W - 18, Y0 = 26, Y1 = H - 32;
       const X = (i) => X0 + ((i + 0.5) / st.prices.length) * (X1 - X0);
       const Y = (p) => Y1 - (p / st.top) * (Y1 - Y0);
@@ -186,6 +188,7 @@
         st.k = Math.min(st.k, n - 1);
         $(".cg-tax-out").textContent = `${taxEl.value}%`;
         $(".cg-rate-out").textContent = `${rateEl.value}%`;
+        $(".cg-len-out").textContent = lenEl.value = n;
         const days = cgSolve(st.prices, tax, rate, short), plans = cgPlans(st.prices, tax, rate, short);
         drawChart(days, st.k);
         drawDays(days);
@@ -203,17 +206,20 @@
         step: () => { st.k += 1; draw(); }, done: () => st.k >= st.prices.length - 1, restart: () => { st.k = 0; draw(); },
       });
       const setPrices = (p) => { stop(); err.textContent = ""; st.prices = p.slice(); st.k = p.length - 1; pField.value = p.join(" "); scale(); draw(); };
-      const seed = seedControls(box, $(".wv-presets"), (rng) => setPrices(cgRandom(rng)));
+      const seed = seedControls(box, $(".cg-draw"), (rng) => setPrices(cgRandom(rng, Number(lenEl.value))));
+      // prices that did not come from the draw: the link and the saved state take the field
+      const ownPrices = () => { box.dvqSeed.input.value = ""; box.dvqSeedAt = 0; };
+      $(".cg-draw").addEventListener("click", () => seed.draw());
+      lenEl.addEventListener("input", () => { const v = Number(box.dvqSeed.input.value); if (v) box.dvqSeed.runSeed(v); else seed.draw(); });
       [taxEl, rateEl].forEach((el) => el.addEventListener("input", () => { stop(); draw(); }));
       pField.addEventListener("change", () => {
         const v = cgParse(pField.value);
         if (typeof v === "string") { err.textContent = `המחירים\u00a0: ${v}`; return; }
-        setPrices(v);
+        ownPrices(); setPrices(v);
       });
       box.querySelectorAll(".ex-preset").forEach((b) => b.addEventListener("click", () => {
         const t = ex[b.dataset.p];
-        if (!t) { seed.draw(); return; }
-        taxEl.value = t.tax; rateEl.value = t.rate; setPrices(t.prices);
+        taxEl.value = t.tax; rateEl.value = t.rate; ownPrices(); setPrices(t.prices);
       }));
       const go = (k) => { stop(); st.k = Math.max(0, Math.min(st.prices.length - 1, k)); draw(); };
       $(".ex-next").addEventListener("click", () => go(st.k + 1));
@@ -226,7 +232,7 @@
       const move = (i, v) => {
         const p = Math.max(PMIN, Math.min(PMAX, v));
         if (p === st.prices[i]) return;
-        stop(); err.textContent = ""; st.prices[i] = p; pField.value = st.prices.join(" "); draw();
+        stop(); ownPrices(); err.textContent = ""; st.prices[i] = p; pField.value = st.prices.join(" "); draw();
         chart.querySelector(`.st-pt[data-i="${i}"]`).focus({ preventScroll: true });
       };
       chart.addEventListener("pointerdown", (e) => {
@@ -250,7 +256,7 @@
         if (!g || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
         e.preventDefault(); e.stopPropagation();
         const i = Number(g.dataset.i), v = st.prices[i] + arrowStep(e);
-        if (v > st.top || v < st.top / 3) { st.prices[i] = Math.max(PMIN, Math.min(PMAX, v)); scale(); pField.value = st.prices.join(" "); draw(); chart.querySelector(`.st-pt[data-i="${i}"]`).focus({ preventScroll: true }); } else move(i, v);
+        if (v > st.top || v < st.top / 3) { ownPrices(); st.prices[i] = Math.max(PMIN, Math.min(PMAX, v)); scale(); pField.value = st.prices.join(" "); draw(); chart.querySelector(`.st-pt[data-i="${i}"]`).focus({ preventScroll: true }); } else move(i, v);
       });
       scale();
       draw();
@@ -261,7 +267,7 @@
     views: { capgain: capgainView },
     cols: { capgain: { side: ".cg-plans" } },
     help: {
-      capgain: "קובעים את המס ואת הריבית, ומקלידים מחירים, גוררים אותם על הגרף או בוחרים דוגמה. כל צעד הוא יום אחד\u00a0: הטבלה מראה כמה כסף יש על כל 100 ₪ בכל דרך להגיע למזומן, והירוק הוא הטוב ביותר. הגרף מראה את התוכנית שמגיעה לסכום הזה. ליד הגרף יש השוואה בין תוכניות, לפני מס ואחריו.",
+      capgain: "קובעים את המס ואת הריבית, ומקלידים מחירים, גוררים אותם על הגרף או בוחרים דוגמה. המחוון של האורך והכפתור ״מערך אקראי״ מגרילים מחירים. כל צעד הוא יום אחד\u00a0: הטבלה מראה כמה כסף יש על כל 100 ₪ בכל דרך להגיע למזומן, והירוק הוא הטוב ביותר. הגרף מראה את התוכנית שמגיעה לסכום הזה. ליד הגרף יש השוואה בין תוכניות, לפני מס ואחריו.",
     },
     models: { cgSolve, cgTrades, cgRun, cgPlans, cgRandom, cgParse, cgExamples: EXAMPLES },
   });

@@ -912,6 +912,10 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
     not optimal (double shorts), so the rule is in the question. Box `capgain` (tax, short).
     `docs/graph.html` is drawn with graphifyy 0.9.100: 0.9.137 adds English controls to it.
     On `main` as eadf7a3 and live on 2026-12-28, checked at 390 and 1440 px, light and dark.
+    Then the owner asked for random arrays of a chosen length: a length slider (2 to 12) that
+    draws, and a button for a new draw; the same seed keeps its first days at every length.
+    An example, a typed or a dragged price now drops the seed, so the box's link keeps the
+    prices on the screen (before, it replayed the last draw over them).
 
 ---
 

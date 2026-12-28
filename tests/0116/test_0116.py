@@ -212,3 +212,18 @@ def test_box_typed_prices():
       const m = {explorer_require()};
       console.log(JSON.stringify({json.dumps(list(ok) + bad)}.map((t) => m.cgParse(t))));""")
     assert got[:2] == list(ok.values()) and all(isinstance(r, str) for r in got[2:])
+
+
+def test_box_random_arrays():
+    """Every length has that many legal prices, and a longer array continues a shorter one."""
+    got = node_json(f"""
+      const m = {explorer_require()};
+      const rng = (s) => () => {{ s = (s * 16807) % 2147483647; return s / 2147483647; }};
+      const out = [];
+      for (let seed = 1; seed <= 60; seed++) out.push(Array.from({{ length: 11 }}, (_, k) => m.cgRandom(rng(seed * 7919), k + 2)));
+      console.log(JSON.stringify(out));""")
+    for arrays in got:
+        assert [len(p) for p in arrays] == list(range(2, 13))
+        assert all(1 <= x <= 400 for p in arrays for x in p)
+        assert all(b[:-1] == a for a, b in zip(arrays, arrays[1:]))
+    assert len({tuple(arrays[-1]) for arrays in got}) == 60
