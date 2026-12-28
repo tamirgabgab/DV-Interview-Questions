@@ -911,6 +911,7 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
     against an exhaustive search with partial trades. Without the "no buying" rule the DP is
     not optimal (double shorts), so the rule is in the question. Box `capgain` (tax, short).
     `docs/graph.html` is drawn with graphifyy 0.9.100: 0.9.137 adds English controls to it.
+    On `main` as eadf7a3 and live on 2026-12-28, checked at 390 and 1440 px, light and dark.
 
 ---
 
