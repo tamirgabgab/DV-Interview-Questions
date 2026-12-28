@@ -1,10 +1,14 @@
 # Change the prices, the tax and the rate, and press Run
-prices, tax, rate = [100, 200, 196, 300], 0.25, 0.01
+stocks = [
+    [100, 130, 100, 95, 160],  # stock 1, day by day
+    [80, 70, 40, 60, 100],  # stock 2
+]
+tax, rate = 0.25, 0.01
 
-print("no tax:  ", round(best_return_no_tax(prices, rate), 4))  # 2.0918
-print("part a:  ", round(best_return(prices, tax, rate), 4))  # 1.5
-print("part b:  ", round(best_return_short(prices, tax, rate), 4))  # 1.5128
-print("O(n^2):  ", round(best_return_short_fast(prices, tax, rate), 4))  # 1.5128
+print("no tax:  ", round(best_return_no_tax(stocks, rate), 4))  # 2.3171
+print("part a:  ", round(best_return(stocks, tax, rate), 4))  # 1.6292
+print("part b:  ", round(best_return_short(stocks, tax, rate), 4))  # 2.1073
+print("fast:    ", round(best_return_short_fast(stocks, tax, rate), 4))  # 2.1073
 
-print("206 last:", round(best_return([100, 200, 196, 206], tax, rate), 4))  # 0.8351
-print("deep:    ", round(best_return_short([100, 200, 100, 300], tax, 0), 4))  # 5.25
+print("stock 1: ", round(best_return(stocks[:1], tax, rate), 4))  # 0.8909
+print("stock 2: ", round(best_return(stocks[1:], tax, rate), 4))  # 1.1677

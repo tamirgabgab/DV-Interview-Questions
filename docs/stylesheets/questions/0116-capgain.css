@@ -7,12 +7,31 @@
 .md-typeset .explorer[data-kind="capgain"] .st-err:empty { display: none; }
 .md-typeset svg .cg-cash { stroke: var(--viz-s3); stroke-width: 6; stroke-linecap: round; }
 .md-typeset .viz-legend i.cg-key-cash { background: var(--viz-s3); }
+/* the stocks: 1 blue, 2 orange, 3 purple; a short is dashed in its stock's colour */
+.md-typeset svg .cg-s0 { stroke: var(--viz-s1); }
+.md-typeset svg .cg-s1 { stroke: var(--viz-s2); }
+.md-typeset svg .cg-s2 { stroke: var(--viz-s4); }
+.md-typeset svg .st-trade.is-short { stroke-dasharray: 7 11; }
+.md-typeset .viz-legend i.cg-k0 { background: var(--viz-s1); }
+.md-typeset .viz-legend i.cg-k1 { background: var(--viz-s2); }
+.md-typeset .viz-legend i.cg-k2 { background: var(--viz-s4); }
+.md-typeset .viz-legend i.cg-key-short { background: repeating-linear-gradient(90deg, var(--viz-ink) 0 3px, transparent 3px 6px); }
+.md-typeset .explorer .cg-chart .st-price { stroke-opacity: 0.75; }
+.md-typeset svg .cg-p0.is-seen circle { fill: var(--viz-s1); stroke: var(--viz-s1); }
+.md-typeset svg .cg-p1.is-seen circle { fill: var(--viz-s2); stroke: var(--viz-s2); }
+.md-typeset svg .cg-p2.is-seen circle { fill: var(--viz-s4); stroke: var(--viz-s4); }
+.md-typeset svg .st-pt circle.cg-hit { fill: transparent; stroke: none; }
+.md-typeset svg .st-pt.is-cur circle:not(.cg-hit) { stroke: var(--viz-ink); stroke-width: 2; }
+.md-typeset svg .st-pt:focus-visible circle:not(.cg-hit) { stroke: var(--site-focus-ring); stroke-width: 4; }
+.md-typeset .cg-chart svg .st-pt text { paint-order: stroke; stroke: var(--md-default-bg-color); stroke-width: 3px; }
+.md-typeset .explorer .cg-fields label[hidden] { display: none; }
 .md-typeset .explorer .cg-days { overflow-x: auto; margin-top: 0.4rem; }
 .md-typeset .explorer .cg-days table { display: table; margin: 0; border-collapse: collapse; font-size: 0.68rem; }
 .md-typeset .explorer .cg-days :is(th, td) { min-width: 0; padding: 0.14rem 0.55rem; border: 1px solid var(--viz-grid); text-align: center; color: var(--viz-ink); font-variant-numeric: tabular-nums; height: 1.5rem; }
 .md-typeset .explorer .cg-days tr.is-now td { background: color-mix(in srgb, var(--viz-s3) 12%, var(--md-default-bg-color)); }
 .md-typeset .explorer .cg-days tr td.is-best { background: var(--diff-easy-bg); color: var(--diff-easy); font-weight: 700; }
 
+.md-typeset .explorer .cg-days small { font-size: 0.68rem; }
 .md-typeset .explorer .cg-title { margin: 0 0 0.3rem; font-weight: 700; font-size: 0.72rem; }
 .md-typeset .explorer .cg-plan { padding: 0.3rem 0.5rem; margin: 0 0 0.35rem; border: 1px solid var(--site-card-border); border-radius: var(--radius-s); }
 .md-typeset .explorer .cg-plan.is-best { border-color: var(--diff-easy); }

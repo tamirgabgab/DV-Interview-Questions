@@ -2696,7 +2696,7 @@
     {
      "id": "0006",
      "explicit": true,
-     "why": "one trade without a tax; this one adds the tax, interest and many trades"
+     "why": "one stock and one trade without a tax; this one adds stocks, a tax, interest and many trades"
     },
     {
      "id": "0084",

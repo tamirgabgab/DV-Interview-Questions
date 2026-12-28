@@ -1,19 +1,19 @@
 ---
 id: 116
-title: מסחר במניה עם מס רווחי הון – לונג, מזומן ושורט
+title: מסחר במניות עם מס רווחי הון – לונג, מזומן ושורט
 level: senior
 difficulty: medium
 kind: code
 tags: [algorithms, dynamic-programming, python, systemverilog]
-source: "הרחבה של בעיית המסחר הקלאסית במניה, עם מס, ריבית ושורט"
+source: "הרחבה של בעיית המסחר הקלאסית במניה : כמה מניות, מס, ריבית ושורט"
 added: 2026-12-28
 ---
 
 ## השאלה
 
-נתון מערך `prices` של מחירי מניה אחת, והוא **ידוע מראש** : `prices[i]` הוא המחיר ביום i.
-מתחילים ביום 0 עם סכום במזומן ובלי מניות. מה **התשואה הגדולה ביותר** שאפשר להשיג עד היום
-האחרון? יש שני פרמטרים :
+נתונות כמה מניות, ולכל אחת מערך מחירים ש**ידוע מראש** : `stocks[s][j]` הוא המחיר של מניה s ביום j.
+מתחילים ביום 0 עם סכום במזומן ובלי מניות. בכל יום בוחרים איפה הכסף : במניה 1, במניה 2, ..., או
+במזומן. מה **התשואה הגדולה ביותר** שאפשר להשיג עד היום האחרון? יש שני פרמטרים :
 
 - **מס רווחי הון, `tax` :** בכל מכירה ברווח משלמים אותו חלק מהרווח. הפסד לא ממוסה, ואי אפשר
   לקזז אותו מרווח אחר.
@@ -21,12 +21,12 @@ added: 2026-12-28
 
 הכללים :
 
-- **הכול או כלום :** בכל יום כל הכסף במניה, או כולו במזומן. מותר לקנות שבר של מניה.
-- **כמה עסקאות שרוצים,** בלי עמלות. מותר למכור ולקנות באותו יום.
+- **הכול או כלום :** בכל יום כל הכסף במניה אחת, או כולו במזומן. מותר לקנות שבר של מניה.
+- **כמה עסקאות שרוצים,** בלי עמלות. מותר למכור מניה אחת ולקנות אחרת באותו יום.
 - **ביום האחרון** מוכרים הכול ומשלמים מס. התשובה היא תשואה : 1.5 פירושו 150%.
 
-השאלה ממשיכה את [לונג או שורט](../junior/0006-stock-max-profit-long-short.md), ששם מותרת עסקה
-אחת ואין מס.
+השאלה ממשיכה את [לונג או שורט](../junior/0006-stock-max-profit-long-short.md), ששם יש מניה
+אחת, עסקה אחת ואין מס.
 
 ??? interviewer "מה המראיין בודק"
     - **מה זוכרים בין יום ליום :** להגדיר מצב שמספיק כדי להמשיך ממנו, ולשים לב כשהמצב של
@@ -37,39 +37,46 @@ added: 2026-12-28
 
 ---
 
-### סעיף א – מניה או מזומן, עם מס
+### סעיף א – כמה מניות או מזומן, עם מס
 
-בכל יום אפשר להחזיק במניה או במזומן, בלי שורט. כתבו פונקציה שמחזירה את התשואה הגדולה ביותר
+בכל יום אפשר להחזיק במניה אחת או במזומן, בלי שורט. כתבו פונקציה שמחזירה את התשואה הגדולה ביותר
 אחרי מס.
 
-**דוגמה :** מחירים `{100, 200, 196, 300}`, מס 25% וריבית 1% ליום. בלי מס היה כדאי למכור ב-200
-ולקנות שוב ב-196. עם מס התשובה היא **להחזיק עד הסוף, תשואה 150%**.
+**דוגמה :** שתי מניות, חמישה ימים, מס 25% וריבית 1% ליום.
+
+| יום | 0 | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- | --- |
+| מניה 1 | ‏100 | ‏130 | ‏100 | ‏95 | ‏160 |
+| מניה 2 | ‏80 | ‏70 | ‏40 | ‏60 | ‏100 |
+
+התשובה היא **תשואה 162.9%** : מניה 1 עד יום 1, מזומן עד יום 2, ומניה 2 עד הסוף. בלי מס היה כדאי
+לעבור ביום 3 בחזרה למניה 1.
 
 ??? tip "רמז 1"
-    פתרו קודם בלי מס. מה הסכום הגדול ביותר במזומן שאפשר להגיע אליו בכל יום, ומה מספר המניות
+    פתרו קודם מניה אחת בלי מס. מה הסכום הגדול ביותר במזומן שאפשר להגיע אליו בכל יום, ומה מספר המניות
     הגדול ביותר?
 
 ??? tip "רמז 2"
-    שני אנשים מחזיקים במניה : לאחד יותר מניות, והשני קנה ביוקר יותר. מי מהם יישאר עם יותר כסף
+    שני אנשים מחזיקים באותה מניה : לאחד יותר מניות, והשני קנה ביוקר יותר. מי מהם יישאר עם יותר כסף
     אחרי מס? האם אפשר לדעת בלי לדעת באיזה מחיר ימכרו?
 
 ??? tip "רמז 3"
-    המס תלוי ביום הקנייה. עברו על כל ימי הקנייה האפשריים של המכירה שמתבצעת היום.
+    המס תלוי ביום הקנייה. עברו על כל המניות ועל כל ימי הקנייה האפשריים של המכירה שמתבצעת היום.
 
 ??? success "פתרון סעיף א"
     !!! answer "תשובה בקצרה"
         שומרים לכל יום את הסכום הגדול ביותר שאפשר להגיע אליו **במזומן**. אל יום j מגיעים בהמתנה
-        מאתמול עם ריבית, או במכירה של מניות שנקנו ביום i כלשהו, ולכן עוברים על כל ימי הקנייה
-        שלפניו. בדוגמה : **תשואה 150%, החזקה מיום 0 עד יום 3**. זמן \( O(n^2) \), זיכרון \( O(n) \).
+        מאתמול עם ריבית, או במכירה של מניה s שנקנתה ביום i, ולכן עוברים על כל המניות ועל כל ימי
+        הקנייה. בדוגמה : **תשואה 162.9%**. עבור k מניות במשך n ימים הזמן הוא \( O(k n^2) \) והזיכרון \( O(n) \).
 
-    <!-- cost: זמן \( O(n^2) \) | זיכרון \( O(n) \) -->
+    <!-- cost: זמן \( O(k n^2) \) | זיכרון \( O(n) \) -->
 
     #### הרעיון { .sol-idea }
 
-    **בלי מס, הפתרון המוכר.** מספיקים שני מספרים : הסכום הגדול ביותר במזומן ומספר המניות הגדול
-    ביותר. מי שיש לו יותר מניות תמיד במצב טוב יותר, ולכן אין צורך לזכור מתי קנינו.
+    **מניה אחת בלי מס, הפתרון המוכר.** מספיקים שני מספרים : הסכום הגדול ביותר במזומן ומספר המניות
+    הגדול ביותר. מי שיש לו יותר מניות תמיד במצב טוב יותר, ולכן אין צורך לזכור מתי קנינו.
 
-    **עם מס זה נשבר.** מי שמוכר ב-200 וקונה שוב ב-196 מקבל **פחות מניות**, כי שילם מס, אבל המס הבא
+    **עם מס זה נשבר.** נניח שהמחירים הם 100, 200, 196, ואז מחיר רביעי. מי שמוכר ב-200 וקונה שוב ב-196 מקבל **פחות מניות**, כי שילם מס, אבל המס הבא
     שלו **קטן יותר**, כי קנה ביוקר. מי מהשניים עדיף? זה תלוי במחיר הבא. הנה שתי האפשרויות אחרי
     שלושה ימים זהים, על כל 100 ₪ :
 
@@ -81,14 +88,17 @@ added: 2026-12-28
     לכן לא מספיק לזכור החזקה אחת "הכי טובה". זוכרים את הסכום במזומן בכל יום, ומנסים את **כל** ימי
     הקנייה.
 
-    **שתי התוכניות על הגרף.** הירידה מ-200 ל-196 קטנה מדי : המס של 25 ₪ שמשלמים ביום 1 במקום בסוף
-    עולה יותר ממה שמרוויחים ממנה.
+    **וכמה מניות?** המצב נשאר **מספר אחד לכל יום**. לא צריך לבדוק כל מעבר אפשרי בין שתי מניות : כל
+    מעבר הוא מכירה למזומן, ואז קנייה באותו יום. לכן מוסיפים רק לולאה על המניות.
+
+    **הדוגמה על הגרף.** ביום 3 מניה 2 כבר עלתה מ-40 ל-60. מניה 1 תעלה מכאן קצת יותר ממנה, אבל המעבר
+    מקדים את המס על הרווח ממניה 2, וזה עולה יותר ממה שמרוויחים ממנו.
 
     <!-- gen 0 -->
 
-    <svg class="perf-chart" viewBox="0 0 640 270" role="img" aria-label="מחיר המניה בארבעה ימים, 100, 200, 196, 300, ושתי תוכניות : להחזיק מיום 0 עד יום 3, או למכור ביום 1 ולקנות שוב ביום 2"><line class="grid" x1="46" x2="600" y1="232.0" y2="232.0"/><text class="tick" x="38" y="236.0" text-anchor="end">0</text><line class="grid" x1="46" x2="600" y1="202.0" y2="202.0"/><text class="tick" x="38" y="206.0" text-anchor="end">50</text><line class="grid" x1="46" x2="600" y1="172.0" y2="172.0"/><text class="tick" x="38" y="176.0" text-anchor="end">100</text><line class="grid" x1="46" x2="600" y1="142.0" y2="142.0"/><text class="tick" x="38" y="146.0" text-anchor="end">150</text><line class="grid" x1="46" x2="600" y1="112.0" y2="112.0"/><text class="tick" x="38" y="116.0" text-anchor="end">200</text><line class="grid" x1="46" x2="600" y1="82.0" y2="82.0"/><text class="tick" x="38" y="86.0" text-anchor="end">250</text><line class="grid" x1="46" x2="600" y1="52.0" y2="52.0"/><text class="tick" x="38" y="56.0" text-anchor="end">300</text><line class="grid" x1="46" x2="600" y1="22.0" y2="22.0"/><text class="tick" x="38" y="26.0" text-anchor="end">350</text><text class="tick" x="80.6" y="256" text-anchor="middle" direction="rtl">יום 0</text><text class="tick" x="253.7" y="256" text-anchor="middle" direction="rtl">יום 1</text><text class="tick" x="426.9" y="256" text-anchor="middle" direction="rtl">יום 2</text><text class="tick" x="600.0" y="256" text-anchor="middle" direction="rtl">יום 3</text><line class="s1-line" x1="80.6" y1="172.0" x2="600.0" y2="52.0" stroke-width="5" stroke-linecap="round"/><line class="s3-line" x1="80.6" y1="172.0" x2="253.7" y2="112.0" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 9"/><line class="s3-line" x1="426.9" y1="114.4" x2="600.0" y2="52.0" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 9"/><circle class="ink-dot" cx="80.6" cy="172.0" r="5"><title>יום 0 : מחיר 100</title></circle><text class="legend" x="80.6" y="159.0" text-anchor="middle" style="font-size:13px">100</text><circle class="ink-dot" cx="253.7" cy="112.0" r="5"><title>יום 1 : מחיר 200</title></circle><text class="legend" x="253.7" y="99.0" text-anchor="middle" style="font-size:13px">200</text><circle class="ink-dot" cx="426.9" cy="114.4" r="5"><title>יום 2 : מחיר 196</title></circle><text class="legend" x="426.9" y="138.4" text-anchor="middle" style="font-size:13px">196</text><circle class="ink-dot" cx="600.0" cy="52.0" r="5"><title>יום 3 : מחיר 300</title></circle><text class="legend" x="600.0" y="39.0" text-anchor="middle" style="font-size:13px">300</text><line class="axis" x1="46" x2="600" y1="232" y2="232"/></svg>
+    <svg class="perf-chart" viewBox="0 0 640 290" role="img" aria-label="מחירי מניה 1 : 100, 130, 100, 95, 160. מחירי מניה 2 : 80, 70, 40, 60, 100. עם מס : מניה 1 עד יום 1, מזומן עד יום 2, ומניה 2 עד הסוף. בלי מס כדאי לעבור ביום 3 בחזרה למניה 1"><line class="grid" x1="46" x2="600" y1="250.0" y2="250.0"/><text class="tick" x="38" y="254.0" text-anchor="end">0</text><line class="grid" x1="46" x2="600" y1="193.0" y2="193.0"/><text class="tick" x="38" y="197.0" text-anchor="end">50</text><line class="grid" x1="46" x2="600" y1="136.0" y2="136.0"/><text class="tick" x="38" y="140.0" text-anchor="end">100</text><line class="grid" x1="46" x2="600" y1="79.0" y2="79.0"/><text class="tick" x="38" y="83.0" text-anchor="end">150</text><line class="grid" x1="46" x2="600" y1="22.0" y2="22.0"/><text class="tick" x="38" y="26.0" text-anchor="end">200</text><text class="tick" x="78.6" y="274" text-anchor="middle" direction="rtl">יום 0</text><text class="tick" x="208.9" y="274" text-anchor="middle" direction="rtl">יום 1</text><text class="tick" x="339.3" y="274" text-anchor="middle" direction="rtl">יום 2</text><text class="tick" x="469.6" y="274" text-anchor="middle" direction="rtl">יום 3</text><text class="tick" x="600.0" y="274" text-anchor="middle" direction="rtl">יום 4</text><line class="s1-line" x1="78.6" y1="136.0" x2="208.9" y2="101.8" stroke-width="1.5" stroke-linecap="round"/><line class="s1-line" x1="208.9" y1="101.8" x2="339.3" y2="136.0" stroke-width="1.5" stroke-linecap="round"/><line class="s1-line" x1="339.3" y1="136.0" x2="469.6" y2="141.7" stroke-width="1.5" stroke-linecap="round"/><line class="s1-line" x1="469.6" y1="141.7" x2="600.0" y2="67.6" stroke-width="1.5" stroke-linecap="round"/><line class="s2-line" x1="78.6" y1="158.8" x2="208.9" y2="170.2" stroke-width="1.5" stroke-linecap="round"/><line class="s2-line" x1="208.9" y1="170.2" x2="339.3" y2="204.4" stroke-width="1.5" stroke-linecap="round"/><line class="s2-line" x1="339.3" y1="204.4" x2="469.6" y2="181.6" stroke-width="1.5" stroke-linecap="round"/><line class="s2-line" x1="469.6" y1="181.6" x2="600.0" y2="136.0" stroke-width="1.5" stroke-linecap="round"/><line class="s1-line" x1="78.6" y1="136.0" x2="208.9" y2="101.8" stroke-width="6" stroke-linecap="round"/><line class="s2-line" x1="339.3" y1="204.4" x2="469.6" y2="181.6" stroke-width="6" stroke-linecap="round"/><line class="s2-line" x1="469.6" y1="181.6" x2="600.0" y2="136.0" stroke-width="6" stroke-linecap="round"/><line class="ink-line" x1="469.6" y1="141.7" x2="600.0" y2="67.6" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 10"/><line class="s3-line" x1="208.9" y1="250.0" x2="339.3" y2="250.0" stroke-width="6" stroke-linecap="round"/><circle class="ink-dot" cx="78.6" cy="136.0" r="5"><title>מניה 1, יום 0 : מחיר 100</title></circle><text class="legend" x="78.6" y="123.0" text-anchor="middle" style="font-size:13px">100</text><circle class="ink-dot" cx="208.9" cy="101.8" r="5"><title>מניה 1, יום 1 : מחיר 130</title></circle><text class="legend" x="208.9" y="88.8" text-anchor="middle" style="font-size:13px">130</text><circle class="ink-dot" cx="339.3" cy="136.0" r="5"><title>מניה 1, יום 2 : מחיר 100</title></circle><text class="legend" x="339.3" y="123.0" text-anchor="middle" style="font-size:13px">100</text><circle class="ink-dot" cx="469.6" cy="141.7" r="5"><title>מניה 1, יום 3 : מחיר 95</title></circle><text class="legend" x="469.6" y="128.7" text-anchor="middle" style="font-size:13px">95</text><circle class="ink-dot" cx="600.0" cy="67.6" r="5"><title>מניה 1, יום 4 : מחיר 160</title></circle><text class="legend" x="600.0" y="54.6" text-anchor="middle" style="font-size:13px">160</text><circle class="ink-dot" cx="78.6" cy="158.8" r="5"><title>מניה 2, יום 0 : מחיר 80</title></circle><text class="legend" x="78.6" y="182.8" text-anchor="middle" style="font-size:13px">80</text><circle class="ink-dot" cx="208.9" cy="170.2" r="5"><title>מניה 2, יום 1 : מחיר 70</title></circle><text class="legend" x="208.9" y="194.2" text-anchor="middle" style="font-size:13px">70</text><circle class="ink-dot" cx="339.3" cy="204.4" r="5"><title>מניה 2, יום 2 : מחיר 40</title></circle><text class="legend" x="339.3" y="228.4" text-anchor="middle" style="font-size:13px">40</text><circle class="ink-dot" cx="469.6" cy="181.6" r="5"><title>מניה 2, יום 3 : מחיר 60</title></circle><text class="legend" x="469.6" y="205.6" text-anchor="middle" style="font-size:13px">60</text><circle class="ink-dot" cx="600.0" cy="136.0" r="5"><title>מניה 2, יום 4 : מחיר 100</title></circle><text class="legend" x="600.0" y="160.0" text-anchor="middle" style="font-size:13px">100</text><line class="axis" x1="46" x2="600" y1="250" y2="250"/></svg>
 
-    <span class="viz-legend"><span><i class="s1"></i>להחזיק עד הסוף : 150% אחרי מס</span><span><i class="s3"></i>למכור ב-200 ולקנות ב-196 : 147.1% אחרי מס</span></span>
+    <span class="viz-legend"><span><i class="s1"></i>מניה 1</span><span><i class="s2"></i>מניה 2</span><span><i class="s3"></i>במזומן</span><span><i class="ink"></i>הנקודות : המעבר שכדאי רק בלי מס, 157.4% במקום 162.9%</span></span>
 
     <!-- /gen -->
 
@@ -101,24 +111,26 @@ added: 2026-12-28
 
     2. **לחכות :** `cash[j - 1]` ועוד ריבית של יום אחד.
 
-    3. **למכור היום :** לכל יום קנייה i, מניה שנקנתה ב-`prices[i]` שווה אחרי מס את מחיר הקנייה ועוד
-       הרווח נטו. מכפילים במספר המניות, `cash[i] / prices[i]`.
+    3. **למכור היום :** לכל מניה ולכל יום קנייה i, מניה שנקנתה ב-`prices[i]` שווה אחרי מס את מחיר
+       הקנייה ועוד הרווח נטו. מכפילים במספר המניות, `cash[i] / prices[i]`.
 
     4. **התשובה :** `cash` של היום האחרון, פחות 1.
 
     </div>
 
-    הטבלה של הדוגמה, על כל 100 ₪. בכל שורה הסכום המודגש הוא הטוב ביותר :
+    הטבלה של הדוגמה, על כל 100 ₪. לכל מניה כתוב הסכום מיום הקנייה הטוב ביותר שלה, ובכל שורה הסכום
+    המודגש הוא `cash` :
 
-    | יום | מחיר | לחכות | קנייה ביום 0 | קנייה ביום 1 | קנייה ביום 2 |
-    | --- | --- | --- | --- | --- | --- |
-    | ‏1 | ‏200 | ‏101 | **175** | – | – |
-    | ‏2 | ‏196 | **176.75** | ‏172 | ‏171.5 | – |
-    | ‏3 | ‏300 | ‏178.5 | **250** | ‏240.6 | ‏247.1 |
+    | יום | לחכות | למכור את מניה 1 | למכור את מניה 2 |
+    | --- | --- | --- | --- |
+    | ‏1 | ‏101 | **122.5** (מיום 0) | ‏87.5 (מיום 0) |
+    | ‏2 | **123.7** | ‏100 (מיום 0) | ‏70 (מיום 1) |
+    | ‏3 | ‏125 | ‏117.5 (מיום 2) | **170.1** (מיום 2) |
+    | ‏4 | ‏171.8 | ‏257.4 (מיום 3) | **262.9** (מיום 2) |
 
     **נסו בעצמכם.** התיבה מחשבת את `cash` יום אחרי יום, ומשווה את התוכנית שנבחרה לתוכנית שהייתה
-    הכי טובה בלי מס. הורידו את המס ל-0 : באיזה מס הבחירה מתחלפת? אחר כך נסו את הדוגמה "הריבית
-    מנצחת", או הגרילו מערך אקראי באורך שתבחרו.
+    הכי טובה בלי מס. הורידו את המס ל-0 : באיזה מס הבחירה מתחלפת? אפשר גם לבחור כמה מניות וכמה
+    ימים, ולהגריל מחירים.
 
     <div class="explorer" data-kind="capgain" data-mode="tax"></div>
 
@@ -128,52 +140,60 @@ added: 2026-12-28
 
     === "Python"
         ```python title="best_return_no_tax"
-        def best_return_no_tax(prices: list[float], rate: float) -> float:
-            """The known DP without tax: the most cash and the most shares so far."""
-            cash, shares = 1, 1 / prices[0]
-            for p in prices[1:]:
-                cash = max(cash * (1 + rate), shares * p)   # (1)!
-                shares = max(shares, cash / p)              # (2)!
+        def best_return_no_tax(stocks: list[list[float]], rate: float) -> float:
+            """The known DP without tax: the most cash, and the most shares of each stock."""
+            cash, shares = 1, [1 / prices[0] for prices in stocks]
+            for j in range(1, len(stocks[0])):
+                cash *= 1 + rate
+                for s, prices in enumerate(stocks):
+                    cash = max(cash, shares[s] * prices[j])        # (1)!
+                for s, prices in enumerate(stocks):
+                    shares[s] = max(shares[s], cash / prices[j])   # (2)!
             return cash - 1
         ```
 
-        1. לחכות עם ריבית, או למכור היום.
-        2. להמשיך להחזיק, או לקנות היום בכל המזומן.
+        1. להמשיך לחכות, או למכור היום את מניה s.
+        2. להמשיך להחזיק במניה s, או לקנות אותה היום בכל המזומן.
 
     === "SystemVerilog"
         ```systemverilog title="function best_return_no_tax"
-        // The known DP without tax: the most cash and the most shares so far.
-        function automatic real best_return_no_tax(int prices[$], real rate);
-          real cash = 1.0, shares = 1.0 / prices[0];
-          for (int j = 1; j < prices.size(); j++) begin
-            cash = cash * (1.0 + rate);                                      // (1)!
-            if (shares * prices[j] > cash) cash = shares * prices[j];
-            if (cash / prices[j] > shares) shares = cash / prices[j];        // (2)!
+        // The known DP without tax: the most cash, and the most shares of each stock.
+        function automatic real best_return_no_tax(int stocks[$][$], real rate);
+          real cash = 1.0;
+          real shares[$];
+          foreach (stocks[s]) shares.push_back(1.0 / stocks[s][0]);
+          for (int j = 1; j < stocks[0].size(); j++) begin
+            cash = cash * (1.0 + rate);
+            foreach (shares[s])
+              if (shares[s] * stocks[s][j] > cash) cash = shares[s] * stocks[s][j];      // (1)!
+            foreach (shares[s])
+              if (cash / stocks[s][j] > shares[s]) shares[s] = cash / stocks[s][j];      // (2)!
           end
           return cash - 1.0;
         endfunction
         ```
 
-        1. לחכות עם ריבית. השורה הבאה בודקת אם עדיף למכור היום.
-        2. לקנות היום בכל המזומן, אם זה נותן יותר מניות.
+        1. להמשיך לחכות, או למכור היום את מניה s.
+        2. לקנות היום את מניה s בכל המזומן, אם זה נותן יותר מניות שלה.
 
     ועכשיו עם מס. ‏`after_tax` משמשת גם את סעיף ב :
 
     === "Python"
-        ```python title="best_return" linenums="1" hl_lines="11 12 13"
+        ```python title="best_return" linenums="1" hl_lines="11 12 13 14"
         def after_tax(gain: float, tax: float) -> float:
             """What is left of a gain; a loss is not taxed."""
             return gain - tax * max(0, gain)
 
 
-        def best_return(prices: list[float], tax: float, rate: float) -> float:
+        def best_return(stocks: list[list[float]], tax: float, rate: float) -> float:
             """Part a: cash[j] is the most cash on day j, for every 1 on day 0."""
             cash = [1]
-            for j in range(1, len(prices)):
+            for j in range(1, len(stocks[0])):
                 best = cash[j - 1] * (1 + rate)                          # (1)!
-                for i in range(j):
-                    share = prices[i] + after_tax(prices[j] - prices[i], tax)   # (2)!
-                    best = max(best, cash[i] * share / prices[i])        # (3)!
+                for prices in stocks:
+                    for i in range(j):
+                        share = prices[i] + after_tax(prices[j] - prices[i], tax)   # (2)!
+                        best = max(best, cash[i] * share / prices[i])    # (3)!
                 cash.append(best)
             return cash[-1] - 1
         ```
@@ -183,22 +203,26 @@ added: 2026-12-28
         3. ‏`cash[i] / prices[i]` הוא מספר המניות שנקנו ביום i.
 
     === "SystemVerilog"
-        ```systemverilog title="function best_return" linenums="1" hl_lines="13 14 15"
+        ```systemverilog title="function best_return" linenums="1" hl_lines="14 15 16 17"
         // What is left of a gain; a loss is not taxed.
         function automatic real after_tax(real gain, real tax);
           return gain > 0.0 ? gain * (1.0 - tax) : gain;
         endfunction
 
         // Part a: cash[j] is the most cash on day j, for every 1 on day 0.
-        function automatic real best_return(int prices[$], real tax, real rate);
+        function automatic real best_return(int stocks[$][$], real tax, real rate);
           real cash[$] = '{1.0};
           real best, share;
-          for (int j = 1; j < prices.size(); j++) begin
+          int  prices[$];
+          for (int j = 1; j < stocks[0].size(); j++) begin
             best = cash[j - 1] * (1.0 + rate);                       // (1)!
-            for (int i = 0; i < j; i++) begin
-              share = prices[i] + after_tax(real'(prices[j] - prices[i]), tax);   // (2)!
-              if (cash[i] * share / prices[i] > best)
-                best = cash[i] * share / prices[i];                  // (3)!
+            foreach (stocks[s]) begin
+              prices = stocks[s];
+              for (int i = 0; i < j; i++) begin
+                share = prices[i] + after_tax(real'(prices[j] - prices[i]), tax);   // (2)!
+                if (cash[i] * share / prices[i] > best)
+                  best = cash[i] * share / prices[i];                // (3)!
+              end
             end
             cash.push_back(best);
           end
@@ -216,13 +240,13 @@ added: 2026-12-28
     לשם באחת משתי דרכים :
 
     - **היא הייתה במזומן גם אתמול.** אז היא מגיעה לכל היותר ל-`cash[j - 1]` ועוד ריבית.
-    - **היא מכרה היום מניות שנקנו ביום i.** ביום i היה לה לכל היותר `cash[i]`, והמכפיל מ-i עד j תלוי רק
-      בשני המחירים.
+    - **היא מכרה היום מניה s שנקנתה ביום i.** ביום i היה לה לכל היותר `cash[i]`, והמכפיל מ-i עד j תלוי רק
+      בשני המחירים של s. לא משנה באיזו מניה החזיקו לפני יום i.
 
     בשני המקרים יותר כסף בהתחלה נותן יותר כסף בסוף, ולכן כדאי להתחיל מהסכום הגדול ביותר. הקוד בודק את
     כל האפשרויות האלה, ולכן `cash[j]` מדויק.
 
-    **למה שני מספרים מספיקים רק בלי מס?** מי שקנה ביום i ומוכר במחיר x ברווח מקבל
+    **למה בלי מס מספיק מספר אחד לכל מניה?** מי שקנה ביום i ומוכר במחיר x ברווח מקבל
 
     \[ cash_i \cdot \left( S + (1 - S)\,\frac{x}{p_i} \right) \]
 
@@ -230,52 +254,53 @@ added: 2026-12-28
     ביותר תמיד מנצח : זה מי שיש לו הכי הרבה מניות. עם מס לכל קו יש גם גובה התחלתי, הקווים נחתכים,
     ואף אחד מהם לא תמיד הטוב ביותר.
 
-    **הכול או כלום לא מגביל אותנו.** התוצאה פרופורציונית לסכום שמשקיעים, ולכן כל שקל הוא תוכנית בפני
-    עצמה. אם מפצלים את הכסף בין תוכניות, אף חלק לא עובר את התוכנית הטובה ביותר.
+    **הכול במניה אחת לא מגביל אותנו.** התוצאה פרופורציונית לסכום שמשקיעים, ולכן כל שקל הוא תוכנית בפני
+    עצמה. אם מפצלים את הכסף בין כמה מניות או בין כמה תוכניות, אף חלק לא עובר את התוכנית הטובה ביותר.
 
     #### סיבוכיות { .sol-cost }
 
-    זמן \( O(n^2) \) : לכל יום עוברים על כל ימי הקנייה שלפניו. זיכרון \( O(n) \) למערך `cash`.
+    זמן \( O(k n^2) \) : לכל יום עוברים על k מניות ועל כל ימי הקנייה שלפניו. זיכרון \( O(n) \) למערך `cash`,
+    בלי תלות במספר המניות.
 
 ---
 
 ### סעיף ב – גם שורט, אבל רק מי שמחזיק במניות
 
-עכשיו מותר להרוויח גם מירידה. **ביום שבו מוכרים את המניות**, אפשר לשאול מהברוקר אותו מספר מניות
-ולמכור גם אותן. ביום מאוחר יותר קונים אותן בחזרה ומחזירים. הכללים :
+עכשיו מותר להרוויח גם מירידה. **ביום שבו מוכרים מניה**, אפשר לשאול מהברוקר אותו מספר מניות
+**של אותה מניה** ולמכור גם אותן. ביום מאוחר יותר קונים אותן בחזרה ומחזירים. הכללים :
 
 - **רק אחרי החזקה :** צריך להחזיק במניות לפחות יום אחד לפני שמוכרים אותן ופותחים שורט.
 - **הכסף :** הכסף ממכירת המניות שלי צובר ריבית. הכסף מהמניות המושאלות נעול, בלי ריבית.
-- **לא קונים מניות כל עוד השורט פתוח.** ביום שבו סוגרים אותו כבר מותר לקנות.
+- **לא קונים שום מניה כל עוד השורט פתוח.** ביום שבו סוגרים אותו כבר מותר לקנות, גם מניה אחרת.
 - **המס :** רווח השורט ממוסה בנפרד, באותו `tax`. את השורט סוגרים עד היום האחרון.
 
-**דוגמה :** אותם מחירים, `{100, 200, 196, 300}`, מס 25% וריבית 1%. עכשיו **כדאי** למכור ב-200, עם
-שורט עד 196, ולקנות שוב : **תשואה 151.3%** במקום 150%.
+**דוגמה :** אותם מחירים, מס 25% וריבית 1%. במקום לחכות במזומן בין יום 1 ליום 2, פותחים שורט על מניה 1
+שיורדת מ-130 ל-100. **התשואה עולה מ-162.9% ל-210.7%**.
 
 ??? tip "רמז 1"
-    מיום הקנייה ועד שכל הכסף שוב במזומן, כל מה שקורה תלוי בשלושה ימים בלבד. מהם?
+    מיום הקנייה ועד שכל הכסף שוב במזומן, כל מה שקורה תלוי במניה אחת ובשלושה ימים. מהם?
 
 ??? tip "רמז 2"
     כתבו מה מקבלים על מניה אחת שנקנתה ביום i, נמכרה ביום m עם שורט, והשורט נסגר ביום j. איזה חלק צובר
     ריבית?
 
 ??? tip "רמז 3"
-    כדי לרדת מ-\( O(n^3) \), קבעו את יום הקנייה והזיזו את יום הסגירה. בלי ריבית, איזה יום מכירה הוא
+    כדי לרדת מ-\( O(k n^3) \), קבעו את המניה ואת יום הקנייה והזיזו את יום הסגירה. בלי ריבית, איזה יום מכירה הוא
     תמיד הטוב ביותר?
 
 ??? success "פתרון סעיף ב"
     !!! answer "תשובה בקצרה"
-        אותו `cash[j]`, עם דרך שלישית להגיע למזומן : קנייה ביום i, מכירה ושורט ביום m, וסגירה היום.
-        מעבר על כל הזוגות של i ו-m נותן \( O(n^3) \). אם קובעים את i ומחזיקים מחסנית של ימי מכירה
-        מועמדים, מגיעים ל-\( O(n^2) \). בדוגמה : **תשואה 151.3%**.
+        אותו `cash[j]`, עם דרך שלישית להגיע למזומן : קנייה של מניה s ביום i, מכירה ושורט ביום m, וסגירה
+        היום. מעבר על כל הזוגות של i ו-m נותן \( O(k n^3) \). אם קובעים את s ואת i ומחזיקים מחסנית של ימי
+        מכירה מועמדים, מגיעים ל-\( O(k n^2) \). בדוגמה : **תשואה 210.7%**.
 
-    <!-- cost: זמן \( O(n^2) \), הגרסה הפשוטה \( O(n^3) \) | זיכרון \( O(n) \) -->
+    <!-- cost: זמן \( O(k n^2) \), הגרסה הפשוטה \( O(k n^3) \) | זיכרון \( O(n) \) -->
 
     #### הרעיון { .sol-idea }
 
     **מה השורט מוסיף?** למכור את המניות שלי ולקנות אותן בזול מותר כבר בסעיף א. השורט הוא **עוד** מכירה,
-    של מניות מושאלות, והוא מרוויח מהירידה עצמה. הנה המחירים `{100, 200, 100, 300}` בלי ריבית,
-    עם 100 ₪ ומס 25% :
+    של מניות מושאלות, והוא מרוויח מהירידה עצמה. הנה מניה אחת, במחירים `{100, 200, 100, 300}`,
+    בלי ריבית, עם 100 ₪ ומס 25% :
 
     | יום | מה עושים | המזומן אחרי הפעולה |
     | --- | --- | --- |
@@ -288,14 +313,14 @@ added: 2026-12-28
 
     התשואה היא 525%. בלי השורט היו קונים ביום 2 רק 1.75 מניות ומגיעים ל-437.5 ₪.
 
-    **בדוגמה של השאלה** הירידה קטנה, אבל עכשיו היא מרוויחה פעמיים : קונים בחזרה בזול, וגם השורט
-    מרוויח 4 ₪ למניה לפני מס. זה מספיק כדי להפוך את ההחלטה של סעיף א.
+    **בדוגמה של השאלה** מוכרים את מניה 1 ב-130 ונשארים עם 122.5 ₪. בסעיף א הם גדלים עד יום 2 רק בריבית,
+    ל-123.7 ₪. עם השורט מתווסף הרווח מהירידה ל-100, ומגיעים ל-146.2 ₪. את כולם משקיעים במניה 2.
 
     <!-- gen 1 -->
 
-    <svg class="perf-chart" viewBox="0 0 640 270" role="img" aria-label="אותם מחירים עם שורט : מניה מיום 0 עד יום 1, שורט מיום 1 עד יום 2, ומניה מיום 2 עד יום 3"><line class="grid" x1="46" x2="600" y1="232.0" y2="232.0"/><text class="tick" x="38" y="236.0" text-anchor="end">0</text><line class="grid" x1="46" x2="600" y1="202.0" y2="202.0"/><text class="tick" x="38" y="206.0" text-anchor="end">50</text><line class="grid" x1="46" x2="600" y1="172.0" y2="172.0"/><text class="tick" x="38" y="176.0" text-anchor="end">100</text><line class="grid" x1="46" x2="600" y1="142.0" y2="142.0"/><text class="tick" x="38" y="146.0" text-anchor="end">150</text><line class="grid" x1="46" x2="600" y1="112.0" y2="112.0"/><text class="tick" x="38" y="116.0" text-anchor="end">200</text><line class="grid" x1="46" x2="600" y1="82.0" y2="82.0"/><text class="tick" x="38" y="86.0" text-anchor="end">250</text><line class="grid" x1="46" x2="600" y1="52.0" y2="52.0"/><text class="tick" x="38" y="56.0" text-anchor="end">300</text><line class="grid" x1="46" x2="600" y1="22.0" y2="22.0"/><text class="tick" x="38" y="26.0" text-anchor="end">350</text><text class="tick" x="80.6" y="256" text-anchor="middle" direction="rtl">יום 0</text><text class="tick" x="253.7" y="256" text-anchor="middle" direction="rtl">יום 1</text><text class="tick" x="426.9" y="256" text-anchor="middle" direction="rtl">יום 2</text><text class="tick" x="600.0" y="256" text-anchor="middle" direction="rtl">יום 3</text><line class="s1-line" x1="80.6" y1="172.0" x2="253.7" y2="112.0" stroke-width="5" stroke-linecap="round"/><line class="s2-line" x1="253.7" y1="112.0" x2="426.9" y2="114.4" stroke-width="5" stroke-linecap="round"/><line class="s1-line" x1="426.9" y1="114.4" x2="600.0" y2="52.0" stroke-width="5" stroke-linecap="round"/><circle class="ink-dot" cx="80.6" cy="172.0" r="5"><title>יום 0 : מחיר 100</title></circle><text class="legend" x="80.6" y="159.0" text-anchor="middle" style="font-size:13px">100</text><circle class="ink-dot" cx="253.7" cy="112.0" r="5"><title>יום 1 : מחיר 200</title></circle><text class="legend" x="253.7" y="99.0" text-anchor="middle" style="font-size:13px">200</text><circle class="ink-dot" cx="426.9" cy="114.4" r="5"><title>יום 2 : מחיר 196</title></circle><text class="legend" x="426.9" y="138.4" text-anchor="middle" style="font-size:13px">196</text><circle class="ink-dot" cx="600.0" cy="52.0" r="5"><title>יום 3 : מחיר 300</title></circle><text class="legend" x="600.0" y="39.0" text-anchor="middle" style="font-size:13px">300</text><line class="axis" x1="46" x2="600" y1="232" y2="232"/></svg>
+    <svg class="perf-chart" viewBox="0 0 640 290" role="img" aria-label="מחירי מניה 1 : 100, 130, 100, 95, 160. מחירי מניה 2 : 80, 70, 40, 60, 100. עם שורט : מניה 1 עד יום 1, שורט עליה עד יום 2, ומניה 2 עד הסוף"><line class="grid" x1="46" x2="600" y1="250.0" y2="250.0"/><text class="tick" x="38" y="254.0" text-anchor="end">0</text><line class="grid" x1="46" x2="600" y1="193.0" y2="193.0"/><text class="tick" x="38" y="197.0" text-anchor="end">50</text><line class="grid" x1="46" x2="600" y1="136.0" y2="136.0"/><text class="tick" x="38" y="140.0" text-anchor="end">100</text><line class="grid" x1="46" x2="600" y1="79.0" y2="79.0"/><text class="tick" x="38" y="83.0" text-anchor="end">150</text><line class="grid" x1="46" x2="600" y1="22.0" y2="22.0"/><text class="tick" x="38" y="26.0" text-anchor="end">200</text><text class="tick" x="78.6" y="274" text-anchor="middle" direction="rtl">יום 0</text><text class="tick" x="208.9" y="274" text-anchor="middle" direction="rtl">יום 1</text><text class="tick" x="339.3" y="274" text-anchor="middle" direction="rtl">יום 2</text><text class="tick" x="469.6" y="274" text-anchor="middle" direction="rtl">יום 3</text><text class="tick" x="600.0" y="274" text-anchor="middle" direction="rtl">יום 4</text><line class="s1-line" x1="78.6" y1="136.0" x2="208.9" y2="101.8" stroke-width="1.5" stroke-linecap="round"/><line class="s1-line" x1="208.9" y1="101.8" x2="339.3" y2="136.0" stroke-width="1.5" stroke-linecap="round"/><line class="s1-line" x1="339.3" y1="136.0" x2="469.6" y2="141.7" stroke-width="1.5" stroke-linecap="round"/><line class="s1-line" x1="469.6" y1="141.7" x2="600.0" y2="67.6" stroke-width="1.5" stroke-linecap="round"/><line class="s2-line" x1="78.6" y1="158.8" x2="208.9" y2="170.2" stroke-width="1.5" stroke-linecap="round"/><line class="s2-line" x1="208.9" y1="170.2" x2="339.3" y2="204.4" stroke-width="1.5" stroke-linecap="round"/><line class="s2-line" x1="339.3" y1="204.4" x2="469.6" y2="181.6" stroke-width="1.5" stroke-linecap="round"/><line class="s2-line" x1="469.6" y1="181.6" x2="600.0" y2="136.0" stroke-width="1.5" stroke-linecap="round"/><line class="s1-line" x1="78.6" y1="136.0" x2="208.9" y2="101.8" stroke-width="6" stroke-linecap="round"/><line class="s2-line" x1="339.3" y1="204.4" x2="469.6" y2="181.6" stroke-width="6" stroke-linecap="round"/><line class="s2-line" x1="469.6" y1="181.6" x2="600.0" y2="136.0" stroke-width="6" stroke-linecap="round"/><line class="s1-line" x1="208.9" y1="101.8" x2="339.3" y2="136.0" stroke-width="6" stroke-linecap="round" stroke-dasharray="7 11"/><circle class="ink-dot" cx="78.6" cy="136.0" r="5"><title>מניה 1, יום 0 : מחיר 100</title></circle><text class="legend" x="78.6" y="123.0" text-anchor="middle" style="font-size:13px">100</text><circle class="ink-dot" cx="208.9" cy="101.8" r="5"><title>מניה 1, יום 1 : מחיר 130</title></circle><text class="legend" x="208.9" y="88.8" text-anchor="middle" style="font-size:13px">130</text><circle class="ink-dot" cx="339.3" cy="136.0" r="5"><title>מניה 1, יום 2 : מחיר 100</title></circle><text class="legend" x="339.3" y="123.0" text-anchor="middle" style="font-size:13px">100</text><circle class="ink-dot" cx="469.6" cy="141.7" r="5"><title>מניה 1, יום 3 : מחיר 95</title></circle><text class="legend" x="469.6" y="128.7" text-anchor="middle" style="font-size:13px">95</text><circle class="ink-dot" cx="600.0" cy="67.6" r="5"><title>מניה 1, יום 4 : מחיר 160</title></circle><text class="legend" x="600.0" y="54.6" text-anchor="middle" style="font-size:13px">160</text><circle class="ink-dot" cx="78.6" cy="158.8" r="5"><title>מניה 2, יום 0 : מחיר 80</title></circle><text class="legend" x="78.6" y="182.8" text-anchor="middle" style="font-size:13px">80</text><circle class="ink-dot" cx="208.9" cy="170.2" r="5"><title>מניה 2, יום 1 : מחיר 70</title></circle><text class="legend" x="208.9" y="194.2" text-anchor="middle" style="font-size:13px">70</text><circle class="ink-dot" cx="339.3" cy="204.4" r="5"><title>מניה 2, יום 2 : מחיר 40</title></circle><text class="legend" x="339.3" y="228.4" text-anchor="middle" style="font-size:13px">40</text><circle class="ink-dot" cx="469.6" cy="181.6" r="5"><title>מניה 2, יום 3 : מחיר 60</title></circle><text class="legend" x="469.6" y="205.6" text-anchor="middle" style="font-size:13px">60</text><circle class="ink-dot" cx="600.0" cy="136.0" r="5"><title>מניה 2, יום 4 : מחיר 100</title></circle><text class="legend" x="600.0" y="160.0" text-anchor="middle" style="font-size:13px">100</text><line class="axis" x1="46" x2="600" y1="250" y2="250"/></svg>
 
-    <span class="viz-legend"><span><i class="s1"></i>מחזיקים במניה</span><span><i class="s2"></i>שורט, אחרי שמכרנו את המניות</span><span><i class="ink"></i>ביחד : 151.3% אחרי מס</span></span>
+    <span class="viz-legend"><span><i class="s1"></i>מניה 1</span><span><i class="s2"></i>מניה 2</span><span><i class="cg-key-short"></i>מקווקו : שורט על מניה 1</span><span><i class="ink"></i>ביחד : 210.7% אחרי מס</span></span>
 
     <!-- /gen -->
 
@@ -308,9 +333,9 @@ added: 2026-12-28
 
     2. **השורט :** על כל מניה כזו מתווסף `prices[m] - prices[j]`, אחרי מס.
 
-    3. **לכל יום j :** הטוב מבין לחכות, לסיים לונג, ולסיים שורט.
+    3. **לכל יום j :** הטוב מבין לחכות, ובכל מניה לסיים לונג או לסיים שורט.
 
-    4. **מהר יותר :** קובעים את i. בלי ריבית כדאי תמיד לבחור את יום המכירה **היקר ביותר** מאז הקנייה, כי
+    4. **מהר יותר :** קובעים את המניה ואת i. בלי ריבית כדאי תמיד לבחור את יום המכירה **היקר ביותר** מאז הקנייה, כי
        הוא מגדיל את שני הרווחים. מספיק לזכור מקסימום אחד.
 
     5. **עם ריבית :** יום מוקדם וזול יותר יכול לעקוף, כי הכסף צבר יותר. לכן שומרים מחסנית של מועמדים,
@@ -327,19 +352,20 @@ added: 2026-12-28
     הגרסה הפשוטה, ישר מההגדרה :
 
     === "Python"
-        ```python title="best_return_short" linenums="1" hl_lines="10 11"
-        def best_return_short(prices: list[float], tax: float, rate: float) -> float:
-            """Part b in O(n^3): bought on day i, sold with a short on day m, covered on day j."""
+        ```python title="best_return_short" linenums="1" hl_lines="11 12"
+        def best_return_short(stocks: list[list[float]], tax: float, rate: float) -> float:
+            """Part b in O(k n^3): bought on day i, sold with a short on day m, covered on day j."""
             cash = [1]
-            for j in range(1, len(prices)):
+            for j in range(1, len(stocks[0])):
                 best = cash[j - 1] * (1 + rate)
-                for i in range(j):
-                    share = prices[i] + after_tax(prices[j] - prices[i], tax)
-                    for m in range(i + 1, j):                                  # (1)!
-                        own = prices[i] + after_tax(prices[m] - prices[i], tax)
-                        short = after_tax(prices[m] - prices[j], tax)          # (2)!
-                        share = max(share, own * (1 + rate) ** (j - m) + short)
-                    best = max(best, cash[i] * share / prices[i])
+                for prices in stocks:
+                    for i in range(j):
+                        share = prices[i] + after_tax(prices[j] - prices[i], tax)
+                        for m in range(i + 1, j):                              # (1)!
+                            own = prices[i] + after_tax(prices[m] - prices[i], tax)
+                            short = after_tax(prices[m] - prices[j], tax)      # (2)!
+                            share = max(share, own * (1 + rate) ** (j - m) + short)
+                        best = max(best, cash[i] * share / prices[i])
                 cash.append(best)
             return cash[-1] - 1
         ```
@@ -348,22 +374,26 @@ added: 2026-12-28
         2. רווח השורט, בלי ריבית : הכסף מהמניות המושאלות נעול.
 
     === "SystemVerilog"
-        ```systemverilog title="function best_return_short" linenums="1" hl_lines="11 12 13"
-        // Part b in O(n^3): bought on day i, sold with a short on day m, covered on day j.
-        function automatic real best_return_short(int prices[$], real tax, real rate);
+        ```systemverilog title="function best_return_short" linenums="1" hl_lines="14 15 16"
+        // Part b in O(k n^3): bought on day i, sold with a short on day m, covered on day j.
+        function automatic real best_return_short(int stocks[$][$], real tax, real rate);
           real cash[$] = '{1.0};
           real best, share, own, both;
-          for (int j = 1; j < prices.size(); j++) begin
+          int  prices[$];
+          for (int j = 1; j < stocks[0].size(); j++) begin
             best = cash[j - 1] * (1.0 + rate);
-            for (int i = 0; i < j; i++) begin
-              share = prices[i] + after_tax(real'(prices[j] - prices[i]), tax);
-              for (int m = i + 1; m < j; m++) begin                             // (1)!
-                own  = prices[i] + after_tax(real'(prices[m] - prices[i]), tax);
-                both = own * (1.0 + rate) ** (j - m)
-                     + after_tax(real'(prices[m] - prices[j]), tax);            // (2)!
-                if (both > share) share = both;
+            foreach (stocks[s]) begin
+              prices = stocks[s];
+              for (int i = 0; i < j; i++) begin
+                share = prices[i] + after_tax(real'(prices[j] - prices[i]), tax);
+                for (int m = i + 1; m < j; m++) begin                           // (1)!
+                  own  = prices[i] + after_tax(real'(prices[m] - prices[i]), tax);
+                  both = own * (1.0 + rate) ** (j - m)
+                       + after_tax(real'(prices[m] - prices[j]), tax);          // (2)!
+                  if (both > share) share = both;
+                end
+                if (cash[i] * share / prices[i] > best) best = cash[i] * share / prices[i];
               end
-              if (cash[i] * share / prices[i] > best) best = cash[i] * share / prices[i];
             end
             cash.push_back(best);
           end
@@ -377,29 +407,30 @@ added: 2026-12-28
     הגרסה המהירה : לכל יום מכירה שני מספרים, `a` ו-`b`, והערך שלו הוא `a * growth + b` :
 
     === "Python"
-        ```python title="best_return_short_fast" linenums="1" hl_lines="17 18 19 20 21"
+        ```python title="best_return_short_fast" linenums="1" hl_lines="18 19 20 21 22"
         def value(day: tuple[float, float], growth: float) -> float:
             """What a sell day (a, b) is worth now, before the price of the cover."""
             return day[0] * growth + day[1]
 
 
-        def best_return_short_fast(prices: list[float], tax: float, rate: float) -> float:
-            """Part b in O(n^2): for every buy day i, a stack of the sell days that can still win."""
-            n = len(prices)
+        def best_return_short_fast(stocks: list[list[float]], tax: float, rate: float) -> float:
+            """Part b in O(k n^2): per stock and buy day i, a stack of the sell days that can still win."""
+            n = len(stocks[0])
             cash = [1] + [0] * (n - 1)
             for i in range(n):
                 if i > 0:
                     cash[i] = max(cash[i], cash[i - 1] * (1 + rate))      # (1)!
-                growth, days = 1, []
-                for j in range(i + 1, n):
-                    growth *= 1 + rate                                   # (2)!
-                    own = share = prices[i] + after_tax(prices[j] - prices[i], tax)
-                    while len(days) > 1 and value(days[-2], growth) >= value(days[-1], growth):
-                        days.pop()                                       # (3)!
-                    if days:
-                        share = max(share, value(days[-1], growth) - (1 - tax) * prices[j])
-                    cash[j] = max(cash[j], cash[i] * share / prices[i])
-                    push_day(days, (own / growth, (1 - tax) * prices[j]), growth)
+                for prices in stocks:
+                    growth, days = 1, []
+                    for j in range(i + 1, n):
+                        growth *= 1 + rate                               # (2)!
+                        own = share = prices[i] + after_tax(prices[j] - prices[i], tax)
+                        while len(days) > 1 and value(days[-2], growth) >= value(days[-1], growth):
+                            days.pop()                                   # (3)!
+                        if days:
+                            share = max(share, value(days[-1], growth) - (1 - tax) * prices[j])
+                        cash[j] = max(cash[j], cash[i] * share / prices[i])
+                        push_day(days, (own / growth, (1 - tax) * prices[j]), growth)
             return cash[-1] - 1
 
 
@@ -425,7 +456,7 @@ added: 2026-12-28
         6. היום האמצעי יוצא אם הוא לא הטוב ביותר באף רגע, כי מי שמתחתיו עוקף את החדש לפניו.
 
     === "SystemVerilog"
-        ```systemverilog title="function best_return_short_fast" linenums="1" hl_lines="38 39 40 41 42"
+        ```systemverilog title="function best_return_short_fast" linenums="1" hl_lines="40 41 42 43 44"
         typedef struct {
           real a, b;
         } day_t;
@@ -449,32 +480,35 @@ added: 2026-12-28
           days.push_back(nw);
         endfunction
 
-        // Part b in O(n^2): for every buy day i, a stack of the sell days that can still win.
-        function automatic real best_return_short_fast(int prices[$], real tax, real rate);
+        // Part b in O(k n^2): per stock and buy day i, a stack of the sell days that can still win.
+        function automatic real best_return_short_fast(int stocks[$][$], real tax, real rate);
           real  cash[$], own, share, growth;
           day_t days[$], today;
-          int   n = prices.size();
-          foreach (prices[k]) cash.push_back(k == 0 ? 1.0 : 0.0);
+          int   prices[$], n = stocks[0].size();
+          for (int k = 0; k < n; k++) cash.push_back(k == 0 ? 1.0 : 0.0);
           for (int i = 0; i < n; i++) begin
             if (i > 0 && cash[i - 1] * (1.0 + rate) > cash[i])
               cash[i] = cash[i - 1] * (1.0 + rate);                                   // (4)!
-            growth = 1.0;
-            days.delete();
-            for (int j = i + 1; j < n; j++) begin
-              growth = growth * (1.0 + rate);
-              own    = prices[i] + after_tax(real'(prices[j] - prices[i]), tax);
-              share  = own;
-              while (days.size() > 1 && value(days[days.size() - 2], growth) >= value(days[$], growth))
-                void'(days.pop_back());                                               // (5)!
-              if (days.size() > 0 && value(days[$], growth) - (1.0 - tax) * prices[j] > share)
-                share = value(days[$], growth) - (1.0 - tax) * prices[j];
-              if (cash[i] * share / prices[i] > cash[j]) cash[j] = cash[i] * share / prices[i];
-              today.a = own / growth;
-              today.b = (1.0 - tax) * prices[j];
-              push_day(days, today, growth);
+            foreach (stocks[s]) begin
+              prices = stocks[s];
+              growth = 1.0;
+              days.delete();
+              for (int j = i + 1; j < n; j++) begin
+                growth = growth * (1.0 + rate);
+                own    = prices[i] + after_tax(real'(prices[j] - prices[i]), tax);
+                share  = own;
+                while (days.size() > 1 && value(days[days.size() - 2], growth) >= value(days[$], growth))
+                  void'(days.pop_back());                                             // (5)!
+                if (days.size() > 0 && value(days[$], growth) - (1.0 - tax) * prices[j] > share)
+                  share = value(days[$], growth) - (1.0 - tax) * prices[j];
+                if (cash[i] * share / prices[i] > cash[j]) cash[j] = cash[i] * share / prices[i];
+                today.a = own / growth;
+                today.b = (1.0 - tax) * prices[j];
+                push_day(days, today, growth);
+              end
             end
           end
-          return n > 0 ? cash[$] - 1.0 : 0.0;
+          return cash[$] - 1.0;
         endfunction
         ```
 
@@ -487,10 +521,10 @@ added: 2026-12-28
     #### למה זה נכון { .sol-proof }
 
     **הגרסה הפשוטה.** כל עוד השורט פתוח לא קונים, ולכן מיום הקנייה ועד שהכול שוב במזומן יש בדיוק שתי
-    אפשרויות : לונג, או לונג ואחריו שורט. הטענה של סעיף א ממשיכה לעבוד, כי גם כאן התוצאה פרופורציונית
+    אפשרויות : לונג, או לונג ואחריו שורט על אותה מניה. הטענה של סעיף א ממשיכה לעבוד, כי גם כאן התוצאה פרופורציונית
     ל-`cash[i]`.
 
-    **הגרסה המהירה.** עבור יום קנייה קבוע, מניה שנמכרה ביום m שווה ביום j
+    **הגרסה המהירה.** עבור מניה ויום קנייה קבועים, מניה שנמכרה ביום m שווה ביום j
 
     \[ own_m \cdot (1 + R)^{j - m} + (1 - S)\,p_m - (1 - S)\,p_j \]
 
@@ -499,43 +533,48 @@ added: 2026-12-28
     - **יום m הוא קו ישר** במשתנה `growth`, הריבית שהצטברה מיום i. השיפוע הוא `a` והגובה הוא `b`.
     - **‏`growth` רק גדל.** אם קו עם שיפוע גדול יותר עקף את הראש, הוא יישאר מעליו, ומותר להוציא את הראש
       לתמיד.
-    - **כל יום נכנס פעם אחת ויוצא לכל היותר פעם אחת,** ולכן העבודה לכל יום קנייה היא \( O(n) \).
+    - **כל יום נכנס פעם אחת ויוצא לכל היותר פעם אחת,** ולכן העבודה לכל מניה ולכל יום קנייה היא \( O(n) \).
 
     **ומה עם שורט מפסיד?** הנוסחה מחשיבה הפסד בשורט כקטן ממה שהוא באמת. זה לא משנה את התשובה : גם כך הוא גרוע
     ממכירה באותו יום והמתנה במזומן, והאפשרות הזו כבר נבדקת.
 
     #### סיבוכיות { .sol-cost }
 
-    הגרסה הפשוטה לוקחת \( O(n^3) \), כי היא עוברת על כל השלשות של ימים. הגרסה המהירה לוקחת
-    \( O(n^2) \) זמן ו-\( O(n) \) זיכרון, למערך ולמחסנית.
+    הגרסה הפשוטה לוקחת \( O(k n^3) \), כי בכל מניה היא עוברת על כל השלשות של ימים. הגרסה המהירה לוקחת
+    \( O(k n^2) \) זמן ו-\( O(n) \) זיכרון, למערך ולמחסנית.
 
 ## נקודות חשובות ושאלות המשך
 
 ??? trap "מלכודת : למצוא את התוכנית הטובה ביותר בלי מס, ואז להוריד את המס"
-    בדוגמה של סעיף א התוכנית הזו מוכרת ב-200 וקונה ב-196. לפני מס היא נותנת 209.2%, יותר מ-200% של
-    ההחזקה. אחרי מס היא נותנת 147.1% בלבד, וההחזקה נותנת 150%.
+    בדוגמה של סעיף א התוכנית הזו עוברת ביום 3 ממניה 2 בחזרה למניה 1. לפני מס היא נותנת 231.7%, יותר
+    מ-228.3% של התשובה הנכונה. אחרי מס היא נותנת 157.4% בלבד, והתשובה הנכונה נותנת 162.9%.
 
 ??? trap "מלכודת : להוסיף מס לפתרון המוכר עם שני המצבים"
-    הפתרון זוכר החזקה אחת, זו עם הכי הרבה מניות. במחירים `{100, 200, 196, 206}` הוא נשאר עם המניות של
+    הפתרון זוכר לכל מניה החזקה אחת, זו עם הכי הרבה מניות. במניה אחת במחירים `{100, 200, 196, 206}` הוא נשאר עם המניות של
     יום 0 ומקבל 79.5%. התשובה הנכונה היא 83.5% : למכור ב-200 ולקנות ב-196.
 
+??? trap "מלכודת : לבחור בכל יום את המניה שתעלה הכי הרבה מחר"
+    בלי מס זה עובד, כי מעבר בין מניות לא עולה כלום. עם מס כל מעבר ברווח עולה כסף. בדוגמה של סעיף א הכלל
+    הזה נותן שוב את התוכנית של 157.4%.
+
 ??? trap "מלכודת : בסעיף ב לוותר על כל מכירה בהפסד"
-    במחירים `{100, 98, 60, 90}`, מס 25% וריבית 1%, קונים ב-100 ומוכרים ב-98 בהפסד, רק כדי שיהיה מותר לפתוח
+    במניה אחת במחירים `{100, 98, 60, 90}`, מס 25% וריבית 1%, קונים ב-100 ומוכרים ב-98 בהפסד, רק כדי שיהיה מותר לפתוח
     שורט עד 60. התשואה היא 75.3%, לעומת 40.3% בלי השורט.
 
 ??? followup "שאלות המשך"
     - **איך מחזירים גם את העסקאות עצמן?**
 
         ??? fu-answer "תשובה"
-            שומרים ליד כל `cash[j]` את הבחירה שנתנה אותו : המתנה, או הימים i ו-m. בסוף הולכים אחורה מהיום
+            שומרים ליד כל `cash[j]` את הבחירה שנתנה אותו : המתנה, או המניה והימים i ו-m. בסוף הולכים אחורה מהיום
             האחרון, כמו ב[תת-הסדרה העולה הארוכה ביותר](../junior/0084-longest-increasing-subsequence.md).
             הזמן לא משתנה.
 
-    - **אפשר לפתור את סעיף א מהר יותר מ-n²?**
+    - **אפשר לפתור את סעיף א מהר יותר מ-k·n²?**
 
         ??? fu-answer "תשובה"
-            כן, ב-\( O(n \log n) \). כל יום קנייה הוא קו ישר במחיר המכירה, ובכל יום מחפשים את הקו הגבוה ביותר
-            במחיר של היום. המחירים ידועים מראש, ולכן אפשר להשתמש בעץ Li Chao על המחירים הממוינים.
+            כן, ב-\( O(k n \log n) \). בכל מניה כל יום קנייה הוא קו ישר במחיר המכירה, ובכל יום מחפשים את הקו הגבוה
+            ביותר במחיר של היום. המחירים ידועים מראש, ולכן אפשר להשתמש בעץ Li Chao לכל מניה, על המחירים
+            הממוינים שלה.
 
     - **מה אם גם הריבית ממוסה?**
 

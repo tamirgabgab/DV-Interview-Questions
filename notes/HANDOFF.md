@@ -916,6 +916,13 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
     draws, and a button for a new draw; the same seed keeps its first days at every length.
     An example, a typed or a dragged price now drops the seed, so the box's link keeps the
     prices on the screen (before, it replayed the last draw over them).
+    **Several stocks (the owner, 2026-12-28):** the first version had one stock, while the
+    request had said "stocks". Now every function takes `stocks[s][day]`, one more loop: the
+    state stays the cash alone, as a move between stocks passes through cash on the same day.
+    O(k n^2) for part a, O(k n^3) and O(k n^2) for part b; the short only on the stock just
+    sold (the owner's choice). The page example has two stocks and five days (162.9% and
+    210.7%); one-stock prices stay where they explain one point (the tax, the short's ledger).
+    The box has one to three stocks. The exhaustive search covers splits between stocks.
 
 ---
 
