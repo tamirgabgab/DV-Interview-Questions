@@ -936,6 +936,7 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
     its columns, one per option, with the loans, the tried digits and a verdict, and the lists
     of pairs with the reason each one is out. `PICTURES` in the generator; the test checks
     every verdict.
+    On `main` as c7c2c40 and live on 2027-01-01 (390 and 1440 px, light and dark).
 
 ---
 
