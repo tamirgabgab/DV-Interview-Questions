@@ -80,6 +80,7 @@ PAIRS = [
     ("table text on water", "var(--viz-ink)", ["color-mix(in srgb, var(--viz-s1) 20%, var(--md-default-bg-color))"], TEXT),
     ("ladder cell label, chosen", "var(--viz-text)", ["color-mix(in srgb, var(--viz-s2) 22%, var(--md-default-bg-color))"], TEXT),
     ("dead mouse number", "var(--md-default-bg-color)", ["var(--viz-ink)"], TEXT),
+    ("0117 long division, a known digit on the page, on a card and on the column of a step", "var(--viz-s1-text)", [CARD, PAGE, "color-mix(in srgb, var(--viz-s2) 18%, var(--md-default-bg-color))"], TEXT),
     ("tag on a doubled response", "var(--viz-ink)", ["color-mix(in srgb, var(--viz-s2) 22%, var(--md-default-bg-color))"], TEXT),
     ("tag fault badge", "var(--md-default-bg-color)", ["var(--viz-ink)"], TEXT),
     ("coin of the first player", "var(--viz-ink)", ["color-mix(in srgb, var(--viz-s1) 22%, var(--md-default-bg-color))"], TEXT),

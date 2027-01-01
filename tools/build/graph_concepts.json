@@ -2704,6 +2704,29 @@
      "why": "the same step from a quadratic DP over all previous days to a kept structure"
     }
    ]
+  },
+  "0117": {
+   "core": [
+    "digit_by_digit",
+    "digit_manipulation"
+   ],
+   "secondary": [
+    "backtracking",
+    "brute_force_enumeration",
+    "modular_arithmetic"
+   ],
+   "related": [
+    {
+     "id": "0085",
+     "explicit": false,
+     "why": "digits found from the constraints on them, and a search that cuts early"
+    },
+    {
+     "id": "0099",
+     "explicit": false,
+     "why": "long division digit by digit, with the remainder carried on"
+    }
+   ]
   }
  }
 }

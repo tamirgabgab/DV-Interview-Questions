@@ -1,0 +1,54 @@
+/* Question 0117, a long division in letters: the divisions of tools/figures/q0117.py and the
+   box of explorer/letterdiv.js (cry-*). Both lay the letters on a grid, one cell per digit,
+   left to right: a known digit in blue, the column of a step in amber, and in the box a
+   column that works in green and one that does not in orange. Colours from the palette only. */
+
+.md-typeset .cry-fig { --cry: 1.5rem; display: grid; grid-auto-columns: var(--cry); grid-auto-rows: calc(var(--cry) * 1.12); width: max-content; max-width: 100%; margin: 0.8rem auto; color: var(--viz-ink); font-size: calc(var(--cry) * 0.72); line-height: 1; font-variant-numeric: tabular-nums; }
+.md-typeset .cry-c { display: grid; place-items: center; border-radius: 0.2rem; margin: 1px; }
+.md-typeset .cry-c.is-on { background: color-mix(in srgb, var(--viz-s2) 18%, var(--md-default-bg-color)); }
+.md-typeset .cry-c.is-known { color: var(--viz-s1-text, var(--viz-s1)); font-weight: 700; }
+.md-typeset .cry-c.is-ok { background: color-mix(in srgb, var(--viz-s3) 22%, var(--md-default-bg-color)); color: var(--viz-ink); }
+.md-typeset .cry-c.is-bad { background: color-mix(in srgb, var(--viz-s2) 16%, var(--md-default-bg-color)); color: var(--viz-ink); box-shadow: inset 0 0 0 2px var(--viz-s2-text); }
+.md-typeset .cry-c.cry-sign { color: var(--viz-text); }
+.md-typeset .cry-c.cry-lent { font-size: 0.6rem; color: var(--viz-text); align-self: end; }
+/* the line under a subtraction, and the corner of the divisor */
+.md-typeset .cry-line { border-bottom: 2.5px solid var(--viz-ink); pointer-events: none; }
+.md-typeset .cry-box { border: solid var(--viz-ink); border-width: 0 0 2.5px 2.5px; pointer-events: none; }
+
+/* an equation of letters is laid out left to right and stays on one line */
+.md-typeset bdo { white-space: nowrap; }
+
+/* the subtractions of a step, side by side */
+.md-typeset .cry-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 2rem; }
+.md-typeset .cry-small { --cry: 1.3rem; grid-template-rows: 0.8rem; margin: 0.4rem 0; }
+
+/* the ten digits and their letters */
+.md-typeset .cry-keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem; margin: 0.4rem 0 1rem; }
+.md-typeset .cry-k { display: grid; justify-items: center; width: 1.5rem; padding: 0.15rem 0; border: 1px solid var(--viz-grid); border-radius: 0.25rem; line-height: 1.35; color: var(--viz-ink); }
+.md-typeset .cry-k i { font-style: normal; color: var(--viz-text); }
+.md-typeset .cry-k.is-miss { border: 2px solid var(--viz-s2-text); }
+
+/* the box */
+.md-typeset .explorer .cry-board { container-type: inline-size; }
+.md-typeset .explorer .cry-fig { --cry: min(1.5rem, calc(100cqi / 15.2)); margin: 0.4rem auto; }
+.md-typeset .explorer.cry-solo :is(.ex-scrubwrap, .ex-keys) { display: none; }
+.md-typeset .explorer .cry-title { margin: 0 0 0.35rem; font-weight: 700; font-size: 0.72rem; }
+.md-typeset .explorer .cry-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.4rem, 1fr)); gap: 0.35rem; margin-bottom: 0.5rem; }
+.md-typeset .explorer .cry-card { display: grid; justify-items: center; align-content: start; gap: 0.15rem; margin: 0; padding: 0.25rem; border: 1px solid var(--site-card-border); border-radius: var(--radius-s); font-size: 0.85rem; color: var(--viz-ink); }
+.md-typeset .explorer .cry-card :is(select, b) { height: 1.9rem; }
+.md-typeset .explorer .cry-card select { width: 100%; min-width: 0; text-align: center; }
+.md-typeset .explorer .cry-card b { line-height: 1.9rem; }
+.md-typeset .explorer .cry-card.is-known b { color: var(--viz-s1-text, var(--viz-s1)); }
+.md-typeset .explorer .cry-card.is-new { background: color-mix(in srgb, var(--viz-s2) 18%, var(--md-default-bg-color)); }
+.md-typeset .explorer .cry-card.is-bad { border: 2px solid var(--viz-s2-text); padding: calc(0.25rem - 1px); }
+.md-typeset .explorer[data-kind="letterdiv"] :is([hidden]) { display: none; }
+.md-typeset .viz-legend .cry-key-on { background: color-mix(in srgb, var(--viz-s2) 18%, var(--md-default-bg-color)); outline: 1px solid var(--viz-s2); }
+.md-typeset .viz-legend .cry-key-known { background: var(--viz-s1); }
+.md-typeset .viz-legend .cry-key-ok { background: color-mix(in srgb, var(--viz-s3) 22%, var(--md-default-bg-color)); outline: 1.5px solid var(--viz-s3); }
+.md-typeset .viz-legend .cry-key-bad { background: color-mix(in srgb, var(--viz-s2) 16%, var(--md-default-bg-color)); outline: 2px solid var(--viz-s2-text); }
+
+@media screen and (max-width: 44.9375em) {
+  .md-typeset :not(.cry-board) > .cry-fig:not(.cry-small) { --cry: min(1.3rem, 5.4vw); }
+  .md-typeset .cry-keys { gap: 0.15rem; }
+  .md-typeset .cry-k { width: 1.3rem; }
+}

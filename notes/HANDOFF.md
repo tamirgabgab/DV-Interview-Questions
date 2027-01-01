@@ -923,6 +923,15 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
     sold (the owner's choice). The page example has two stocks and five days (162.9% and
     210.7%); one-stock prices stay where they explain one point (the tax, the short's ledger).
     The box has one to three stocks. The exhaustive search covers splits between stocks.
+    On `main` as 6390ad1 and live on 2026-12-29 (390 and 1440 px, light and dark).
+240. **Question 0117, a long division in letters (session 36, 2027-01-01).** From the owner's
+    photo of a newspaper puzzle and its answer (401037 : 526, missing 9); the owner chose no
+    source line, Python only, and a box with both modes. Junior, medium, puzzle, in the logic
+    puzzles path. Part b is ours: the owner asked for "אייזנקוט" divided by "גדי" (nine
+    letters); every digit assignment was searched for a division whose rows use only the nine
+    digits, with one solution, found from the subtraction columns alone: 15230886 : 897 =
+    16979, rest 723, missing 4. The words read right to left, as in the photo ("צוק העיתים").
+    The test proves every step forced by its own columns. Box `letterdiv` before the solution.
 
 ---
 
