@@ -932,6 +932,10 @@ redesign plan of 2026-10-16 and the proposal series six to eight, and items 112 
     digits, with one solution, found from the subtraction columns alone: 15230886 : 897 =
     16979, rest 723, missing 4. The words read right to left, as in the photo ("צוק העיתים").
     The test proves every step forced by its own columns. Box `letterdiv` before the solution.
+    The steps then got pictures (the owner's request): the whole subtraction under the names of
+    its columns, one per option, with the loans, the tried digits and a verdict, and the lists
+    of pairs with the reason each one is out. `PICTURES` in the generator; the test checks
+    every verdict.
 
 ---
 

@@ -144,6 +144,54 @@ def test_every_step_is_forced(part):
     assert known == full
 
 
+def works(part, k, c, lent, digits):
+    """Whether column c of subtraction k can come out: free digits for its unknown letters, and
+    a loan from it that the picture does not draw left open."""
+    words = q.subtractions(part)[k]
+    x, y, z = (w[-1 - c] if c < len(w) else None for w in words)
+    open_letters = [w for w in {x, y, z} - {None} if w not in digits]
+    free = [v for v in range(10) if v not in digits.values()]
+    for values in permutations(free, len(open_letters)):
+        d = {**digits, **dict(zip(open_letters, values)), None: 0}
+        for lend in {int(c in lent)} if c in lent or c == 0 else (0, 1):
+            if d[x] - d[y] - lend + 10 * (c + 1 in lent) == d[z]:
+                return True
+    return False
+
+
+@pytest.mark.parametrize("part", "ab")
+def test_every_verdict_of_the_pictures(part):
+    """A picture marked as out breaks a rule, one marked as fitting breaks none, and a pair of
+    options that no verdict separates is two that both fit their column."""
+    full, seen = q.key(part), 0
+    for step, items in q.PICTURES[part]:
+        known = q.known_before(part, step)
+        for item in items:
+            if isinstance(item[0], dict):
+                digits, why = item
+                legal = all(0 <= v <= 9 for v in digits.values()) and len({*digits.values()}) == len(digits)
+                assert (not why) == (legal and not {*digits.values()} & {*known.values(), *({1} if why == "1 תפוסה" else ())})
+                continue
+            k, on, lent, tried, verdict, _ = item
+            digits = {**known, **tried}
+            legal = all(0 <= v <= 9 for v in tried.values()) and len({*digits.values()}) == len(digits)
+            fits_all = legal and all(works(part, k, c, lent, digits) for c in on)
+            assert fits_all == (verdict is not False), (part, step, item)
+            if verdict:
+                assert all(full[c] == v for c, v in tried.items())
+            seen += verdict is not None
+    assert seen == {"a": 10, "b": 6}[part]
+
+
+def test_the_lists_of_pairs():
+    """The pairs of step 2 add up to 10, those of step 6 are 3 apart, over the digits still free."""
+    lists = [[i[0] for i in items] for _, items in q.PICTURES["a"] if isinstance(items[0][0], dict)]
+    assert [(d["ו"], d["ג"]) for d in lists[0]] == [(v, 10 - v) for v in range(1, 10)]
+    assert [d for d in lists[0] if d["ו"] != d["ג"]] == lists[1]
+    free = sorted(set(range(10)) - set(q.known_before("a", 5).values()))
+    assert [(d["ע"], d["צ"]) for d in lists[2]] == [(v, v + 3) for v in free]
+
+
 def test_solver_on_random_divisions():
     """Random long divisions written in letters: the solver finds the one it was made from."""
     rng, done = random.Random(117), 0
